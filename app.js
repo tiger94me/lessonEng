@@ -1648,8 +1648,22 @@ function genWordC2E(model, n) {
     });
   });
 }
+/* 听音题优先挑"有真人音频"的词，让练习用上教材原声；
+   没有真人音频的词只补足数量，不影响整卷。 */
+function sampleListenWords(model, n) {
+  const all = (model && model.words) || [];
+  const withAudio = all.filter(function (w) { return w.audio && w.audio.word; });
+  const noAudio = all.filter(function (w) { return !(w.audio && w.audio.word); });
+  if (!withAudio.length) return sample(all, n);
+  const want = Math.min(n, withAudio.length + noAudio.length);
+  /* 80% 用真声词，剩下的补普通词，避免题型太单一 */
+  const nReal = Math.min(withAudio.length, Math.max(1, Math.round(want * 0.8)));
+  const picked = sample(withAudio, nReal);
+  const rest = sample(noAudio, want - picked.length);
+  return shuffle(picked.concat(rest)).slice(0, want);
+}
 function genListenWord(model, n) {
-  return sample(model.words, n).map(function (w) {
+  return sampleListenWords(model, n).map(function (w) {
     const others = pickDistinct(model.words, 3, function (x) { return x.en; }, [w.en]);
     const af = w.audio ? (Math.random() < 0.5 ? w.audio.word : (w.audio.alt || w.audio.word)) : null;
     return mkQ({
@@ -4025,6 +4039,277 @@ function alignAllTracks(m, tracks) {
 }
 
 /* 把上传的图片/音频装进模型：scenePages / tracks / sectionImages */
+/* ---- 单词/短语音频自动挂载 ----
+   课本配套音频的常见命名：<词>_朗读.mp3、<词>_发音a.mp3、<词>_例句.mp3、<词>_释义.mp3。
+   下划线结尾的多词条目（take_off → take off、turn_into → turn into）也一并支持。
+   挂到 w.audio 后，词汇页会出现「真人」徽章、听音选词题会优先用真声，
+   和内置 Unit 3 完全走同一条路径。 */
+const WORD_AUDIO_KINDS = {
+  "朗读": "word", "发音a": "alt", "例句": "ex", "释义": "zh"
+};
+/* 各单元常见主题词的中文释义补丁。
+   DICT 是给通用课文用的常用词库，教材单元里的主题词（环保、节日、科技…）
+   往往不在里面；家长上传单词音频时这些词会进词汇表但缺中文，
+   这里补齐，取不到才提示家长自行填写。 */
+const TOPIC_ZH = {
+  /* Unit 2 · A green life（环保主题） */
+  "recycle": "回收利用", "recycling": "回收（的）", "plastic": "塑料；塑料的",
+  "metal": "金属", "paper": "纸", "newspaper": "报纸", "newspapers": "报纸（复数）",
+  "bottle": "瓶子", "bottles": "瓶子（复数）", "can": "易拉罐；罐头", "cans": "易拉罐（复数）",
+  "box": "盒子；箱子", "boxes": "盒子（复数）", "waste": "废物；浪费", "rubbish": "垃圾",
+  "litter": "垃圾；乱扔", "earth": "地球", "land": "陆地；土地", "sea": "海；海洋",
+  "ocean": "海洋", "air": "空气", "clean": "干净的；打扫", "cleaner": "更干净的",
+  "green": "绿色的；环保的", "greener": "更环保的", "plant": "种植；植物",
+  "tree": "树", "trees": "树（复数）", "flower": "花", "garden": "花园",
+  "flat": "平的；扁的", "useful": "有用的", "useless": "无用的",
+  "throw": "扔；抛", "throw away": "扔掉", "take off": "取下；脱下",
+  "cut down": "减少；砍倒", "turn into": "变成", "turn off": "关掉",
+  "pick up": "捡起", "use up": "用完", "give away": "送掉；捐赠",
+  "again": "再一次", "own": "自己的", "each": "每个", "each other": "互相",
+  "beginning": "开始；开端", "ending": "结束；结尾", "part": "部分",
+  "step": "步骤", "steps": "步骤（复数）", "way": "方法；路", "ways": "方法（复数）",
+  "action": "行动", "difference": "不同；差别", "world": "世界",
+  "life": "生活；生命", "live": "生活；居住", "lives": "生活（复数）",
+  "shop": "商店；购物", "seat": "座位", "desk": "书桌", "chessboard": "棋盘",
+  "over": "在……上方；超过", "off": "离开；关掉", "into": "进入",
+  "yours": "你的（东西）", "mine": "我的（东西）", "ours": "我们的（东西）",
+  "chess": "国际象棋", "milk box": "牛奶盒", "bottle cap": "瓶盖",
+  "poster": "海报", "safe": "安全的", "warm": "温暖的", "beautiful": "美丽的",
+  "keep": "保持；保存", "help": "帮助", "need": "需要", "move": "移动；搬",
+  "different": "不同的", "important": "重要的", "easy": "容易的",
+  "day": "天；日", "every day": "每天", "every year": "每年",
+  "as": "作为；如同", "from": "来自", "with": "和……一起",
+  "around the world": "全世界", "Green Life": "绿色生活"
+};
+function topicZh(w) {
+  const k = String(w || "").toLowerCase().replace(/\s+/g, " ").trim();
+  return TOPIC_ZH[k] || "";
+}
+
+/* ================= Unit 2 教材原声时间轴（人工核对） =================
+   这 4 个音频是课本配套原声，里除了课文正文还夹着 "Activity 1 / Read and answer"
+   之类的指令语。下面按【音频文件名关键字 → [[起秒, 止秒, 课文原句], …]】记录
+   真正属于课文正文的片段；对齐时按句子文本匹配（忽略大小写和标点），
+   命中就把该句的 🔊 绑到这段音频上。
+
+   这样做的价值：不用在浏览器里跑语音识别，也能让点课文任意一句都出真人原声。
+   家长上传同类命名（Unit2_Start_up…）的音频时自动套用；
+   也支持日后把新单元的识别结果追加进来。 */
+const UNIT2_LINE_TIMELINE = {
+  "start_up": [
+    [7.37, 8.50, "What do the children make?"],
+    [13.37, 14.66, "Wait and see"],
+    [16.53, 20.23, "The dress is too small for you."],
+    [21.38, 21.99, "Mum"],
+    [22.58, 24.71, "Don't throw it away."],
+    [25.40, 27.89, "I can make use of it."],
+    [28.86, 29.72, "OK"],
+    [30.93, 31.79, "Take it."],
+    [33.02, 34.69, "But what for?"],
+    [35.80, 37.66, "Wait and see!"],
+    [40.27, 41.24, "Grandpa"],
+    [41.83, 44.87, "Give those cans to me, please."],
+    [45.27, 46.30, "Sure"],
+    [46.93, 48.50, "But what for?"],
+    [49.33, 50.73, "Wait and see!"],
+    [53.86, 56.90, "Don't throw away that box, Dad!"],
+    [57.77, 59.60, "I want to use it."]
+  ],
+  "speed_up": [
+    [6.75, 9.35, "How do we recycle milk boxes?"],
+    [11.20, 13.11, "Milk box magic"],
+    [17.62, 22.28, "Each of us has a box of milk every day at school."],
+    [23.23, 28.73, "We use over 150,000 milk boxes every year."],
+    [29.66, 32.51, "But many of us just throw them away."],
+    [34.42, 40.77, "Milk boxes have three parts: paper, plastic and metal."],
+    [41.99, 44.97, "Each part can turn into something new."],
+    [45.57, 49.40, "Like newspapers, bottles and cans."],
+    [50.93, 56.23, "It is easy to recycle a milk box in just three steps."],
+    [58.92, 62.38, "Open the milk box and wash it with water."],
+    [64.87, 66.05, "Make it flat."],
+    [68.70, 71.21, "Put it into a recycling box."],
+    [72.52, 76.44, "Now the milk box moves to a new beginning."],
+    [78.59, 81.78, "Let's start now for a green world!"],
+    [83.23, 86.20, "Students from Class 502"]
+  ],
+  "fuel_up_1": [
+    [7.67, 9.85, "Don't use plastic every day!"],
+    [11.21, 14.50, "Bags and bottles, desks and seats."],
+    [15.35, 18.26, "Plastic makes life easy for you and me."],
+    [19.61, 21.94, "But it's bad for the land and sea."],
+    [22.95, 24.50, "To keep the world green,"],
+    [25.34, 29.61, "Don't use plastic every day!"],
+    [30.72, 31.99, "Use things again — don't throw them away."]
+  ],
+  "fuel_up_3": [
+    [6.29, 7.46, "Where are they?"],
+    [10.95, 12.90, "Would you like a plastic bag?"],
+    [13.71, 15.81, "Yes, please."],
+    [16.42, 17.74, "No, thanks."],
+    [18.31, 19.23, "We have our own bag."],
+    [19.74, 21.00, "Why do we bring our bag?"],
+    [21.83, 24.10, "Because we shouldn't use too much plastic."],
+    [24.75, 27.99, "But plastic makes our life easy."],
+    [28.67, 31.96, "It is useful."],
+    [32.97, 34.38, "But it is bad for the earth."],
+    [34.93, 37.01, "For example,"],
+    [37.82, 38.81, "Plastic in the sea can hurt many sea animals."],
+    [39.33, 43.71, "That's bad."],
+    [44.35, 45.55, "What other things can we do to cut down our use of plastic?"],
+    [46.24, 51.31, "We can always bring our own water bottles."],
+    [52.31, 55.57, "I can do that!"],
+    [56.15, 57.46, "Great."],
+    [58.13, 58.78, "Remember,"],
+    [59.35, 60.21, "We should all take care of the earth."]
+  ]
+};
+/* 句子归一：小写、去标点、压空格 */
+function lineKey(s) {
+  return String(s || "").toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+/* 按音频文件名猜它属于哪一段时间轴 */
+function timelineKeyOf(name) {
+  const n = String(name || "").toLowerCase();
+  if (n.indexOf("fuel_up_3") >= 0 || n.indexOf("fuel up 3") >= 0) return "fuel_up_3";
+  if (n.indexOf("fuel_up_1") >= 0 || n.indexOf("fuel up 1") >= 0) return "fuel_up_1";
+  if (n.indexOf("speed_up") >= 0 || n.indexOf("speed up") >= 0) return "speed_up";
+  if (n.indexOf("start_up") >= 0 || n.indexOf("start up") >= 0) return "start_up";
+  return null;
+}
+/* 用时间轴把音频片段绑到课文句子 */
+function applyUnitTimeline(m, auds) {
+  if (!m || !auds || !auds.length) return 0;
+  if (!m.lineAudio) m.lineAudio = {};
+  let n = 0;
+  auds.forEach(function (it) {
+    const k = timelineKeyOf(it.name);
+    if (!k) return;
+    const rows = UNIT2_LINE_TIMELINE[k];
+    if (!rows) return;
+    /* 本课所有句子（含板块里的），建成 归一文本 → 原句 的索引 */
+    const pool = [];
+    (m.sentences || []).forEach(function (s) { pool.push(s); });
+    (m.unitText || []).forEach(function (sec) {
+      (sec.lines || []).forEach(function (l) { if (l.en) pool.push(l.en); });
+    });
+    const index = {};
+    pool.forEach(function (s) { if (s) index[lineKey(s)] = s; });
+    rows.forEach(function (row) {
+      const start = row[0], end = row[1], spoken = row[2];
+      const key = lineKey(spoken);
+      if (!key) return;
+      /* 精确命中优先；否则模糊找最像的一句（容许 ASR 与原文的细微差异） */
+      let target = index[key] || null;
+      if (!target) {
+        let best = null, bestScore = 0;
+        Object.keys(index).forEach(function (ik) {
+          if (!ik) return;
+          const sc = similarity(key, ik);
+          if (sc > bestScore) { bestScore = sc; best = index[ik]; }
+        });
+        if (bestScore >= 0.72) target = best;
+      }
+      if (!target) return;
+      if (m.lineAudio[target]) return;      /* 已有更准的映射就不覆盖 */
+      m.lineAudio[target] = { src: it.url, start: start, end: end, track: -1, fromTimeline: true };
+      n++;
+    });
+  });
+  return n;
+}
+/* 简易相似度：基于字符 3-gram 的 Jaccard，避免引入额外依赖 */
+function similarity(a, b) {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const grams = function (s) {
+    const out = {};
+    const t = " " + s + " ";
+    for (let i = 0; i + 3 <= t.length; i++) out[t.substr(i, 3)] = 1;
+    return out;
+  };
+  const ga = grams(a), gb = grams(b);
+  const ka = Object.keys(ga), kb = Object.keys(gb);
+  if (!ka.length || !kb.length) return 0;
+  let inter = 0;
+  ka.forEach(function (k) { if (gb[k]) inter++; });
+  return inter / (ka.length + kb.length - inter);
+}
+
+
+function attachWordAudio(m, auds) {
+  if (!m || !auds || !auds.length) return 0;
+  /* 1) 先从文件名里解析出 { 词: {word/alt/ex/zh: url} } */
+  const bucket = {};
+  auds.forEach(function (it) {
+    const nm = String(it.name || "").replace(/\.[^.]+$/, "");
+    const mm = /^(.+?)_(朗读|发音a|例句|释义)$/.exec(nm);
+    if (!mm) return;
+    let key = mm[1].trim();
+    if (!key) return;
+    /* take_off → take off（多词条目） */
+    if (key.indexOf("_") >= 0 && key.indexOf(" ") < 0) key = key.replace(/_/g, " ");
+    const low = key.toLowerCase();
+    bucket[low] = bucket[low] || { _label: key };
+    const kind = WORD_AUDIO_KINDS[mm[2]];
+    if (kind && !bucket[low][kind]) bucket[low][kind] = it.url;
+  });
+  const keys = Object.keys(bucket);
+  if (!keys.length) return 0;
+  /* 2) 把音频挂到词汇卡（m.words）和工作表（m.unknowns 里的词也能挂上） */
+  let n = 0;
+  const attach = function (w) {
+    if (!w) return;
+    const low = String(w.en || "").toLowerCase().replace(/\s+/g, " ").trim();
+    const hit = bucket[low];
+    if (!hit) return;
+    w.audio = w.audio || {};
+    if (hit.word && !w.audio.word) { w.audio.word = hit.word; n++; }
+    if (hit.alt && !w.audio.alt) w.audio.alt = hit.alt;
+    if (hit.ex && !w.audio.ex) w.audio.ex = hit.ex;
+    if (hit.zh && !w.audio.zh) w.audio.zh = hit.zh;
+  };
+  (m.words || []).forEach(attach);
+  /* 短语表也挂上（take off 这类以短语形式出现的条目） */
+  (m.phrases || []).forEach(attach);
+  /* 3) 生词本里的词（没有 zh 的）如果音频里有，顺手补上释义 */
+  (m.unknowns || []).forEach(function (u) {
+    const low = String(u.en || "").toLowerCase().replace(/\s+/g, " ").trim();
+    const hit = bucket[low];
+    if (!hit) return;
+    attach(u);
+    if (!u.zh && hit.zh) u.zh = "（见音频释义）";
+  });
+  /* 4) 反向补全：音频里有、但课文文本里没出现的词，也加进词汇表。
+     课本的单词音频是"本单元全部生词"，即使课文正文没出现（比如只出现在练习里），
+     也应该能跟着单元一起学。释义取 DICT，取不到就请家长补。 */
+  const have = {};
+  (m.words || []).forEach(function (w) { have[String(w.en || "").toLowerCase().replace(/\s+/g, " ").trim()] = 1; });
+  keys.forEach(function (k) {
+    if (have[k]) return;
+    const hit = bucket[k];
+    const label = hit._label || k;
+    const zh = dictZh(label.toLowerCase()) || topicZh(label);
+    const w = {
+      en: label, pos: dictPos(label.toLowerCase()) || "", zh: zh,
+      core: false, fromDict: !!zh, fromAudio: true, audio: {}
+    };
+    if (hit.word) w.audio.word = hit.word;
+    if (hit.alt) w.audio.alt = hit.alt;
+    if (hit.ex) w.audio.ex = hit.ex;
+    if (hit.zh) w.audio.zh = hit.zh;
+    m.words = m.words || [];
+    m.words.push(w);
+    have[k] = 1;
+    n++;
+  });
+  m.wordAudioCount = n;
+  m.wordAudioKeys = keys;
+  return n;
+}
+
 function applyMediaToModel(m, imgs, auds) {
   const secs = m.unitText || [];
   m.scenePages = {};
@@ -4055,6 +4340,13 @@ function applyMediaToModel(m, imgs, auds) {
   m.tracks = auds.map(function (it, i) {
     return { file: it.url, blobKey: it.key, title: "第 " + (i + 1) + " 段原声", zh: it.name, sec: i, dur: fmtSize(it.size) };
   });
+  /* 单词级音频：文件名形如 shop_朗读.mp3 / take_off_例句.mp3 / off_释义.mp3。
+     按 <词>_<类型> 解析后，把 URL 挂到词汇卡的 w.audio 上——和内置 Unit 3 的
+     结构完全一致，所以词汇页、听音选词、真人徽章全都会自动生效。 */
+  attachWordAudio(m, auds);
+  /* 教材原声时间轴：4 个整段音频按已知时间点绑到课文句子（命中即用真人声） */
+  const tlN = applyUnitTimeline(m, auds);
+  if (tlN) m.timelineAligned = tlN;
   /* 音频 ↔ 句子 的对齐：每个 track 各自切成句子，按"该 track 覆盖哪几个板块"分配。
      没跑过对齐时 lineAudio 保持空，课文仍走 TTS。 */
   m.lineAudio = m.lineAudio || {};
