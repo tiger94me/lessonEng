@@ -281,20 +281,38 @@ const TTS = {
     /* blob: URL 在页面刷新后必然失效。播放前先查一遍：
        只要能按 blobKey 找回原始文件，就直接换成新 URL，不用等 onerror。 */
     if (/^blob:/i.test(String(path || "")) && this._blobKeyOf(path)) {
-      if (!this._blobUrlAlive(path)) { this._playByBlobKey(path, opts, seq); return; }
+      if (!this._blobUrlAlive(path)) {
+        reviveBlobUrl(path).then(function (fresh) {
+          if (fresh && fresh !== path) self.playFile(fresh, opts);
+          else if (opts.fallback) opts.fallback();
+        });
+        return;
+      }
     }
     let a;
-    try { a = new Audio(path); } catch (e) { if (opts.fallback) opts.fallback(); return; }
+    try { a = new Audio(path); } catch (e) {
+      reviveBlobUrl(path).then(function (fresh) {
+        if (fresh && fresh !== path) self.playFile(fresh, opts);
+        else if (opts.fallback) opts.fallback();
+      });
+      return;
+    }
     a.playbackRate = Math.min(2, Math.max(0.5, opts.rate || S.rate));
     this._audio = a;
     a.onerror = function () {
       if (self._playByBlobKey(path, opts, seq)) return;
-      if (opts.fallback) opts.fallback();
+      reviveBlobUrl(path).then(function (fresh) {
+        if (fresh && fresh !== path) self.playFile(fresh, opts);
+        else if (opts.fallback) opts.fallback();
+      });
     };
     const pr = a.play();
     if (pr && pr.catch) pr.catch(function () {
       if (self._playByBlobKey(path, opts, seq)) return;
-      if (seq === self._seq && opts.fallback) opts.fallback();
+      reviveBlobUrl(path).then(function (fresh) {
+        if (fresh && fresh !== path) self.playFile(fresh, opts);
+        else if (opts.fallback) opts.fallback();
+      });
     });
   },
   /* 这个 blob URL 在 tracks 里对应的 blobKey（没有则返回 null） */
@@ -778,7 +796,7 @@ function lemma(w) {
 }
 
 function splitParagraphs(text) {
-  const t = String(text).replace(/\r\n?/g, "\n").trim();
+  const t = stripMarkup(String(text)).replace(/\r\n?/g, "\n").trim();
   if (!t) return [];
   if (/\n\s*\n/.test(t)) return t.split(/\n\s*\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
   /* 只有单换行时，行尾多半是硬折行（PDF/抄写常见）：
@@ -794,8 +812,43 @@ function splitParagraphs(text) {
   if (buf) paras.push(buf);
   return paras;
 }
+/* 清掉 markdown / 课本排版残留：标题井号、粗体星号、引用符号、列表符、
+   页码、连续的空白与全角空格。家长直接粘 md/docx 时这些标记会污染句子，
+   导致课文显示成 "*Mum** The dress…" 这种样子，也让原声对不上。 */
+function stripMarkup(text) {
+  let t = String(text == null ? "" : text);
+  /* 课本对话行的粗体说话人（**Mum**　The dress…）先还原成 "Mum: The dress…"，
+     否则去掉星号后会变成 "Mum The dress…"，既认不出说话人，也没法和原声对齐。 */
+  t = t.replace(/\*\*\s*([A-Z][A-Za-z]{1,15}(?:\s*(?:&|and)\s*[A-Z][A-Za-z]{1,15})?)\s*\*\*[ \u3000]*/g, "$1: ");
+  /* 图片/表格/分隔线整行丢掉 */
+  t = t.replace(/^\s*!\[[^\]]*\]\([^)]*\)\s*$/gm, "");
+  t = t.replace(/^\s*\|?[-: ]{3,}\|?\s*$/gm, "");
+  t = t.replace(/^\s*[-=_*]{3,}\s*$/gm, "");
+  /* 引用块、标题、列表前缀 */
+  t = t.replace(/^\s{0,3}>\s?/gm, "");
+  t = t.replace(/^\s{0,3}#{1,6}\s*/gm, "");
+  t = t.replace(/^\s{0,3}[-*+]\s+/gm, "");
+  t = t.replace(/^\s{0,3}\d+[.)]\s+/gm, "");
+  /* 粗体/斜体/行内代码/链接 */
+  t = t.replace(/\*\*([^*]*)\*\*/g, "$1");
+  t = t.replace(/__([^_]*)__/g, "$1");
+  t = t.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1$2");
+  t = t.replace(/(^|[^_])_([^_\n]+)_/g, "$1$2");
+  t = t.replace(/`([^`]*)`/g, "$1");
+  t = t.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+  /* 零散的星号（未闭合的粗体标记残留） */
+  t = t.replace(/^\s*\*+\s*/gm, "");
+  t = t.replace(/\s*\*+\s*$/gm, "");
+  t = t.replace(/\*{2,}/g, "");
+  /* 行内多余星号 */
+  t = t.replace(/(^|\s)\*+(\S)/g, "$1$2");
+  /* 全角空格、制表符 → 普通空格；压掉多余空白 */
+  t = t.replace(/[\u3000\u00a0\t]+/g, " ");
+  t = t.replace(/[ ]{2,}/g, " ");
+  return t;
+}
 function cleanSentence(s) {
-  return s.replace(/^\s*(\d+[.、)]|[a-zA-Z][.、)]|[-•*])\s*/, "").replace(/\s+/g, " ").trim();
+  return stripMarkup(s).replace(/^\s*(\d+[.、)]|[a-zA-Z][.、)])\s*/, "").replace(/\s+/g, " ").trim();
 }
 function splitSentences(para) {
   const parts = para
@@ -1249,17 +1302,42 @@ function analyseBuffer(buf, sentences) {
 }
 
 /* 播放音频的某一段（起止秒） */
-function playAudioRange(src, start, end) {
+/* 播放音频的某一段（起止秒）。
+   fail 回调在"确实放不出来"时触发——异步探测到错误后才算失败，
+   这样 speakOrPlay 能真正回落到 TTS，而不是假装成功让孩子听不到声。 */
+function playAudioRange(src, start, end, fail) {
   TTS.stop();
   let a;
-  try { a = new Audio(src); } catch (e) { return false; }
+  try { a = new Audio(src); } catch (e) { if (fail) fail(); return false; }
+  let failed = false;
+  const onFail = function () {
+    if (failed) return;
+    failed = true;
+    try { a.pause(); } catch (e) { }
+    if (TTS._audio === a) TTS._audio = null;
+    /* 如果是 blob 失效，先试着从 IndexedDB 复活再放一次 */
+    if (/^blob:/i.test(String(src))) {
+      reviveBlobUrl(src).then(function (fresh) {
+        if (fresh && fresh !== src) playAudioRange(fresh, start, end, fail);
+        else if (fail) fail();
+      });
+      return;
+    }
+    if (fail) fail();
+  };
+  a.onerror = onFail;
   a.playbackRate = Math.min(2, Math.max(0.5, S.rate));
   TTS._audio = a;
   const seek = function () {
-    try { a.currentTime = start; } catch (e) { }
-    a.play().catch(function () { });
+    try { a.currentTime = start || 0; } catch (e) { }
+    const pr = a.play();
+    if (pr && pr.catch) pr.catch(onFail);
   };
-  if (a.readyState >= 1) seek(); else a.onloadedmetadata = seek;
+  if (a.readyState >= 1) seek(); else {
+    a.onloadedmetadata = seek;
+    /* 迟迟拿不到元数据（URL 已失效）也算失败 */
+    setTimeout(function () { if (a.readyState < 1 && !failed) onFail(); }, 2500);
+  }
   if (end != null) {
     a.ontimeupdate = function () {
       if (a.currentTime >= end) { a.ontimeupdate = null; try { a.pause(); } catch (e) { } }
@@ -1268,13 +1346,124 @@ function playAudioRange(src, start, end) {
   return true;
 }
 
-/* 找一个句子对应的原声（没有就返回 null） */
+/* 找一个句子对应的原声（没有就返回 null）。
+   除了精确匹配，再做一次"归一化"匹配：上传的课文可能带 markdown 标记、
+   全角空格或换行差异，导致存下的 key 与当前句子字面不同，
+   那种情况下精确查不到就会静默没声。 */
 function lineAudioOf(text) {
   const m = currentModel();
   const la = (m && m.lineAudio) || null;
   if (!la) return null;
-  const hit = la[String(text)];
-  return (hit && hit.src) ? hit : null;
+  const raw = String(text || "");
+  const direct = la[raw];
+  if (direct && direct.src) return direct;
+  /* 归一化索引（首次访问时构建并缓存） */
+  if (m._laIndexKey !== la) {
+    const idx = {};
+    Object.keys(la).forEach(function (k) {
+      const nk = lineKey(k);
+      if (nk && !idx[nk]) idx[nk] = la[k];
+    });
+    m._laIndex = idx;
+    m._laIndexKey = la;
+  }
+  const nk = lineKey(raw);
+  const hit = nk && m._laIndex ? m._laIndex[nk] : null;
+  if (hit && hit.src) return hit;
+  /* 最后再试"包含"关系（一边是另一边的子串，且长度接近） */
+  if (nk.length >= 8 && m._laIndex) {
+    const keys = Object.keys(m._laIndex);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (k.length < 8) continue;
+      if (k.indexOf(nk) >= 0 || nk.indexOf(k) >= 0) {
+        if (Math.abs(k.length - nk.length) <= Math.max(6, nk.length * 0.25)) {
+          const seg = m._laIndex[k];
+          if (seg && seg.src) return seg;
+        }
+      }
+    }
+  }
+  return null;
+}
+/* 模型里所有可能指向音频的字段，统一做一次 blob 复活。
+   tracks / lineAudio / words[].audio 都可能存着同一个已经失效的 blob URL，
+   刷新后必须一起换掉，否则会出现"有的句子有声音、有的没声音"。 */
+function reviveAllBlobs() {
+  const m = currentModel();
+  if (!m) return Promise.resolve(0);
+  const seen = {};
+  const urls = [];
+  const add = function (u) {
+    if (u && /^blob:/i.test(String(u)) && !seen[u]) { seen[u] = 1; urls.push(u); }
+  };
+  (m.tracks || []).forEach(function (t) { add(t.file); });
+  Object.keys(m.lineAudio || {}).forEach(function (k) { add((m.lineAudio[k] || {}).src); });
+  (m.words || []).forEach(function (w) {
+    if (!w.audio) return;
+    ["word", "alt", "ex", "zh"].forEach(function (f) { add(w.audio[f]); });
+  });
+  (m.phrases || []).forEach(function (w) {
+    if (!w.audio) return;
+    ["word", "alt", "ex", "zh"].forEach(function (f) { add(w.audio[f]); });
+  });
+  if (!urls.length) return Promise.resolve(0);
+  let n = 0;
+  return urls.reduce(function (chain, u) {
+    return chain.then(function () {
+      return reviveBlobUrl(u).then(function (fresh) { if (fresh && fresh !== u) n++; });
+    });
+  }, Promise.resolve()).then(function () { return n; });
+}
+/* 按 blob URL 找回 IndexedDB 里的 Blob 并换成新 URL。
+   刷新页面后旧 blob: URL 一定失效，这里统一做一次"复活"，
+   让恢复后的词汇音频/课文原声都能真正播出来。 */
+function reviveBlobUrl(url) {
+  if (!/^blob:/i.test(String(url || ""))) return Promise.resolve(url);
+  const m = currentModel();
+  if (!m) return Promise.resolve(url);
+  const tracks = m.tracks || [];
+  const la = m.lineAudio || {};
+  /* 1) 优先用 tracks 里同名 URL 的 blobKey */
+  let key = "";
+  for (let i = 0; i < tracks.length; i++) {
+    if (tracks[i].file === url && tracks[i].blobKey) { key = tracks[i].blobKey; break; }
+  }
+  /* 2) 其次用 lineAudio 里记下的 blobKey */
+  if (!key) {
+    const ks = Object.keys(la);
+    for (let i = 0; i < ks.length; i++) {
+      const seg = la[ks[i]];
+      if (seg && seg.src === url && seg.blobKey) { key = seg.blobKey; break; }
+    }
+  }
+  /* 3) 最后按"音频序号"猜：lineAudio 里 track 字段对应的第几个上传音频 */
+  if (!key) {
+    const ks = Object.keys(la);
+    for (let i = 0; i < ks.length; i++) {
+      const seg = la[ks[i]];
+      if (seg && seg.src === url && typeof seg.track === "number" && seg.track >= 0) {
+        const t = tracks[seg.track];
+        if (t && t.blobKey) { key = t.blobKey; break; }
+      }
+    }
+  }
+  if (!key) return Promise.resolve(url);
+  return dbGet(key).then(function (blob) {
+    if (!blob) return url;
+    const fresh = URL.createObjectURL(blob);
+    tracks.forEach(function (t) { if (t.file === url) t.file = fresh; });
+    Object.keys(la).forEach(function (k) { if (la[k] && la[k].src === url) la[k].src = fresh; });
+    ["words", "phrases"].forEach(function (coll) {
+      (m[coll] || []).forEach(function (w) {
+        if (!w.audio) return;
+        ["word", "alt", "ex", "zh"].forEach(function (f) { if (w.audio[f] === url) w.audio[f] = fresh; });
+      });
+    });
+    /* 记住新 URL 对应的 blobKey，方便下次 */
+    Object.keys(la).forEach(function (k) { if (la[k] && la[k].src === fresh) la[k].blobKey = key; });
+    return fresh;
+  }).catch(function () { return url; });
 }
 
 
@@ -2394,21 +2583,33 @@ function setTab(t) {
   window.scrollTo(0, 0);
 }
 
-function speakBtn(text) {
-  /* 有对齐好的原声就打个"真人"标记，孩子能看出这句放的是课本录音 */
+function speakBtn(text, isWord) {
+  /* 有原声/真人音频就打个标记，孩子能看出这个按钮放的是课本录音 */
   const la = lineAudioOf(text);
-  return '<button class="btn-sound' + (la ? " has-orig" : "") + '" data-say="' + esc(text) + '"' +
-         (la ? ' title="播放课本原声"' : "") + '>🔊</button>';
+  let hasReal = !!la;
+  if (!hasReal && isWord) {
+    const m = currentModel();
+    const low = String(text || "").toLowerCase().replace(/\s+/g, " ").trim();
+    hasReal = ((m && m.words) || []).some(function (w) {
+      return String(w.en || "").toLowerCase().replace(/\s+/g, " ").trim() === low && w.audio && (w.audio.word || w.audio.alt);
+    });
+  }
+  return '<button class="btn-sound' + (hasReal ? " has-orig" : "") +
+         '" data-say="' + esc(text) + '"' + (isWord ? ' data-word="1"' : "") +
+         (hasReal ? ' title="播放课本原声"' : "") + '>🔊</button>';
 }
 function playFileBtn(path, icon) {
   return '<button class="btn-sound" data-playfile="' + esc(path) + '">' + (icon || "📻") + '</button>';
 }
-/* 统一入口：句子有对齐原声就放原声片段，否则走 TTS */
+/* 统一入口：有原声就放原声片段，放不出来就回落 TTS（绝不静默） */
 function speakOrPlay(text, opts) {
   const la = lineAudioOf(text);
   if (la) {
-    const ok = playAudioRange(la.src, la.start, la.end);
-    if (ok) {
+    const started = playAudioRange(la.src, la.start, la.end, function () {
+      /* 原声坏了（比如 blob 已失效）→ 立刻用合成音顶上 */
+      speak(text, opts);
+    });
+    if (started) {
       if (opts && opts.onend) {
         const dur = Math.max(0.4, (la.end || 0) - (la.start || 0));
         setTimeout(opts.onend, dur * 1000 / Math.max(0.5, S.rate) + 120);
@@ -2419,9 +2620,36 @@ function speakOrPlay(text, opts) {
   speak(text, opts);
   return false;
 }
+/* 单词卡专用：优先教材真人朗读，其次合成音 */
+function speakWordOrPlay(text) {
+  const m = currentModel();
+  const low = String(text || "").toLowerCase().replace(/\s+/g, " ").trim();
+  let w = null;
+  ((m && m.words) || []).some(function (x) {
+    if (String(x.en || "").toLowerCase().replace(/\s+/g, " ").trim() === low) { w = x; return true; }
+    return false;
+  });
+  if (!w) {
+    ((m && m.phrases) || []).some(function (x) {
+      if (String(x.en || "").toLowerCase().replace(/\s+/g, " ").trim() === low) { w = x; return true; }
+      return false;
+    });
+  }
+  const file = w && w.audio && (w.audio.word || w.audio.alt);
+  if (file) {
+    TTS.playFile(file, { fallback: function () { speakOrPlay(text); } });
+    return true;
+  }
+  return speakOrPlay(text);
+}
 function bindSpeakBtns(root) {
   $all("[data-say]", root).forEach(function (b) {
-    b.onclick = function () { speakOrPlay(b.getAttribute("data-say")); };
+    b.onclick = function () {
+      const t = b.getAttribute("data-say");
+      /* 词汇/短语卡（带 data-word）走真人单词音频，其他句子走原声/合成音 */
+      if (b.getAttribute("data-word") === "1") speakWordOrPlay(t);
+      else speakOrPlay(t);
+    };
   });
   $all("[data-playfile]", root).forEach(function (b) {
     b.onclick = function () { TTS.playFile(b.getAttribute("data-playfile")); };
@@ -3163,7 +3391,7 @@ function renderWordsTab() {
   usable.forEach(function (w, i) {
     const inSrs = !!SRS.items[w.en];
     h += '<div class="card word-card">';
-    h += '<div class="w-top"><span class="w-en">' + (w.core ? '★ ' : '') + esc(w.en) + '</span>' + speakBtn(w.en) + '</div>';
+    h += '<div class="w-top"><span class="w-en">' + (w.core ? '★ ' : '') + esc(w.en) + '</span>' + speakBtn(w.en, true) + '</div>';
     h += '<div class="w-pos">' + esc(w.pos || "") + (w.audio ? ' <span class="badge human">真人</span>' : '') + '</div>';
     h += '<div class="w-zh">' + esc(w.zh) + (w.audio && w.audio.zh ? ' ' + playFileBtn(w.audio.zh, "🔈") : '') + '</div>';
     if (w.ex) h += '<div class="w-ex">' + speakBtn(w.ex) + '<span>' + esc(w.ex) + (w.exZh ? '<br><i>' + esc(w.exZh) + '</i>' : '') + '</span></div>';
@@ -3212,7 +3440,7 @@ function renderPhrasesTab() {
   m.phrases.forEach(function (p) {
     const inSrs = !!SRS.items[p.en];
     h += '<div class="card word-card">';
-    h += '<div class="w-top"><span class="w-en">' + (p.social ? '<span class="badge social">🤝 相处之道</span> ' : '') + esc(p.en) + '</span>' + speakBtn(p.en) + '</div>';
+    h += '<div class="w-top"><span class="w-en">' + (p.social ? '<span class="badge social">🤝 相处之道</span> ' : '') + esc(p.en) + '</span>' + speakBtn(p.en, true) + '</div>';
     h += '<div class="w-zh">' + esc(p.zh) + '</div>';
     if (p.ex) h += '<div class="w-ex">' + speakBtn(p.ex) + '<span>' + esc(p.ex) + (p.exZh ? '<br><i>' + esc(p.exZh) + '</i>' : '') + '</span></div>';
     h += '<div class="w-foot"><button class="btn btn-ghost btn-sm srs-add" data-srs="' + esc(p.en) + '" data-zh="' + esc(p.zh) + '">' + (inSrs ? "✓ 已在生词本" : "＋ 生词本") + '</button></div>';
@@ -4214,7 +4442,7 @@ function applyUnitTimeline(m, auds) {
       }
       if (!target) return;
       if (m.lineAudio[target]) return;      /* 已有更准的映射就不覆盖 */
-      m.lineAudio[target] = { src: it.url, start: start, end: end, track: -1, fromTimeline: true };
+      m.lineAudio[target] = { src: it.url, blobKey: it.key || "", start: start, end: end, track: -1, fromTimeline: true };
       n++;
     });
   });
@@ -4260,16 +4488,22 @@ function attachWordAudio(m, auds) {
   if (!keys.length) return 0;
   /* 2) 把音频挂到词汇卡（m.words）和工作表（m.unknowns 里的词也能挂上） */
   let n = 0;
+  /* blob: URL 只在当前页面有效，刷新后必死；所以"已有值就跳过"的守卫
+     必须放过 blob:——否则恢复后仍指向旧 URL，点下去静默没声。 */
+  const needSet = function (cur) {
+    return !cur || /^blob:/i.test(String(cur));
+  };
   const attach = function (w) {
     if (!w) return;
     const low = String(w.en || "").toLowerCase().replace(/\s+/g, " ").trim();
     const hit = bucket[low];
     if (!hit) return;
     w.audio = w.audio || {};
-    if (hit.word && !w.audio.word) { w.audio.word = hit.word; n++; }
-    if (hit.alt && !w.audio.alt) w.audio.alt = hit.alt;
-    if (hit.ex && !w.audio.ex) w.audio.ex = hit.ex;
-    if (hit.zh && !w.audio.zh) w.audio.zh = hit.zh;
+    if (hit.word && needSet(w.audio.word)) { w.audio.word = hit.word; n++; }
+    if (hit.alt && needSet(w.audio.alt)) w.audio.alt = hit.alt;
+    if (hit.ex && needSet(w.audio.ex)) w.audio.ex = hit.ex;
+    if (hit.zh && needSet(w.audio.zh)) w.audio.zh = hit.zh;
+    w.hasRealAudio = true;
   };
   (m.words || []).forEach(attach);
   /* 短语表也挂上（take off 这类以短语形式出现的条目） */
@@ -4532,19 +4766,20 @@ function restoreMedia(saved) {
   };
   return Promise.all([job(imgs, 0, []), job(auds, 0, [])]).then(function (r) {
     if (!S.custom) return false;
+    /* applyMediaToModel 会重建 tracks（并重新跑时间轴对齐），
+       所以这里只补"按顺序切句"那部分：时间轴对齐的 src 已经在里面了。 */
     applyMediaToModel(S.custom, r[0], r[1]);
-    /* 句子级音频索引：按音频序号把旧 src 换成恢复后的新 URL。
-       存的是 aud_01/aud_02… 的顺序，和 r[1] 一一对应。 */
     const la = (saved && saved.lineAudio) || {};
     const keys = Object.keys(la);
-    if (keys.length && r[1].length) {
+    if (keys.length && r[1].length && S.custom.lineAudio) {
       const byOrder = {};
       r[1].forEach(function (it, i) { byOrder[i] = it.url; });
-      S.custom.lineAudio = {};
       keys.forEach(function (k) {
         const seg = la[k];
         if (!seg) return;
-        const idx = typeof seg.track === "number" ? seg.track : 0;
+        /* 已经由时间轴/单词音频绑好的，保留不动 */
+        if (S.custom.lineAudio[k] && S.custom.lineAudio[k].src) return;
+        const idx = typeof seg.track === "number" && seg.track >= 0 ? seg.track : 0;
         const url = byOrder[idx] || byOrder[0];
         if (!url) return;
         S.custom.lineAudio[k] = { src: url, start: seg.start, end: seg.end, track: idx };
@@ -5331,6 +5566,10 @@ function initApp() {
       /* 图片/音频存在 IndexedDB，异步挂回来（不阻塞首屏） */
       if (saved.assets) {
         restoreMedia(saved).then(function (ok) {
+          if (!ok) return;
+          /* 再把所有可能残留的旧 blob URL 统一复活一次 */
+          return reviveAllBlobs().then(function () { return true; });
+        }).then(function (ok) {
           if (!ok) return;
           /* 恢复完成后，把所有"会用到图片/音频"的页面重渲染一遍。
              以前只刷 scene/lesson，如果孩子停在听力页或词汇页，
