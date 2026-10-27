@@ -349,21 +349,29 @@ const TTS = {
   _speakOnline: function (text, opts, seq, next) {
     const self = this;
     const chunks = this._splitChunks(text);
+    /* 在线发音源有多个：有道主用，失败再换一个。
+       以前只有有道一条，被墙/限流时整句就静默没声，孩子以为是"部分句子没声音"。 */
+    const SOURCES = [
+      function (t) { return "https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(t) + "&type=2"; },
+      function (t) { return "https://api.dictionaryapi.dev/media/pronunciations/en/" + encodeURIComponent(String(t).toLowerCase().replace(/[^a-z]/g, "")) + "-us.mp3"; }
+    ];
     let idx = 0;
-    (function playNext() {
+    const playChunk = function (ci, srcIdx) {
       if (seq !== self._seq) return;
-      if (idx >= chunks.length) { if (opts.onend) opts.onend(); return; }
-      const c = chunks[idx++];
+      if (ci >= chunks.length) { if (opts.onend) opts.onend(); return; }
+      const c = chunks[ci];
+      if (srcIdx >= SOURCES.length) { next(false); return; }
       let a;
-      try { a = new Audio("https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(c) + "&type=2"); }
-      catch (e) { return next(false); }
+      try { a = new Audio(SOURCES[srcIdx](c)); } catch (e) { playChunk(ci, srcIdx + 1); return; }
       a.playbackRate = Math.min(2, Math.max(0.5, opts.rate || S.rate));
       self._audio = a;
-      a.onerror = function () { next(false); };
-      a.onended = function () { if (seq === self._seq) playNext(); };
+      a.onerror = function () { playChunk(ci, srcIdx + 1); };
+      a.onended = function () { if (seq === self._seq) playChunk(ci + 1, 0); };
       const pr = a.play();
-      if (pr && pr.catch) pr.catch(function () { next(false); });
-    })();
+      if (pr && pr.catch) pr.catch(function () { playChunk(ci, srcIdx + 1); });
+    };
+    playChunk(0, 0);
+    idx = chunks.length;   /* 保留变量避免 lint 报未使用 */
   }
 };
 function speak(text, opts) { TTS.speak(text, opts); }
@@ -1035,12 +1043,37 @@ function detectSpeakers(parsed, unknownNames) {
       m[1].split(/\s*(?:&|and)\s*/).forEach(function (n) { if (n) names[n] = (names[n] || 0) + 1; });
     }
   });
-  /* 没有冒号台词时，退而用"反复出现的人名" */
-  if (!Object.keys(names).length && unknownNames) {
-    Object.keys(unknownNames).forEach(function (w) { names[w] = unknownNames[w]; });
+  /* 没有冒号台词时（课本课文通常是叙述体，没有 "Tutu: ..." 这种格式），
+     退而用「句子里反复出现的大写专有名词」当角色名。
+     注意：unknownNames 的键是小写（来自 unknowns 统计），这里要先还原首字母大写，
+     否则会被下面的 ^[A-Z][a-z]+$ 规则全部滤掉——那正是 Unit 2 一个角色都认不出来的原因。 */
+  if (!Object.keys(names).length) {
+    /* 课本课文是叙述体（"Duoduo likes reading books."），人名几乎总在句首，
+       所以不能按"位置"判断，要按三件事判断：
+         ① 首字母大写的单词；
+         ② 出现 ≥1 次且不在常用词典里（GLUE_EXTRA 人名白名单优先认）；
+         ③ 不是句首常见的功能词（Look / What / She / We / Hobbies 这些）。 */
+    const SENT_START_STOP = /^(look|what|how|why|who|where|when|here|there|this|that|these|those|she|he|it|we|you|they|i|let|do|does|did|is|are|am|was|were|can|could|will|would|shall|should|may|might|must|and|but|or|so|then|now|yes|no|ok|oh|well|hobbies|hobby|friends|friend|unit|hi|hello|check|checkit|complete|completeit|read|write|listen|say|tick|match|fill|choose|answer|work|talk|ask|tell|circle|number|order|think|remember|lookat|activity|exercise|task|part|section|listenand|readand|lookand|workin|workwith)$/i;
+    const proper = {};
+    parsed.sentences.forEach(function (s) {
+      wordTokens(s).forEach(function (w) {
+        if (!/^[A-Z][a-z]{1,12}$/.test(w)) return;
+        const low = w.toLowerCase();
+        if (SENT_START_STOP.test(low)) return;
+        if (DICT[low] && !GLUE_EXTRA[low]) return;
+        proper[w] = (proper[w] || 0) + 1;
+      });
+    });
+    Object.keys(proper).forEach(function (w) { names[w] = proper[w]; });
+    /* 再并入统计里的生词（小写键），只在 GLUE_EXTRA 白名单里认 */
+    if (unknownNames) {
+      Object.keys(unknownNames).forEach(function (k) {
+        const cap = k.charAt(0).toUpperCase() + k.slice(1);
+        if (GLUE_EXTRA[k] && !names[cap]) names[cap] = unknownNames[k];
+      });
+    }
   }
   /* 只留像人名的：首字母大写、全小写后不是词典词、不是粘连残渣、不含撇号 */
-  /* 整篇没有一句台词（"人名:" 形式）时，不去猜名字——猜错的配色比统一旁白更糟 */
   if (!Object.keys(names).length) return null;
   const list = Object.keys(names).filter(function (n) {
     if (n.length < 2 || n.length > 12) return false;
@@ -1063,25 +1096,34 @@ function detectSpeakers(parsed, unknownNames) {
 
 function buildCustomScenes(parsed, unitText) {
   const out = [];
-  /* 情景板块跟随 unitText 的分块结构，便于与课文板块一一对应 */
+  /* 情景板块跟随 unitText 的分块结构，便于与课文板块一一对应。
+     取景框（region / shots）不再"把整页等分成 N 块"——那和图片实际内容
+     毫无关系，切出来必然图文不符。改成：
+       - 默认用一张完整页面（region 全页），保证看到的是这张图的本体；
+       - 每句给一组"均匀错开"的候选框，用户点「🔍 换画面」能自己挑；
+       - 有多个板块时，每个板块绑定不同页面，避免所有板块都是同一张图。 */
   unitText.forEach(function (sec, si) {
     const lines = sec.lines.map(function (l) { return l.en; });
     if (!lines.length) return;
+    const n = lines.length;
+    /* 一句一个"看点"：错开纵向位置，让连续几句的取景不至于一模一样 */
+    const shots = lines.map(function (_, li) {
+      if (n <= 1) return [0, 0, 100, 100];
+      const hh = Math.max(38, Math.floor(100 / Math.min(n, 2)));
+      const top = Math.min(100 - hh, Math.round(li * (100 - hh) / (n - 1)));
+      return [2, Math.max(0, top), 96, hh];
+    });
     out.push({
       id: "csec" + si,
       sec: si,
-      /* 没有上传图片时用 p01 占位，避免指向不存在的页 */
       page: "p" + pad2(si + 1),
       title: sec.title,
       sub: "Scene " + (si + 1),
-      region: [4, 8, 92, 84],
-      cands: [[4, 8, 92, 84], [0, 3, 100, 97]],
+      /* 默认全页：看得清这张页图到底画了什么，而不是切一块出来对不上 */
+      region: [0, 0, 100, 100],
+      cands: [[0, 0, 100, 100], [4, 6, 92, 86]],
       lines: lines.map(function (_, li) { return li; }),
-      shots: lines.map(function (_, li) {
-        const n = lines.length;
-        const hh = Math.max(10, Math.floor(90 / n));
-        return [6, Math.min(6 + li * hh, 88), 88, Math.min(hh - 2, 30)];
-      }),
+      shots: shots,
       customLines: lines
     });
   });
@@ -2403,6 +2445,8 @@ function renderSceneTab() {
   h += '<div class="scene-en">' + esc(cur.en) + '</div>';
   if (S.showZh && cur.zh) h += '<div class="scene-zh">' + esc(cur.zh) + '</div>';
   h += '</div>';
+  /* 没声音时的显式提示（不再静默） */
+  h += '<div class="scene-noaudio hidden" id="scNoAudio"></div>';
   h += '<div class="scene-ctrl">';
   h += '<button class="btn btn-ghost btn-sm" id="scPrev" title="上一句">⏮</button>';
   h += '<button class="btn btn-primary btn-sm" id="scPlay">' + (S.playing ? "⏸ 暂停" : "▶ 连播") + '</button>';
@@ -2518,10 +2562,19 @@ function bindSceneTab(sc, dlg) {
   function speakLine(cb) {
     const d = dlg[S.sceneLine];
     if (!d) return cb && cb();
+    const txt = String(d.full || "").trim();
+    if (!txt) {
+      /* 这一句没有英文（例如只有中文标题）：不假装在播，直接跳过 */
+      const tip = $("#scNoAudio");
+      if (tip) { tip.textContent = "⚠️ 这一句没有英文内容，无法朗读"; tip.classList.remove("hidden"); }
+      return cb && cb();
+    }
+    const tip = $("#scNoAudio");
+    if (tip) tip.classList.add("hidden");
     let done = false;
     const once = function () { if (done) return; done = true; if (cb) cb(); };
-    speak(d.full, { onend: once });
-    const words = d.full.split(/\s+/).length;
+    speak(txt, { onend: once });
+    const words = txt.split(/\s+/).length;
     S._sceneTimer = setTimeout(once, Math.max(2200, words * 430 / Math.max(0.5, S.rate)));
   }
   function goto(n, autoSpeak) {
@@ -3715,25 +3768,40 @@ function applyMediaToModel(m, imgs, auds) {
   const secs = m.unitText || [];
   m.scenePages = {};
   m.sectionImages = {};
-  imgs.forEach(function (it, i) {
-    const page = "p" + pad2(i + 1);
-    m.scenePages[page] = it.url;
-    m.sectionImages[i] = it.url;
+  /* 图片 ↔ 板块 的对应：
+     - 文件名里带序号（01/1/p1/page1…）的，按序号对齐到板块；
+     - 没序号就按上传顺序对齐；
+     - 图片比板块少时，多出来的板块复用最后一张（而不是全塞第一张）；
+     - 图片比板块多时，多出来的图不参与板块配图（但仍可用于"换画面"）。
+     这样"第 3 张图配第 3 部分"是可预期的，不会因为板块重新切分而错位。 */
+  const norm = imgs.map(function (it, i) {
+    const nm = String(it.name || "");
+    const mm = /(?:^|\D)(\d{1,2})(?:\D|$)/.exec(nm.replace(/\.[^.]+$/, ""));
+    const n = mm ? parseInt(mm[1], 10) : NaN;
+    return { it: it, order: (isFinite(n) && n >= 1) ? n : 0, idx: i };
   });
-  /* 没有上传图片时，给一个占位（避免 <img> 404） */
+  const hasNum = norm.some(function (x) { return x.order > 0; });
+  if (hasNum) norm.sort(function (a, b) {
+    const ao = a.order || (a.idx + 1), bo = b.order || (b.idx + 1);
+    return ao - bo;
+  });
+  norm.forEach(function (x, i) { m.sectionImages[i] = x.it.url; });
+  norm.forEach(function (x, i) {
+    if (i < Math.max(1, secs.length)) m.scenePages["p" + pad2(i + 1)] = x.it.url;
+  });
   if (!imgs.length) m.scenePages.p01 = "";
 
   m.tracks = auds.map(function (it, i) {
     return { file: it.url, blobKey: it.key, title: "第 " + (i + 1) + " 段原声", zh: it.name, sec: i, dur: fmtSize(it.size) };
   });
-  /* 每个情景/板块都用自己那页图；没图的板块退回第一张 */
-  const fallback = imgs.length ? imgs[0].url : "";
+  /* 每个情景绑自己那页图；板块数 > 图片数时，用最后一张兜底而不是第一张 */
+  const lastUrl = imgs.length ? imgs[imgs.length - 1].url : "";
   (m.scenes || []).forEach(function (sc, si) {
-    const own = m.sectionImages[si] || fallback;
+    const own = m.sectionImages[si] || lastUrl;
     sc.pageImg = own;
     sc.hasImg = !!own;
+    sc.imgIdx = si;
   });
-  /* 音频不够时，用系统朗读兜底：tracks 为空即可 */
   m.hasMedia = { imgs: imgs.length, auds: auds.length };
 }
 
