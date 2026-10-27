@@ -278,13 +278,67 @@ const TTS = {
     this.stop();
     const self = this;
     const seq = this._seq;
+    /* blob: URL 在页面刷新后必然失效。播放前先查一遍：
+       只要能按 blobKey 找回原始文件，就直接换成新 URL，不用等 onerror。 */
+    if (/^blob:/i.test(String(path || "")) && this._blobKeyOf(path)) {
+      if (!this._blobUrlAlive(path)) { this._playByBlobKey(path, opts, seq); return; }
+    }
     let a;
     try { a = new Audio(path); } catch (e) { if (opts.fallback) opts.fallback(); return; }
     a.playbackRate = Math.min(2, Math.max(0.5, opts.rate || S.rate));
     this._audio = a;
-    a.onerror = function () { if (opts.fallback) opts.fallback(); };
+    a.onerror = function () {
+      if (self._playByBlobKey(path, opts, seq)) return;
+      if (opts.fallback) opts.fallback();
+    };
     const pr = a.play();
-    if (pr && pr.catch) pr.catch(function () { if (seq === self._seq && opts.fallback) opts.fallback(); });
+    if (pr && pr.catch) pr.catch(function () {
+      if (self._playByBlobKey(path, opts, seq)) return;
+      if (seq === self._seq && opts.fallback) opts.fallback();
+    });
+  },
+  /* 这个 blob URL 在 tracks 里对应的 blobKey（没有则返回 null） */
+  _blobKeyOf: function (url) {
+    const m = (typeof currentModel === "function") ? currentModel() : null;
+    const tracks = (m && m.tracks) || [];
+    for (let i = 0; i < tracks.length; i++) {
+      if (tracks[i].file === url && tracks[i].blobKey) return tracks[i].blobKey;
+    }
+    return null;
+  },
+  /* 判断 blob URL 是否还能取到内容（刷新后的旧 URL 会返回 404） */
+  _blobUrlAlive: function (url) {
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open("HEAD", url, false);   /* 同步：只在点击瞬间做一次，开销可忽略 */
+      xhr.send(null);
+      return xhr.status >= 200 && xhr.status < 300;
+    } catch (e) {
+      return false;   /* 抛错=已失效 */
+    }
+  },
+  /* 按失效的 blob URL 找回原始 Blob 并重播 */
+  _playByBlobKey: function (deadUrl, opts, seq) {
+    if (!/^blob:/i.test(String(deadUrl || ""))) return false;
+    const m = currentModel();
+    const tracks = (m && m.tracks) || [];
+    let hit = null;
+    for (let i = 0; i < tracks.length; i++) {
+      if (tracks[i].file === deadUrl && tracks[i].blobKey) { hit = tracks[i]; break; }
+    }
+    if (!hit) return false;
+    /* 同一个 blobKey 只重试一次，避免死循环 */
+    if (this._blobRetry === hit.blobKey) return false;
+    this._blobRetry = hit.blobKey;
+    const self = this;
+    dbGet(hit.blobKey).then(function (blob) {
+      if (!blob) { self._blobRetry = null; if (opts && opts.fallback) opts.fallback(); return; }
+      const url = URL.createObjectURL(blob);
+      hit.file = url;   /* 修好模型里的 URL，后续播放直接可用 */
+      self._blobRetry = null;
+      self.playFile(url, opts);
+    }).catch(function () { self._blobRetry = null; if (opts && opts.fallback) opts.fallback(); });
+    return true;
   },
   _speakOffline: function (text, opts, seq, next) {
     const manifest = Object.assign({}, offlineManifest(), textbookAudioManifest());
@@ -423,6 +477,162 @@ function builtinModel() {
   };
 }
 function currentModel() { return S.custom ? S.custom : builtinModel(); }
+
+/* ---- 动态短语抽取 ----
+   从课文句子里按搭配模式抽短语，让「上传任何单元都能出短语」，不再依赖死词典。
+   抽取模式（按优先级）：
+     动词 + doing        like reading / enjoy playing        → 「喜欢读书」
+     动词 + 名词         play football / collect stamps      → 「踢足球」
+     动词 + 介词 + 名词  listen to music / look at pictures  → 「听音乐」
+     动词 + 名词 + 介词  make friends with ...
+     形容词 + 名词       different hobbies / good friends
+     固定介词短语        in the morning / at home
+   只抽「在课文里出现 ≥1 次」且不是纯功能词的组合。 */
+const PHRASE_VERBS = {
+  like: "喜欢", love: "喜欢", enjoy: "享受", hate: "讨厌", finish: "完成",
+  play: "玩；打（球）", collect: "收集", make: "制作", draw: "画", read: "读",
+  sing: "唱", dance: "跳舞", swim: "游泳", cook: "做饭", run: "跑", jump: "跳",
+  watch: "看", see: "看见", listen: "听", look: "看", eat: "吃", drink: "喝",
+  have: "有", take: "拿", give: "给", get: "得到", go: "去", come: "来",
+  do: "做", help: "帮助", keep: "保持", find: "找到", buy: "买", sell: "卖",
+  speak: "说", talk: "交谈", tell: "告诉", write: "写", learn: "学习", study: "学习",
+  ride: "骑", drive: "开（车）", fly: "飞", climb: "爬", clean: "打扫", wash: "洗"
+};
+const PHRASE_PREPS = {
+  with: "和……一起", to: "向……", at: "在……", in: "在……里", on: "在……上面",
+  for: "为……", of: "……的", from: "来自……", about: "关于……", into: "进入……",
+  by: "通过……", up: "向上", down: "向下", out: "向外", off: "离开", back: "回"
+};
+/* doing 形式的动词 → 中文（like reading → 喜欢读书） */
+/* 动词词形还原：likes→like、played→play、studied→study、stopped→stop */
+function verbBase(w) {
+  const s = String(w || "").toLowerCase();
+  if (!s) return s;
+  if (PHRASE_VERBS[s]) return s;
+  if (/ies$/.test(s)) { const t = s.replace(/ies$/, "y"); if (PHRASE_VERBS[t]) return t; }
+  if (/es$/.test(s)) { const t = s.replace(/es$/, ""); if (PHRASE_VERBS[t]) return t; }
+  if (/s$/.test(s)) { const t = s.replace(/s$/, ""); if (PHRASE_VERBS[t]) return t; }
+  if (/ed$/.test(s)) {
+    const t1 = s.replace(/ed$/, ""), t2 = s.replace(/ed$/, "e"), t3 = s.replace(/ied$/, "y");
+    if (PHRASE_VERBS[t3]) return t3;
+    if (PHRASE_VERBS[t1]) return t1;
+    if (PHRASE_VERBS[t2]) return t2;
+  }
+  return s;
+}
+function phraseZh(parts) {
+  if (!Array.isArray(parts) || !parts.length) return "";
+  const out = [];
+  /* 逐词释义时，动词一律用原形释义，避免出现"喜欢(三单)"这种怪东西 */
+  const cleanZh = function (zh) {
+    return String(zh || "")
+      .replace(/^[a-z]+\./, "")
+      .replace(/\((三单|复数|过去式|ing形式|比较级|最高级)[^)]*\)/g, "")
+      .replace(/（(三单|复数|过去式|ing形式|比较级|最高级)[^）]*）/g, "")
+      .split(/[；;，,]/)[0]
+      .trim();
+  };
+  parts.forEach(function (raw) {
+    const w = String(raw || "").toLowerCase();
+    if (!w) return;
+    /* 动词 -ing 还原 */
+    let base = w;
+    if (/ing$/.test(w) && w.length > 4) {
+      base = w.replace(/ing$/, "");
+      if (/([b-df-hj-np-tv-z])\1$/.test(base)) base = base.slice(0, -1);
+      if (base === "mak" || base === "writ" || base === "danc" || base === "rid" || base === "hav") base += "e";
+    }
+    const vb = verbBase(w);
+    if (PHRASE_VERBS[vb]) { out.push(cleanZh(PHRASE_VERBS[vb])); return; }
+    if (PHRASE_VERBS[base]) { out.push(cleanZh(PHRASE_VERBS[base])); return; }
+    if (PHRASE_PREPS[w]) { out.push(PHRASE_PREPS[w]); return; }
+    const zh = dictZh(w) || dictZh(verbBase(w)) || "";
+    if (zh) out.push(cleanZh(zh));
+  });
+  return out.join("");
+}
+function extractPhrases(sentences) {
+  const out = [];
+  const seen = {};
+  /* 功能词：不能单独当搭配的核心内容词 */
+  const FN = /^(a|an|the|is|am|are|was|were|be|been|being|very|too|so|and|or|but|i|you|he|she|it|we|they|my|your|his|her|its|our|their|this|that|these|those|can|will|would|do|does|did|not|no|of|to|in|on|at|for|with|from|by|as|if|then|than|also|all|some|any|many|much|more|most|one|two|three|there|here|what|how|why|who|where|when|she|he)$/i;
+  const isFn = function (w) { return FN.test(String(w || "")); };
+  /* 代词/物主词：不能当搭配的宾语（like it / have my → 无意义） */
+  const isPro = /^(me|him|her|them|us|you|it|my|your|his|its|our|their)$/i;
+  const add = function (parts) {
+    if (!parts || parts.length < 2) return;
+    /* 动词统一成原形：likes reading → like reading（短语表里不该出现三单） */
+    const norm = parts.map(function (t, idx) {
+      if (idx === 0 && PHRASE_VERBS[t.toLowerCase()] === undefined) {
+        const vb = verbBase(t);
+        if (PHRASE_VERBS[vb]) return vb;
+      }
+      return t;
+    });
+    const low = norm.map(function (p) { return String(p).toLowerCase(); });
+    /* 首词不能是冠词；末词不能是纯功能词或代词 */
+    if (/^(a|an|the)$/.test(low[0])) return;
+    if (isPro.test(low[low.length - 1])) return;
+    if (isFn(low[low.length - 1]) && !PHRASE_PREPS[low[low.length - 1]]) return;
+    /* 至少一个实义内容词 */
+    const contentN = low.filter(function (w) { return !isFn(w) && w.length >= 2; }).length;
+    if (contentN < 1) return;
+    if (low.some(function (w) { return w.length < 2; })) return;
+    const en = norm.join(" ");
+    const key = en.toLowerCase();
+    if (seen[key] || key.length > 28) return;
+    seen[key] = 1;
+    out.push({ en: en, parts: norm.slice() });
+  };
+  (sentences || []).forEach(function (sent) {
+    const toks = wordTokens(sent);
+    for (let i = 0; i < toks.length; i++) {
+      const w = toks[i].toLowerCase();
+      /* 动词要还原三单/过去式：likes→like、played→play，否则 PHRASE_VERBS 查不到 */
+      const wBase = verbBase(w);
+      const isVerb = !!PHRASE_VERBS[wBase];
+      const w2 = (toks[i + 1] || "").toLowerCase();
+      const w3 = (toks[i + 2] || "").toLowerCase();
+      const isGerund = /ing$/.test(w2) && w2.length > 5;
+      const isNounish = w2 && w2.length >= 3 && !isFn(w2) && !isPro.test(w2);
+      /* ① 动词 + doing（like reading / enjoy playing）——最高优先，教学价值最大 */
+      if (isVerb && isGerund && !isFn(w2)) { add([toks[i], toks[i + 1]]); continue; }
+      /* ② 动词 + 介词 + 名词（listen to music / look at pictures） */
+      if (isVerb && PHRASE_PREPS[w2] && w3 && isNounish3(w3)) { add([toks[i], toks[i + 1], toks[i + 2]]); continue; }
+      /* ③ 动词 + 名词（play football / collect stamps / make models） */
+      if (isVerb && isNounish && !PHRASE_PREPS[w2]) { add([toks[i], toks[i + 1]]); continue; }
+      /* ④ 形容词 + 名词（different hobbies / good friends） */
+      const posW = dictPos(w);
+      if (posW && /^adj/.test(posW) && isNounish && !/ing$/.test(w2)) { add([toks[i], toks[i + 1]]); continue; }
+      /* ⑤ 介词短语（in the morning / at school / after school）——只在"介词+名词"够干净时抽 */
+      if (PHRASE_PREPS[w] && w2 && w2 !== "the" && !isFn(w2) && !isPro.test(w2)) {
+        /* at picture / from different 这种抽出来没意义的，要求名词不是形容词、且整串在词典里或像常见搭配 */
+        const posN = dictPos(w2);
+        if (!(posN && /^adj/.test(posN))) add([toks[i], toks[i + 1]]);
+      }
+    }
+  });
+  function isNounish3(w) { return w && w.length >= 3 && !isFn(w) && !isPro.test(w); }
+  /* 弱搭配过滤：many/much/some 这类量词 + 名词，抽出来没有教学价值 */
+  const WEAK_HEAD = /^(many|much|some|any|all|more|most|few|little|have|has|had|be|is|are|was|were)$/i;
+  const filtered0 = out.filter(function (p) {
+    const first = p.en.split(" ")[0];
+    /* "have different" 这种：have 后跟形容词，不是真搭配 */
+    if (/^(have|has|had)$/i.test(first)) {
+      const second = (p.en.split(" ")[1] || "");
+      const pos2 = dictPos(second.toLowerCase());
+      if (pos2 && /^adj/.test(pos2)) return false;
+    }
+    return !WEAK_HEAD.test(first);
+  });
+  /* 去掉被更长搭配完全包含的短搭配 */
+  const filtered = filtered0.filter(function (p) {
+    return !filtered0.some(function (q) {
+      return q !== p && (" " + q.en.toLowerCase() + " ").indexOf(" " + p.en.toLowerCase() + " ") >= 0;
+    });
+  });
+  return filtered.slice(0, 40);
+}
 
 /* ================= 自定义课文解析 ================= */
 const IRREG = {
@@ -650,17 +860,36 @@ function buildCustom(rawText, title) {
     .slice(0, 40)
     .map(function (w) { return { en: w, count: unknowns[w] }; });
 
-  /* 短语匹配 */
+  /* 短语识别：两条路一起走，保证任何单元的课文都能抽出短语
+     （1）词典匹配：命中 PHRASE_DICT 的经典搭配，释义现成；
+     （2）动态抽取：从课文里按"动词 + 宾语 / 动词 + 介词 / 形容词 + 名词"等
+         常见搭配模式自动抽，覆盖词典里没有的单元（如 Unit 2 的 like reading、
+         play football、collect stamps）。 */
   const lowText = rawText.toLowerCase();
   const phrases = [];
+  const phSeen = {};
+  const pushPhrase = function (en, zh, social) {
+    const key = en.toLowerCase().replace(/\s+/g, " ").trim();
+    if (!key || phSeen[key]) return;
+    phSeen[key] = 1;
+    phrases.push({ en: en.replace(/\s+/g, " ").trim(), zh: zh || "", ex: "", social: !!social });
+  };
   Object.keys(PHRASE_DICT).forEach(function (p) {
     const re = new RegExp("(^|[^a-z])" + p.replace(/ /g, "\\s+") + "([^a-z]|$)", "i");
-    if (re.test(lowText)) phrases.push({ en: p, zh: PHRASE_DICT[p], ex: "", social: false });
+    if (re.test(lowText)) pushPhrase(p, PHRASE_DICT[p], false);
+  });
+  /* 动态抽取的候选搭配 */
+  extractPhrases(parsed.sentences).forEach(function (c) {
+    pushPhrase(c.en, phraseZh(c.parts), false);
   });
   phrases.forEach(function (ph) {
     for (let i = 0; i < parsed.sentences.length; i++) {
-      if (parsed.sentences[i].toLowerCase().indexOf(ph.en) >= 0) { ph.ex = parsed.sentences[i]; break; }
+      if (parsed.sentences[i].toLowerCase().indexOf(ph.en.toLowerCase()) >= 0) { ph.ex = parsed.sentences[i]; break; }
     }
+  });
+  /* 抽出来的短语如果词典里没释义，就用「逐词释义拼起来」兜底，避免出现空中文 */
+  phrases.forEach(function (ph) {
+    if (!ph.zh) ph.zh = phraseZh(ph.en.split(/\s+/)) || "（未收录，可自行补充）";
   });
 
   /* 句式识别 */
@@ -733,29 +962,59 @@ function buildCustom(rawText, title) {
 /* ---- 把课文切成学习板块（与内置 UNIT_TEXT 同构） ---- */
 function buildCustomUnitText(parsed, title) {
   const secs = [];
-  /* 主体：按句子数把段落合并成合理数量的板块（避免逐行切分出上百个小板块） */
-  const seen = {};
-  const groups = [];
-  let buf = [], bufN = 0;
+  /* 目标：切成 3~8 个板块，每块 3~6 句，读起来像课本的一页。
+     以前按"段落"分组，遇到用户粘贴的连续文本（只有一个大段落）就会
+     12~14 句全挤成 1 块；现在改成按句子总数均分。 */
+  const allSents = [];
   parsed.paragraphs.forEach(function (p) {
-    const sents = splitSentences(p);
-    if (!sents.length) return;
-    buf = buf.concat(sents); bufN += sents.length;
-    /* 满 4 句或段落实在很长时收口 */
-    if (bufN >= 4 || sents.length >= 4) { groups.push(buf); buf = []; bufN = 0; }
+    splitSentences(p).forEach(function (s) { allSents.push(s); });
   });
-  if (buf.length) groups.push(buf);
-  /* 板块超过 12 块时，按句子总数重新均分成 12 块（避免出现 30 句一块的超长板块） */
+  if (!allSents.length) {
+    parsed.sentences.forEach(function (s) { allSents.push(s); });
+  }
+  const n = allSents.length;
+  if (!n) return secs;
+  /* 每块句数：优先 4 句；句少时保证至少 3 块，句多时不超过 8 块 */
+  let per = 4;
+  if (n <= 6) per = Math.max(2, Math.ceil(n / 3));
+  let groups = [];
+  if (n <= 8) {
+    /* 短文：按段落边界切，段落少就按句切 */
+    let cur = [];
+    parsed.paragraphs.forEach(function (p) {
+      const ss = splitSentences(p);
+      if (!ss.length) return;
+      cur = cur.concat(ss);
+      if (cur.length >= 3) { groups.push(cur); cur = []; }
+    });
+    if (cur.length) groups.push(cur);
+    if (groups.length <= 1 && n > 3) {
+      groups = [];
+      const k = Math.ceil(n / 3);
+      for (let i = 0; i < n; i += k) groups.push(allSents.slice(i, i + k));
+    }
+  } else {
+    /* 长课文：每块控制在 4~6 句，块数不超过 12（课本一页通常就 4~6 句） */
+    per = Math.min(6, Math.max(4, Math.ceil(n / 12)));
+    for (let i = 0; i < n; i += per) groups.push(allSents.slice(i, i + per));
+  }
+  /* 兜底：万一仍只有 1 块且句子不少，强制拆成 3 块 */
+  if (groups.length === 1 && groups[0].length > 4) {
+    const arr = groups[0], k = Math.ceil(arr.length / 3);
+    groups = [];
+    for (let i = 0; i < arr.length; i += k) groups.push(arr.slice(i, i + k));
+  }
   const MAX_SECS = 12;
   if (groups.length > MAX_SECS) {
-    const all = [];
-    groups.forEach(function (g) { g.forEach(function (x) { all.push(x); }); });
-    const per = Math.ceil(all.length / MAX_SECS);
-    groups.length = 0;
-    for (let i = 0; i < all.length; i += per) groups.push(all.slice(i, i + per));
+    const flat = [];
+    groups.forEach(function (g) { g.forEach(function (x) { flat.push(x); }); });
+    /* 超长课文：仍然优先"每块 4~6 句"，只把块数上限放宽到 16，
+       而不是强行压成 12 块导致每块 11 句（那样一页太挤、翻页也累）。 */
+    const per2 = Math.max(4, Math.ceil(flat.length / 16));
+    groups = [];
+    for (let i = 0; i < flat.length; i += per2) groups.push(flat.slice(i, i + per2));
   }
   groups.forEach(function (sents, gi) {
-    sents.forEach(function (s) { seen[s] = 1; });
     secs.push({
       icon: ["📖", "📗", "📘", "📙"][gi % 4],
       title: (groups.length === 1 ? "课文" : "第 " + (gi + 1) + " 部分"),
@@ -4430,8 +4689,14 @@ function initApp() {
       /* 图片/音频存在 IndexedDB，异步挂回来（不阻塞首屏） */
       if (saved.assets) {
         restoreMedia(saved).then(function (ok) {
-          if (ok && S.tab === "scene") setTab("scene");
-          if (ok && S.tab === "lesson") setTab("lesson");
+          if (!ok) return;
+          /* 恢复完成后，把所有"会用到图片/音频"的页面重渲染一遍。
+             以前只刷 scene/lesson，如果孩子停在听力页或词汇页，
+             DOM 里还是恢复前的空 tracks，点播放没声音。 */
+          const mediaTabs = ["scene", "lesson", "listen", "words", "phrases", "test"];
+          if (mediaTabs.indexOf(S.tab) >= 0) {
+            try { setTab(S.tab); } catch (e) { }
+          }
         }).catch(function () { });
       }
     } catch (e) { S.custom = null; }
