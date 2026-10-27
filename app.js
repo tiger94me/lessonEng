@@ -1132,7 +1132,152 @@ function buildCustomScenes(parsed, unitText) {
 
 function pad2(n) { return (n < 10 ? "0" : "") + n; }
 
-/* ---- 课文判断素材 ---- */
+/* ================= 上传音频 → 自动切句对齐课文 =================
+   课本配套音频通常是一整段（或几段）连续朗读，而课文是几十个句子。
+   这里用 Web Audio 解码 + 能量检测把音频切成"一句话一段"，
+   再按顺序（或时间比例）分配给课文句子，让孩子点任意一句都有原声。
+
+   做法：
+   1) decodeAudioData 拿到 PCM；
+   2) 按 20ms 窗口算 RMS 能量，低于阈值且持续 >250ms 记为"静音间隙"；
+   3) 相邻间隙之间就是一句语音；
+   4) 句子数对得上就一一对应；对不上就按"每句大致秒数"把语音段均分。
+
+   结果写进 model.lineAudio = { "英文句子": [{key|url, start, end}] }，
+   课文/情景的 🔊 优先用它，没有才退回 TTS。 */
+const AUDIO_ALIGN = { busy: false, progress: 0, total: 0, msg: "" };
+
+function alignAudioToSentences(blobOrUrl, sentences, opts) {
+  opts = opts || {};
+  return new Promise(function (resolve) {
+    let AC;
+    try { AC = window.AudioContext || window.webkitAudioContext; } catch (e) { AC = null; }
+    if (!AC || !blobOrUrl) { resolve(null); return; }
+    let ctx;
+    try { ctx = new AC(); } catch (e) { resolve(null); return; }
+    const finish = function (v) { try { ctx.close(); } catch (e) { } resolve(v); };
+    const toBlob = function (src) {
+      if (src instanceof Blob) return Promise.resolve(src);
+      return fetch(src).then(function (r) { return r.blob(); }).catch(function () { return null; });
+    };
+    toBlob(blobOrUrl).then(function (blob) {
+      if (!blob) return finish(null);
+      const fr = new FileReader();
+      fr.onerror = function () { finish(null); };
+      fr.onload = function () {
+        let pr;
+        try { pr = ctx.decodeAudioData(fr.result); } catch (e) { return finish(null); }
+        Promise.resolve(pr).then(function (buf) {
+          try { finish(analyseBuffer(buf, sentences)); } catch (e) { finish(null); }
+        }).catch(function () { finish(null); });
+      };
+      fr.readAsArrayBuffer(blob);
+    }).catch(function () { finish(null); });
+  });
+}
+
+/* 从解码后的音频里切出语音段，并映射到句子 */
+function analyseBuffer(buf, sentences) {
+  const ch = buf.getChannelData(0);
+  const sr = buf.sampleRate;
+  const win = Math.max(1, Math.floor(sr * 0.02));          /* 20ms 窗口 */
+  const nWin = Math.floor(ch.length / win);
+  const rms = new Float32Array(nWin);
+  let maxR = 0;
+  for (let i = 0; i < nWin; i++) {
+    let s = 0;
+    const base = i * win;
+    for (let j = 0; j < win; j++) { const v = ch[base + j]; s += v * v; }
+    const r = Math.sqrt(s / win);
+    rms[i] = r;
+    if (r > maxR) maxR = r;
+  }
+  if (!maxR) return null;
+  /* 阈值用峰值的一个比例，避免录音电平高低不同导致切不出来 */
+  const th = Math.max(0.006, maxR * 0.12);
+  /* 找出所有"有声音"的窗口游程 */
+  const runs = [];
+  let inRun = false, runStart = 0;
+  for (let i = 0; i < nWin; i++) {
+    const loud = rms[i] > th;
+    if (loud && !inRun) { inRun = true; runStart = i; }
+    else if (!loud && inRun) {
+      inRun = false;
+      runs.push([runStart * win / sr, i * win / sr]);
+    }
+  }
+  if (inRun) runs.push([runStart * win / sr, nWin * win / sr]);
+  /* 合并间隔很短的游程（词与词之间的小停顿不算换句） */
+  const merged = [];
+  runs.forEach(function (r) {
+    const last = merged[merged.length - 1];
+    if (last && r[0] - last[1] < 0.28) { last[1] = r[1]; }
+    else merged.push([r[0], r[1]]);
+  });
+  /* 丢掉太短的（咳嗽、翻页声） */
+  const speech = merged.filter(function (r) { return r[1] - r[0] > 0.25; });
+  if (!speech.length) return null;
+  const total = speech[speech.length - 1][1];
+  const nSent = (sentences || []).length;
+  if (!nSent) return { segments: speech, total: total, map: {} };
+
+  /* 段数与句子数对得上：一一对应（最理想，通常是逐句录制的音频） */
+  const map = {};
+  if (Math.abs(speech.length - nSent) <= Math.max(1, Math.round(nSent * 0.15))) {
+    if (speech.length === nSent) {
+      sentences.forEach(function (s, i) { map[String(s)] = { start: speech[i][0], end: speech[i][1] }; });
+    } else {
+      /* 数量接近但不完全相等：按语音段总时长比例分配句子 */
+      const per = total / nSent;
+      sentences.forEach(function (s, i) {
+        map[String(s)] = { start: speech[0][0] + i * per, end: Math.min(total, speech[0][0] + (i + 1) * per) };
+      });
+    }
+  } else {
+    /* 段数差很多（整段朗读、没有句间停顿）：按字符数比例分配，
+       让长句子分到更长的时间片，听起来更贴合。 */
+    const lens = sentences.map(function (s) { return Math.max(6, String(s).length); });
+    const sum = lens.reduce(function (a, b) { return a + b; }, 0) || 1;
+    let acc = 0;
+    sentences.forEach(function (s, i) {
+      const d = total * lens[i] / sum;
+      map[String(s)] = { start: acc, end: Math.min(total, acc + d) };
+      acc += d;
+    });
+  }
+  return { segments: speech, total: total, map: map };
+}
+
+/* 播放音频的某一段（起止秒） */
+function playAudioRange(src, start, end) {
+  TTS.stop();
+  let a;
+  try { a = new Audio(src); } catch (e) { return false; }
+  a.playbackRate = Math.min(2, Math.max(0.5, S.rate));
+  TTS._audio = a;
+  const seek = function () {
+    try { a.currentTime = start; } catch (e) { }
+    a.play().catch(function () { });
+  };
+  if (a.readyState >= 1) seek(); else a.onloadedmetadata = seek;
+  if (end != null) {
+    a.ontimeupdate = function () {
+      if (a.currentTime >= end) { a.ontimeupdate = null; try { a.pause(); } catch (e) { } }
+    };
+  }
+  return true;
+}
+
+/* 找一个句子对应的原声（没有就返回 null） */
+function lineAudioOf(text) {
+  const m = currentModel();
+  const la = (m && m.lineAudio) || null;
+  if (!la) return null;
+  const hit = la[String(text)];
+  return (hit && hit.src) ? hit : null;
+}
+
+
 function buildCustomStoryEvents(parsed) {
   const cand = parsed.sentences.filter(function (s) {
     const wc = wordTokens(s).length;
@@ -2236,14 +2381,33 @@ function setTab(t) {
 }
 
 function speakBtn(text) {
-  return '<button class="btn-sound" data-say="' + esc(text) + '">🔊</button>';
+  /* 有对齐好的原声就打个"真人"标记，孩子能看出这句放的是课本录音 */
+  const la = lineAudioOf(text);
+  return '<button class="btn-sound' + (la ? " has-orig" : "") + '" data-say="' + esc(text) + '"' +
+         (la ? ' title="播放课本原声"' : "") + '>🔊</button>';
 }
 function playFileBtn(path, icon) {
   return '<button class="btn-sound" data-playfile="' + esc(path) + '">' + (icon || "📻") + '</button>';
 }
+/* 统一入口：句子有对齐原声就放原声片段，否则走 TTS */
+function speakOrPlay(text, opts) {
+  const la = lineAudioOf(text);
+  if (la) {
+    const ok = playAudioRange(la.src, la.start, la.end);
+    if (ok) {
+      if (opts && opts.onend) {
+        const dur = Math.max(0.4, (la.end || 0) - (la.start || 0));
+        setTimeout(opts.onend, dur * 1000 / Math.max(0.5, S.rate) + 120);
+      }
+      return true;
+    }
+  }
+  speak(text, opts);
+  return false;
+}
 function bindSpeakBtns(root) {
   $all("[data-say]", root).forEach(function (b) {
-    b.onclick = function () { speak(b.getAttribute("data-say")); };
+    b.onclick = function () { speakOrPlay(b.getAttribute("data-say")); };
   });
   $all("[data-playfile]", root).forEach(function (b) {
     b.onclick = function () { TTS.playFile(b.getAttribute("data-playfile")); };
@@ -2573,9 +2737,14 @@ function bindSceneTab(sc, dlg) {
     if (tip) tip.classList.add("hidden");
     let done = false;
     const once = function () { if (done) return; done = true; if (cb) cb(); };
-    speak(txt, { onend: once });
+    speakOrPlay(txt, { onend: once });
     const words = txt.split(/\s+/).length;
-    S._sceneTimer = setTimeout(once, Math.max(2200, words * 430 / Math.max(0.5, S.rate)));
+    const la = lineAudioOf(txt);
+    /* 有原声就按片段时长推进，否则按字数估时 */
+    const wait = la
+      ? Math.max(600, ((la.end || 0) - (la.start || 0)) * 1000 / Math.max(0.5, S.rate) + 200)
+      : Math.max(2200, words * 430 / Math.max(0.5, S.rate));
+    S._sceneTimer = setTimeout(once, wait);
   }
   function goto(n, autoSpeak) {
     S.sceneLine = (n + dlg.length) % dlg.length;
@@ -3736,6 +3905,15 @@ function adminActivate() {
     /* 把图片/音频挂到模型上 */
     applyMediaToModel(m, imgs, auds);
 
+    /* 音频自动切句对齐：把上传的原声切成一问一段，绑到课文每句话上，
+       这样点课文里任意一句都能放原声，不再依赖 TTS。 */
+    return alignAllTracks(m, auds.map(function (x, i) { return { url: x.url, blob: ADMIN.auds[i] && ADMIN.auds[i].blob, name: x.name }; }))
+      .then(function (okN) {
+        if (okN > 0) adminLog("🎯 原声已对齐 " + okN + " 句课文（点课文里的 🔊 就放原声）。", "ok");
+        else if (auds.length) adminLog("⚠️ 音频没能自动对齐（可能是纯音乐或音量太低），课文将用系统朗读。", "warn");
+        return true;
+      });
+  }).then(function (res) {
     /* 存文字部分（可恢复），媒体另存 IndexedDB 的 key */
     const rec = {
       title: m.title,
@@ -3743,9 +3921,11 @@ function adminActivate() {
       meanings: {},
       createdAt: m.id,
       assets: {
-        imgs: imgs.map(function (x) { return { name: x.name, size: x.size, key: x.key }; }),
-        auds: auds.map(function (x) { return { name: x.name, size: x.size, key: x.key }; })
-      }
+        imgs: (ADMIN.imgs || []).map(function (x, i) { return { name: x.name, size: x.size, key: "lesson/img_" + pad2(i + 1) + "/" + x.name }; }),
+        auds: (ADMIN.auds || []).map(function (x, i) { return { name: x.name, size: x.size, key: "lesson/aud_" + pad2(i + 1) + "/" + x.name }; })
+      },
+      /* 句子级音频索引跟着一起存，刷新后可恢复 */
+      lineAudio: m.lineAudio || {}
     };
     saveJSON(K_CUSTOM, rec);
     S.custom = m;
@@ -3754,12 +3934,93 @@ function adminActivate() {
     S.sceneLine = 0;
     refreshLessonSel();
     adminLog("🎉 已装载！现在可以去各个学习页了。", "ok");
-    toast("装载完成：" + m.unitText.length + " 个板块 · 词汇 " + m.words.length + " · 图片 " + imgs.length + " · 音频 " + auds.length);
+    toast("装载完成：" + m.unitText.length + " 个板块 · 词汇 " + m.words.length + " · 图片 " + (ADMIN.imgs || []).length + " · 音频 " + (ADMIN.auds || []).length);
     if (btn) { btn.disabled = false; btn.textContent = "✅ 装载到学习页"; }
     setTimeout(function () { setTab("lesson"); }, 350);
+    return true;
   }).catch(function (e) {
     adminLog("❌ 装载失败：" + esc(String(e && e.message || e)), "bad");
     if (btn) { btn.disabled = false; btn.textContent = "✅ 装载到学习页"; }
+  });
+}
+
+/* 把所有上传的音频逐段切句，映射到课文句子。
+   两种用法：
+   ① 一句一个文件（01.mp3 / 第1句.mp3…）：文件序号直接对应句子序号，最准；
+   ② 整段录音（unit2.mp3）：用能量检测切开，再按板块/句数分配。 */
+function alignAllTracks(m, tracks) {
+  const sents = (m.sentences || []).slice();
+  if (!tracks.length || !sents.length) return Promise.resolve(0);
+
+  /* ① 先判断是不是"一句一个文件"：文件名都带序号，且文件数接近句数 */
+  const numbered = tracks.map(function (t, i) {
+    const mm = /(\d{1,3})/.exec(String(t.name || "").replace(/\.[^.]+$/, ""));
+    return { t: t, n: mm ? parseInt(mm[1], 10) : null, i: i };
+  });
+  const allNum = numbered.every(function (x) { return x.n !== null; });
+  const uniq = {};
+  numbered.forEach(function (x) { if (x.n !== null) uniq[x.n] = 1; });
+  const distinct = Object.keys(uniq).length;
+  /* 文件数 ≥ 句数的 60%，且序号互不相同 → 认定是"逐句音频" */
+  if (allNum && distinct === numbered.length && numbered.length >= Math.ceil(sents.length * 0.6)) {
+    numbered.sort(function (a, b) { return a.n - b.n; });
+    m.lineAudio = {};
+    let n = 0;
+    numbered.forEach(function (x, k) {
+      /* 序号从 1 开始：第 n 号文件 → 第 (n-1) 句；超出的按顺序补 */
+      const idx = (x.n >= 1 && x.n <= sents.length) ? (x.n - 1) : k;
+      const s = sents[idx];
+      if (!s) return;
+      /* 整段文件直接用，不做切分 */
+      m.lineAudio[String(s)] = { src: x.t.url, start: 0, end: null, track: x.i };
+      n++;
+    });
+    /* 兜底：文件比句子少时（比如 5 句只传了 4 个音频），剩下的句子
+       合并到最后一个音频整段播，避免那几句又退化成"没声音"。
+       宁可能重复听一遍，也好过点不出声。 */
+    if (n < sents.length && numbered.length) {
+      const last = numbered[numbered.length - 1];
+      sents.forEach(function (s) {
+        if (!m.lineAudio[String(s)]) {
+          m.lineAudio[String(s)] = { src: last.t.url, start: 0, end: null, track: last.i };
+          n++;
+        }
+      });
+    }
+    return Promise.resolve(n);
+  }
+
+  /* ② 整段录音：按板块切句 */
+  const secs = m.unitText || [];
+  /* 句子 → 它属于第几个板块 */
+  const secOf = {};
+  secs.forEach(function (sec, si) {
+    (sec.lines || []).forEach(function (l) { if (l.en) secOf[String(l.en)] = si; });
+  });
+  m.lineAudio = {};
+  const jobs = tracks.map(function (t, ti) {
+    /* 这个音频要覆盖的句子：优先本板块的，板块不存在就给全部 */
+    const mine = sents.filter(function (s) {
+      if (!secs.length) return true;
+      const si = secOf[String(s)];
+      if (si == null) return ti === 0;                 /* 不在板块里的句子归第 1 个音频 */
+      return ti < tracks.length - 1 ? si === ti : si >= ti;
+    });
+    if (!mine.length) return Promise.resolve(0);
+    return alignAudioToSentences(t.blob || t.url, mine).then(function (r) {
+      if (!r || !r.map) return 0;
+      let n = 0;
+      Object.keys(r.map).forEach(function (key) {
+        const seg = r.map[key];
+        if (!seg) return;
+        m.lineAudio[key] = { src: t.url, blobKey: "", start: seg.start, end: seg.end, track: ti };
+        n++;
+      });
+      return n;
+    }).catch(function () { return 0; });
+  });
+  return Promise.all(jobs).then(function (ns) {
+    return ns.reduce(function (a, b) { return a + b; }, 0);
   });
 }
 
@@ -3794,6 +4055,9 @@ function applyMediaToModel(m, imgs, auds) {
   m.tracks = auds.map(function (it, i) {
     return { file: it.url, blobKey: it.key, title: "第 " + (i + 1) + " 段原声", zh: it.name, sec: i, dur: fmtSize(it.size) };
   });
+  /* 音频 ↔ 句子 的对齐：每个 track 各自切成句子，按"该 track 覆盖哪几个板块"分配。
+     没跑过对齐时 lineAudio 保持空，课文仍走 TTS。 */
+  m.lineAudio = m.lineAudio || {};
   /* 每个情景绑自己那页图；板块数 > 图片数时，用最后一张兜底而不是第一张 */
   const lastUrl = imgs.length ? imgs[imgs.length - 1].url : "";
   (m.scenes || []).forEach(function (sc, si) {
@@ -3843,7 +4107,8 @@ function renderAdminTab() {
 
   /* 第 3 步：音频 */
   h += '<div class="card ad-step"><div class="ad-h"><span class="ad-num">3</span>配套音频（可选）</div>';
-  h += '<div class="hint">可以不上传——没有音频时会用系统朗读（TTS）代读。上传后可在"听力"页播放课本原声。</div>';
+  h += '<div class="hint">可以不上传——没有音频时会用系统朗读（TTS）代读。<b>上传后系统会自动把音频切成一句一句，对到课文每句话上</b>：点课文里的 🔊 放的就是课本原声（带「真人」标记），不用再靠合成音。</div>';
+  h += '<div class="hint">💡 想让对齐最准：<b>一句一个音频文件</b>（如 01.mp3、02.mp3…），或一段录音里<b>每句之间留半秒停顿</b>。整段连读也能用，系统会按句子长短估算时间点。</div>';
   h += '<div class="ad-row ad-btns"><button class="btn btn-primary btn-sm" id="adminPickAud">🎵 选择音频</button>' +
        '<input type="file" id="adminAudFile" accept="audio/*" multiple class="hidden"></div>';
   h += '<div class="as-list" id="adminAuds"></div></div>';
@@ -3976,6 +4241,23 @@ function restoreMedia(saved) {
   return Promise.all([job(imgs, 0, []), job(auds, 0, [])]).then(function (r) {
     if (!S.custom) return false;
     applyMediaToModel(S.custom, r[0], r[1]);
+    /* 句子级音频索引：按音频序号把旧 src 换成恢复后的新 URL。
+       存的是 aud_01/aud_02… 的顺序，和 r[1] 一一对应。 */
+    const la = (saved && saved.lineAudio) || {};
+    const keys = Object.keys(la);
+    if (keys.length && r[1].length) {
+      const byOrder = {};
+      r[1].forEach(function (it, i) { byOrder[i] = it.url; });
+      S.custom.lineAudio = {};
+      keys.forEach(function (k) {
+        const seg = la[k];
+        if (!seg) return;
+        const idx = typeof seg.track === "number" ? seg.track : 0;
+        const url = byOrder[idx] || byOrder[0];
+        if (!url) return;
+        S.custom.lineAudio[k] = { src: url, start: seg.start, end: seg.end, track: idx };
+      });
+    }
     return true;
   });
 }
