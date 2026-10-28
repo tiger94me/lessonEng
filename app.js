@@ -821,14 +821,14 @@ function stripMarkup(text) {
      否则去掉星号后会变成 "Mum The dress…"，既认不出说话人，也没法和原声对齐。 */
   t = t.replace(/\*\*\s*([A-Z][A-Za-z]{1,15}(?:\s*(?:&|and)\s*[A-Z][A-Za-z]{1,15})?)\s*\*\*[ \u3000]*/g, "$1: ");
   /* 图片/表格/分隔线整行丢掉 */
-  t = t.replace(/^\s*!\[[^\]]*\]\([^)]*\)\s*$/gm, "");
-  t = t.replace(/^\s*\|?[-: ]{3,}\|?\s*$/gm, "");
-  t = t.replace(/^\s*[-=_*]{3,}\s*$/gm, "");
+  t = t.replace(/^[ \t]*!\[[^\]]*\]\([^)]*\)[ \t]*$/gm, "");
+  t = t.replace(/^[ \t]*\|?[-: ]{3,}\|?[ \t]*$/gm, "");
+  t = t.replace(/^[ \t]*[-=_*]{3,}[ \t]*$/gm, "");
   /* 引用块、标题、列表前缀 */
-  t = t.replace(/^\s{0,3}>\s?/gm, "");
-  t = t.replace(/^\s{0,3}#{1,6}\s*/gm, "");
-  t = t.replace(/^\s{0,3}[-*+]\s+/gm, "");
-  t = t.replace(/^\s{0,3}\d+[.)]\s+/gm, "");
+  t = t.replace(/^ {0,3}>[ \t]?/gm, "");
+  t = t.replace(/^ {0,3}#{1,6}[ \t]*/gm, "");
+  t = t.replace(/^ {0,3}[-*+][ \t]+/gm, "");
+  t = t.replace(/^ {0,3}\d+[.)][ \t]+/gm, "");
   /* 粗体/斜体/行内代码/链接 */
   t = t.replace(/\*\*([^*]*)\*\*/g, "$1");
   t = t.replace(/__([^_]*)__/g, "$1");
@@ -837,18 +837,47 @@ function stripMarkup(text) {
   t = t.replace(/`([^`]*)`/g, "$1");
   t = t.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
   /* 零散的星号（未闭合的粗体标记残留） */
-  t = t.replace(/^\s*\*+\s*/gm, "");
-  t = t.replace(/\s*\*+\s*$/gm, "");
+  t = t.replace(/^[ \t]*\*+[ \t]*/gm, "");
+  t = t.replace(/[ \t]*\*+[ \t]*$/gm, "");
   t = t.replace(/\*{2,}/g, "");
   /* 行内多余星号 */
   t = t.replace(/(^|\s)\*+(\S)/g, "$1$2");
+  /* 中文标签前缀（"重点句式：" "看图说话：" …）去掉，只留英文正文。
+     课本 md 里这类中文小标题会粘到英文句子前面，变成
+     "重点句式： Don't throw it away."——既不美观，也没法和原声对上。 */
+  t = t.replace(/(^|\n)[ \t]*[\u4e00-\u9fff][^A-Za-z\n]*?[：:][ \t]*/g, "$1");
+  /* 页眉/页脚标记整行或整段去掉：`（课本 P14）`、`（续）`、`(P19)`、
+     `Page 14`、"全文完"之类。它们会粘到正文末尾（"Students from Class 502
+     Speed up（续）（课本 P19）"），既读不出来也对不上原声。 */
+  t = t.replace(/[（(]\s*课本\s*P?\d+[^）)]*[）)]/g, " ");
+  t = t.replace(/[（(]\s*(续|上接|下转|全文完)[^）)]*[）)]/g, " ");
+  t = t.replace(/[（(]\s*(?:pp?\.?\s*)?P\d+(?:\s*[-–~]\s*P?\d+)?\s*[）)]/gi, " ");
+  t = t.replace(/\bPage\s*\d+(\s*[-–~]\s*\d+)?/gi, " ");
+  t = t.replace(/^[ \t]*[-—–]*[ \t]*全文完[ \t]*[-—–]*[ \t]*$/gm, "");
   /* 全角空格、制表符 → 普通空格；压掉多余空白 */
   t = t.replace(/[\u3000\u00a0\t]+/g, " ");
   t = t.replace(/[ ]{2,}/g, " ");
   return t;
 }
+/* 是否"能朗读的英文句子"：含字母、且中文占比不高。
+   纯中文标题/说明不该进朗读列表，也不该参与原声对齐。 */
+const NON_SPEECH_HEADING = /^(start\s*up|speed\s*up|fuel\s*up|hit\s*it\s*big|wrap\s*up|in\s+focus|get\s+ready|warm\s*up|let'?s\s+explore|let'?s\s+read|story\s*time|read\s+and\s+(answer|write|choose|match)|listen\s+and\s+(chant|choose|write|number|tick)|look\s+and\s+(find|read)|think\s+and\s+answer|work\s+in\s+(pairs|groups)|activity\s*\d*|check\s*it|play\s+to\s+win|make\s+your|read\s+again)\b/i;
+function isSpeakableLine(s) {
+  const t = String(s || "").trim();
+  if (!/[A-Za-z]/.test(t)) return false;
+  const cjk = (t.match(/[\u4e00-\u9fff]/g) || []).length;
+  const latin = (t.match(/[A-Za-z]/g) || []).length;
+  if (!latin) return false;
+  /* 中文字符超过英文字母一半，说明这是中文说明而不是英文课文 */
+  if (cjk > latin * 0.5) return false;
+  /* 教材版块标题/活动指令不是课文句子，读出来没意义 */
+  if (NON_SPEECH_HEADING.test(t)) return false;
+  if (t.length < 3) return false;
+  return true;
+}
 function cleanSentence(s) {
-  return stripMarkup(s).replace(/^\s*(\d+[.、)]|[a-zA-Z][.、)])\s*/, "").replace(/\s+/g, " ").trim();
+  const t = stripMarkup(s).replace(/^\s*(\d+[.、)]|[a-zA-Z][.、)])\s*/, "").replace(/\s+/g, " ").trim();
+  return t;
 }
 function splitSentences(para) {
   const parts = para
@@ -1023,24 +1052,44 @@ function buildCustom(rawText, title) {
 /* ---- 把课文切成学习板块（与内置 UNIT_TEXT 同构） ---- */
 function buildCustomUnitText(parsed, title) {
   const secs = [];
-  /* 目标：切成 3~8 个板块，每块 3~6 句，读起来像课本的一页。
-     以前按"段落"分组，遇到用户粘贴的连续文本（只有一个大段落）就会
-     12~14 句全挤成 1 块；现在改成按句子总数均分。 */
   const allSents = [];
   parsed.paragraphs.forEach(function (p) {
     splitSentences(p).forEach(function (s) { allSents.push(s); });
   });
-  if (!allSents.length) {
-    parsed.sentences.forEach(function (s) { allSents.push(s); });
-  }
+  if (!allSents.length) parsed.sentences.forEach(function (s) { allSents.push(s); });
   const n = allSents.length;
   if (!n) return secs;
-  /* 每块句数：优先 4 句；句少时保证至少 3 块，句多时不超过 8 块 */
+
+  /* 优先按课本章节切：教材 md 里每个版块都有醒目标题
+     （Start up / Speed up / Fuel up / Hit it big / Wrap up / Let's explore）。
+     按它切，板块就和课本页一一对应，也和配套音频的分段一致——
+     这是"课文和原声对不上"的根因：以前一律均分成"第 N 部分"，
+     把封面、目录、练习题都混进了课文板块。 */
+  const sections = splitByChapter(parsed.paragraphs);
+  if (sections.length >= 2) {
+    sections.forEach(function (sec, gi) {
+      const lines = [];
+      sec.paras.forEach(function (p) {
+        splitSentences(p).forEach(function (s) {
+          if (isSpeakableLine(s) || /[\u4e00-\u9fff]/.test(s)) lines.push(s);
+        });
+      });
+      if (!lines.length) return;
+      secs.push({
+        icon: CH_SEC_ICON[gi % CH_SEC_ICON.length],
+        title: sec.name,
+        lines: lines.map(function (s) { return { en: s, zh: "" }; })
+      });
+    });
+    if (secs.length >= 2) return secs;
+    secs.length = 0;
+  }
+
+  /* 兜底：没有可识别的章节标题时，按句子数均分 */
   let per = 4;
   if (n <= 6) per = Math.max(2, Math.ceil(n / 3));
   let groups = [];
   if (n <= 8) {
-    /* 短文：按段落边界切，段落少就按句切 */
     let cur = [];
     parsed.paragraphs.forEach(function (p) {
       const ss = splitSentences(p);
@@ -1055,11 +1104,9 @@ function buildCustomUnitText(parsed, title) {
       for (let i = 0; i < n; i += k) groups.push(allSents.slice(i, i + k));
     }
   } else {
-    /* 长课文：每块控制在 4~6 句，块数不超过 12（课本一页通常就 4~6 句） */
     per = Math.min(6, Math.max(4, Math.ceil(n / 12)));
     for (let i = 0; i < n; i += per) groups.push(allSents.slice(i, i + per));
   }
-  /* 兜底：万一仍只有 1 块且句子不少，强制拆成 3 块 */
   if (groups.length === 1 && groups[0].length > 4) {
     const arr = groups[0], k = Math.ceil(arr.length / 3);
     groups = [];
@@ -1069,8 +1116,6 @@ function buildCustomUnitText(parsed, title) {
   if (groups.length > MAX_SECS) {
     const flat = [];
     groups.forEach(function (g) { g.forEach(function (x) { flat.push(x); }); });
-    /* 超长课文：仍然优先"每块 4~6 句"，只把块数上限放宽到 16，
-       而不是强行压成 12 块导致每块 11 句（那样一页太挤、翻页也累）。 */
     const per2 = Math.max(4, Math.ceil(flat.length / 16));
     groups = [];
     for (let i = 0; i < flat.length; i += per2) groups.push(flat.slice(i, i + per2));
@@ -1083,6 +1128,62 @@ function buildCustomUnitText(parsed, title) {
     });
   });
   return secs;
+}
+const CH_SEC_ICON = ["📖", "📗", "📘", "📙", "📕", "📔"];
+/* 教材章节标题 → 中文名（供板块标题显示） */
+const CH_NAME = {
+  "start up": "Start up · 故事",
+  "speed up": "Speed up · 短文",
+  "fuel up": "Fuel up · 韵诗/听力",
+  "hit it big": "Hit it big · 拓展",
+  "wrap up": "Wrap up · 复习",
+  "let's explore": "Let's explore · 拓展阅读",
+  "lets explore": "Let's explore · 拓展阅读",
+  "get ready": "Get ready · 热身",
+  "in focus": "In focus · 重点句式",
+  "warm up": "Warm up · 热身"
+};
+/* 判断一行是不是教材版块标题 */
+function chapterOf(line) {
+  const t = stripMarkup(String(line || "")).replace(/\s+/g, " ").trim();
+  if (!t || t.length > 48) return null;
+  const low = t.toLowerCase().replace(/[：:·].*$/, "").trim();
+  const order = ["start up", "speed up", "fuel up", "hit it big", "wrap up", "let's explore",
+                 "lets explore", "get ready", "in focus", "warm up"];
+  for (let i = 0; i < order.length; i++) {
+    const k = order[i];
+    if (low === k || low.indexOf(k) === 0) {
+      /* 允许 "Fuel up（续）（课本 P21）" 这类后缀 */
+      if (low.length <= k.length + 14) return { key: k, name: CH_NAME[k] || k };
+    }
+  }
+  return null;
+}
+/* 按章节标题把段落分组；返回 [{name, paras:[]}] */
+function splitByChapter(paragraphs) {
+  const out = [];
+  let cur = null;
+  (paragraphs || []).forEach(function (p) {
+    const ch = chapterOf(p);
+    if (ch) {
+      cur = { name: ch.name, paras: [] };
+      out.push(cur);
+      return;
+    }
+    if (!cur) { cur = { name: "课文", paras: [] }; out.push(cur); }
+    cur.paras.push(p);
+  });
+  /* 只保留"有正文句子"的章节；同名章节合并（Fuel up 常见两页） */
+  const merged = [];
+  const byName = {};
+  out.forEach(function (s) {
+    const has = s.paras.some(function (p) { return splitSentences(p).some(isSpeakableLine); });
+    if (!has) return;
+    if (byName[s.name]) { byName[s.name].paras = byName[s.name].paras.concat(s.paras); return; }
+    byName[s.name] = s;
+    merged.push(s);
+  });
+  return merged;
 }
 
 /* ---- 由课文句子生成情景剧场（每句一个取景，使用上传的页面图） ---- */
@@ -3537,14 +3638,20 @@ function renderListenTab() {
   h += '<button class="btn btn-primary" data-q="s">听句子 → 选句子（8题）</button>';
   h += '<button class="btn btn-primary" data-q="p">听短文 → 选答案（6题）</button>';
   h += '</div></div>';
-  const tracks = (m.tracks && m.tracks.length) ? m.tracks : (m.kind === "builtin" ? TEXTBOOK_TRACKS : []);
+  /* 课本原声列表只列"整段课文音频"；单词音频（shop_朗读.mp3）不该在这里出现，
+     它们已经在词汇卡上按词挂好了。 */
+  let tracks = (m.tracks && m.tracks.length) ? m.tracks : (m.kind === "builtin" ? TEXTBOOK_TRACKS : []);
+  tracks = tracks.filter(function (t) { return !t.isWordFile; });
   if (tracks.length) {
     h += '<div class="card sec"><div class="sec-title">📻 课本原声（教材配套音频）</div>';
-    h += '<div class="hint">和课本配套的真人录音，配合各板块使用效果更好。</div>';
+    h += '<div class="hint">点了就整段播放。想听某一句，去「📖 课文」页点那句话旁边的 🔊，会直接从这一句开始放。</div>';
     tracks.forEach(function (t) {
-      h += '<div class="tb-row">' + playFileBtn(t.file, "▶") + '<div><div class="tb-title">' + esc(t.title) + '</div><div class="tb-zh">' + esc(t.zh) + ' · ' + esc(t.dur) + '</div></div></div>';
+      h += '<div class="tb-row">' + playFileBtn(t.file, "▶") +
+           '<div><div class="tb-title">' + esc(t.title) + '</div>' +
+           '<div class="tb-zh">' + esc(t.zh) + (t.dur ? ' · ' + esc(t.dur) : '') + '</div></div>' +
+           (t.isSegment ? '<button class="btn btn-ghost btn-sm" data-open-sec="' + esc(String(t.title)) + '">去课文</button>' : '') +
+           '</div>';
     });
-    h += '<div class="hint" style="margin-top:6px">💡 “听短文答题”里的 Duoduo 篇已直接使用课本原声。</div>';
     h += '</div>';
   }
   if (m.kind === "builtin") {
@@ -4325,70 +4432,85 @@ function topicZh(w) {
    也支持日后把新单元的识别结果追加进来。 */
 const UNIT2_LINE_TIMELINE = {
   "start_up": [
-    [7.37, 8.50, "What do the children make?"],
-    [13.37, 14.66, "Wait and see"],
+    [1.73, 2.66, "A green light."],
+    [10.03, 12.04, "What do the children make?"],
+    [13.37, 14.66, "Wait and see."],
     [16.53, 20.23, "The dress is too small for you."],
-    [21.38, 21.99, "Mum"],
+    [21.38, 21.99, "Mom."],
     [22.58, 24.71, "Don't throw it away."],
-    [25.40, 27.89, "I can make use of it."],
-    [28.86, 29.72, "OK"],
-    [30.93, 31.79, "Take it."],
+    [25.4, 27.89, "I can make use of it."],
+    [28.86, 29.72, "Okay"],
+    [30.93, 31.79, "Take it!"],
     [33.02, 34.69, "But what for?"],
-    [35.80, 37.66, "Wait and see!"],
-    [40.27, 41.24, "Grandpa"],
-    [41.83, 44.87, "Give those cans to me, please."],
-    [45.27, 46.30, "Sure"],
-    [46.93, 48.50, "But what for?"],
+    [35.8, 37.66, "Wait and see!"],
+    [40.27, 41.24, "Grandpa!"],
+    [41.83, 46.3, "Give those cans to me please. Sure"],
+    [46.93, 48.5, "But what for?"],
     [49.33, 50.73, "Wait and see!"],
-    [53.86, 56.90, "Don't throw away that box, Dad!"],
-    [57.77, 59.60, "I want to use it."]
+    [53.86, 56.9, "Don't throw away that box, Dad!"],
+    [57.77, 59.6, "I want to use it!"],
+    [60.51, 62.89, "Okay, you can keep it."],
+    [63.45, 64.76, "But what for?"],
+    [65.51, 67.29, "Wait and see!"],
+    [69.95, 71.13, "Grandma?"],
+    [72.04, 75.83, "Give that old shirt to me please."],
+    [76.42, 77.76, "No problem."],
+    [78.41, 79.79, "But what for?"],
+    [80.79, 82.43, "Wait and see!"],
+    [84.86, 87.48, "These are houses for birds."],
+    [88.5, 91.8, "There are also places to keep them warm."],
+    [92.93, 94.43, "I love it!"],
+    [95.04, 98.22, "Now they have a better home."]
   ],
   "speed_up": [
     [6.75, 9.35, "How do we recycle milk boxes?"],
-    [11.20, 13.11, "Milk box magic"],
-    [17.62, 22.28, "Each of us has a box of milk every day at school."],
-    [23.23, 28.73, "We use over 150,000 milk boxes every year."],
+    [11.2, 13.11, "Milk Box Magic!"],
+    [17.62, 22.28, "Each of us. has a box of milk. every day at school."],
+    [23.23, 28.73, "we use over 150,000 milk boxes every year."],
     [29.66, 32.51, "But many of us just throw them away."],
-    [34.42, 40.77, "Milk boxes have three parts: paper, plastic and metal."],
-    [41.99, 44.97, "Each part can turn into something new."],
-    [45.57, 49.40, "Like newspapers, bottles and cans."],
-    [50.93, 56.23, "It is easy to recycle a milk box in just three steps."],
-    [58.92, 62.38, "Open the milk box and wash it with water."],
+    [34.42, 37.18, "Milk boxes have three parts."],
+    [37.8, 38.28, "paper."],
+    [38.99, 40.77, "plastic. and metal."],
+    [41.99, 44.97, "Each pot can turn into something new."],
+    [45.57, 49.4, "like newspapers. bottles and cans."],
+    [50.93, 56.23, "It is easy to recycle a milk box. in just three steps."],
+    [58.92, 62.38, "Open the milk box. and wash it with water."],
+    [63.72, 64.08, "too."],
     [64.87, 66.05, "Make it flat."],
-    [68.70, 71.21, "Put it into a recycling box."],
+    [68.7, 71.21, "Put it into a recycling box."],
     [72.52, 76.44, "Now the milk box moves to a new beginning."],
-    [78.59, 81.78, "Let's start now for a green world!"],
-    [83.23, 86.20, "Students from Class 502"]
+    [78.59, 81.78, "Let's start now. for a green wool."],
+    [83.23, 86.2, "Students. from class 502."]
   ],
   "fuel_up_1": [
     [7.67, 9.85, "Don't use plastic every day!"],
-    [11.21, 14.50, "Bags and bottles, desks and seats."],
+    [11.21, 12.48, "Bax and bottles!"],
+    [13.13, 14.5, "desks and seats."],
     [15.35, 18.26, "Plastic makes life easy for you and me."],
-    [19.61, 21.94, "But it's bad for the land and sea."],
-    [22.95, 24.50, "To keep the world green,"],
-    [25.34, 29.61, "Don't use plastic every day!"],
-    [30.72, 31.99, "Use things again — don't throw them away."]
+    [19.61, 21.94, "but it's bad for the land and sea."],
+    [22.95, 24.5, "to keep the world green."],
+    [25.34, 27.2, "Don't use plastic every day!"],
+    [28.46, 29.61, "Use things again!"],
+    [30.72, 31.99, "Don't throw them away."],
+    [89.55, 89.96, "you"]
   ],
   "fuel_up_3": [
     [6.29, 7.46, "Where are they?"],
-    [10.95, 12.90, "Would you like a plastic bag?"],
-    [13.71, 15.81, "Yes, please."],
-    [16.42, 17.74, "No, thanks."],
-    [18.31, 19.23, "We have our own bag."],
-    [19.74, 21.00, "Why do we bring our bag?"],
-    [21.83, 24.10, "Because we shouldn't use too much plastic."],
-    [24.75, 27.99, "But plastic makes our life easy."],
-    [28.67, 31.96, "It is useful."],
-    [32.97, 34.38, "But it is bad for the earth."],
-    [34.93, 37.01, "For example,"],
-    [37.82, 38.81, "Plastic in the sea can hurt many sea animals."],
-    [39.33, 43.71, "That's bad."],
-    [44.35, 45.55, "What other things can we do to cut down our use of plastic?"],
-    [46.24, 51.31, "We can always bring our own water bottles."],
-    [52.31, 55.57, "I can do that!"],
-    [56.15, 57.46, "Great."],
-    [58.13, 58.78, "Remember,"],
-    [59.35, 60.21, "We should all take care of the earth."]
+    [10.95, 12.9, "That's 45 U.N."],
+    [13.71, 15.81, "Would you like a plastic bag?"],
+    [16.42, 17.74, "Yes please."],
+    [18.31, 21.0, "No thanks. We have our own bag."],
+    [21.83, 24.1, "Why do we bring our bag?"],
+    [24.75, 27.99, "because we shouldn't use too much plastic."],
+    [28.67, 31.96, "But plastic makes our life easy."],
+    [32.97, 37.01, "It is useful. But it is bad for the earth."],
+    [37.82, 43.71, "for example. Plastic in the sea can hurt many sea animals."],
+    [44.35, 45.55, "That's bad."],
+    [46.24, 51.31, "What other things can we do to cut down our use of plastic?"],
+    [52.31, 55.57, "We can always bring our own water bottles."],
+    [56.15, 57.46, "I can do that!"],
+    [58.13, 58.78, "great."],
+    [59.35, 63.89, "Remember. we should all take care of the Earth."]
   ]
 };
 /* 句子归一：小写、去标点、压空格 */
@@ -4407,42 +4529,124 @@ function timelineKeyOf(name) {
   if (n.indexOf("start_up") >= 0 || n.indexOf("start up") >= 0) return "start_up";
   return null;
 }
+/* 给整段音频起个看得懂的名字（听力页列表用）。
+   以前一律叫"第 1 段原声"，家长根本分不清哪段是故事、哪段是韵诗。 */
+function trackLabelOf(name) {
+  const k = timelineKeyOf(name);
+  if (k === "start_up") return "Start up · Wait and see（故事）";
+  if (k === "speed_up") return "Speed up · Milk box magic（短文）";
+  if (k === "fuel_up_1") return "Fuel up · Don't use plastic every day!（韵诗）";
+  if (k === "fuel_up_3") return "Fuel up · Listen and choose（听力）";
+  const n = String(name || "");
+  if (/hit_it_big/i.test(n)) return "Hit it big（拓展）";
+  if (/wrap_up/i.test(n)) return "Wrap up（复习）";
+  if (/explore/i.test(n)) return "Let's explore（拓展阅读）";
+  return "";
+}
 /* 用时间轴把音频片段绑到课文句子 */
+/* 全局序列对齐（Needleman-Wunsch）。
+   把"音频里的朗读顺序"和"课文句子顺序"当成两条序列做最优配对：
+   两边都允许跳过（音频里有指令语、课文里有练习题），
+   但不能交叉——这正好排除"后面的句子被绑到前面音频"这类错位。
+   返回 [{ row: 音频段下标, cand: 课文句下标, score }]。 */
+function alignSequences(rowKeys, candKeys) {
+  const NR = rowKeys.length, NC = candKeys.length;
+  if (!NR || !NC) return [];
+  const MATCH_MIN = 0.55;
+  const GAP_ROW = -0.85;   /* 跳过一段语音：较贵（多数是指令语） */
+  const GAP_CAND = -0.02;  /* 跳过一句课文：很便宜（练习/说明很多） */
+  const scoreOf = function (a, b) {
+    if (!a || !b) return -1;
+    if (a === b) return 1;
+    if (a.indexOf(b) >= 0 || b.indexOf(a) >= 0) {
+      const ratio = Math.min(a.length, b.length) / Math.max(a.length, b.length);
+      if (ratio >= 0.5) return 0.86 * ratio + 0.12;
+    }
+    const s = similarity(a, b);
+    return s >= MATCH_MIN ? s : -1;
+  };
+  /* 预处理相似度矩阵，避免 DP 里重复算 */
+  const S = [];
+  for (let i = 0; i < NR; i++) {
+    S.push(new Float32Array(NC));
+    for (let j = 0; j < NC; j++) S[i][j] = scoreOf(rowKeys[i], candKeys[j]);
+  }
+  const NEG = -1e9;
+  const dp = [];
+  const bt = [];
+  for (let i = 0; i <= NR; i++) {
+    dp.push(new Float32Array(NC + 1).fill(NEG));
+    bt.push(new Int8Array(NC + 1));
+  }
+  dp[0][0] = 0;
+  for (let j = 1; j <= NC; j++) { dp[0][j] = dp[0][j - 1] + GAP_CAND; bt[0][j] = 2; }
+  for (let i = 1; i <= NR; i++) { dp[i][0] = dp[i - 1][0] + GAP_ROW; bt[i][0] = 1; }
+  for (let i = 1; i <= NR; i++) {
+    for (let j = 1; j <= NC; j++) {
+      const s = S[i - 1][j - 1];
+      const diag = s > 0 ? dp[i - 1][j - 1] + s : NEG;
+      const up = dp[i - 1][j] + GAP_ROW;
+      const left = dp[i][j - 1] + GAP_CAND;
+      let best = diag, dir = 0;
+      if (up > best) { best = up; dir = 1; }
+      if (left > best) { best = left; dir = 2; }
+      dp[i][j] = best;
+      bt[i][j] = dir;
+    }
+  }
+  /* 回溯 */
+  const out = [];
+  let i = NR, j = NC;
+  while (i > 0 || j > 0) {
+    const dir = bt[i][j];
+    if (i > 0 && j > 0 && dir === 0) {
+      out.push({ row: i - 1, cand: j - 1, score: S[i - 1][j - 1] });
+      i--; j--;
+    } else if (i > 0 && (dir === 1 || j === 0)) { i--; }
+    else { j--; }
+  }
+  return out.reverse();
+}
+/* 用时间轴把音频片段绑到课文句子：按播放顺序做全局最优对齐 */
 function applyUnitTimeline(m, auds) {
   if (!m || !auds || !auds.length) return 0;
   if (!m.lineAudio) m.lineAudio = {};
+
+  /* 1) 课文侧：按文档顺序收集"能朗读的英文句子"，去重 */
+  const cand = [];
+  const seenLine = {};
+  const pushLine = function (s) {
+    const t = String(s || "").trim();
+    if (!t || !isSpeakableLine(t)) return;
+    const k = lineKey(t);
+    if (!k || seenLine[k]) return;
+    seenLine[k] = 1;
+    cand.push(t);
+  };
+  (m.unitText || []).forEach(function (sec) {
+    (sec.lines || []).forEach(function (l) { if (l && l.en) pushLine(l.en); });
+  });
+  if (!cand.length) (m.sentences || []).forEach(pushLine);
+  if (!cand.length) return 0;
+  const candKeys = cand.map(lineKey);
+
   let n = 0;
   auds.forEach(function (it) {
     const k = timelineKeyOf(it.name);
     if (!k) return;
-    const rows = UNIT2_LINE_TIMELINE[k];
-    if (!rows) return;
-    /* 本课所有句子（含板块里的），建成 归一文本 → 原句 的索引 */
-    const pool = [];
-    (m.sentences || []).forEach(function (s) { pool.push(s); });
-    (m.unitText || []).forEach(function (sec) {
-      (sec.lines || []).forEach(function (l) { if (l.en) pool.push(l.en); });
-    });
-    const index = {};
-    pool.forEach(function (s) { if (s) index[lineKey(s)] = s; });
-    rows.forEach(function (row) {
-      const start = row[0], end = row[1], spoken = row[2];
-      const key = lineKey(spoken);
-      if (!key) return;
-      /* 精确命中优先；否则模糊找最像的一句（容许 ASR 与原文的细微差异） */
-      let target = index[key] || null;
-      if (!target) {
-        let best = null, bestScore = 0;
-        Object.keys(index).forEach(function (ik) {
-          if (!ik) return;
-          const sc = similarity(key, ik);
-          if (sc > bestScore) { bestScore = sc; best = index[ik]; }
-        });
-        if (bestScore >= 0.72) target = best;
-      }
-      if (!target) return;
-      if (m.lineAudio[target]) return;      /* 已有更准的映射就不覆盖 */
-      m.lineAudio[target] = { src: it.url, blobKey: it.key || "", start: start, end: end, track: -1, fromTimeline: true };
+    const rows = (UNIT2_LINE_TIMELINE[k] || []).slice()
+      .sort(function (a, b) { return a[0] - b[0]; });
+    if (!rows.length) return;
+    const rowKeys = rows.map(function (r) { return lineKey(r[2]); });
+    const pairs = alignSequences(rowKeys, candKeys);
+    pairs.forEach(function (p) {
+      const row = rows[p.row], target = cand[p.cand];
+      if (!row || !target) return;
+      if (m.lineAudio[target]) return;
+      m.lineAudio[target] = {
+        src: it.url, blobKey: it.key || "", start: row[0], end: row[1],
+        track: -1, fromTimeline: true, spoken: row[2], conf: Math.round(p.score * 100) / 100
+      };
       n++;
     });
   });
@@ -4572,7 +4776,14 @@ function applyMediaToModel(m, imgs, auds) {
   if (!imgs.length) m.scenePages.p01 = "";
 
   m.tracks = auds.map(function (it, i) {
-    return { file: it.url, blobKey: it.key, title: "第 " + (i + 1) + " 段原声", zh: it.name, sec: i, dur: fmtSize(it.size) };
+    const label = trackLabelOf(it.name);
+    const isWordFile = /^[a-z_ ']+_(朗读|发音a|例句|释义)$/i.test(String(it.name || "").replace(/\.[^.]+$/, ""));
+    return {
+      file: it.url, blobKey: it.key,
+      title: label || ("第 " + (i + 1) + " 段原声"),
+      zh: it.name, sec: i, dur: fmtSize(it.size),
+      isSegment: !!label, isWordFile: isWordFile
+    };
   });
   /* 单词级音频：文件名形如 shop_朗读.mp3 / take_off_例句.mp3 / off_释义.mp3。
      按 <词>_<类型> 解析后，把 URL 挂到词汇卡的 w.audio 上——和内置 Unit 3 的
