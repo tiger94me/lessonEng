@@ -902,6 +902,13 @@ function stripMarkup(text) {
   t = t.replace(/\*\*\s*([A-Z][A-Za-z]{1,15}(?:\s*(?:&|and)\s*[A-Z][A-Za-z]{1,15})?)\s*\*\*[ \u3000]*/g, "$1: ");
   /* 图片/表格/分隔线整行丢掉 */
   t = t.replace(/^[ \t]*!\[[^\]]*\]\([^)]*\)[ \t]*$/gm, "");
+  /* 中文图注（[图片：五个孩子围坐讨论]）整行丢掉：
+     它们不是课文句子，留在课文里会被当成一行"文字"却没有对应音频。 */
+  t = t.replace(/^[ \t]*[\[【][^\]】]*(图片|插图|图|示意图)[^\]】]*[\]】][ \t]*$/gm, "");
+  /* 文档级说明（扫描件说明、页码说明、"本文档由…"）整行丢掉 */
+  t = t.replace(/^[ \t]*(本文档|原文件|插图以|对应原|全文完)[^\n]*$/gm, "");
+  /* 课本封面标题行（外研社五年级上册 Unit 4 A better me）不是课文正文 */
+  t = t.replace(/^[ \t]*外研社[^\n]{0,40}(年级|Unit\s*\d)[^\n]*$/gm, "");
   t = t.replace(/^[ \t]*\|?[-: ]{3,}\|?[ \t]*$/gm, "");
   t = t.replace(/^[ \t]*[-=_*]{3,}[ \t]*$/gm, "");
   /* 引用块、标题、列表前缀 */
@@ -934,10 +941,28 @@ function stripMarkup(text) {
   t = t.replace(/[（(]\s*(?:pp?\.?\s*)?P\d+(?:\s*[-–~]\s*P?\d+)?\s*[）)]/gi, " ");
   t = t.replace(/\bPage\s*\d+(\s*[-–~]\s*\d+)?/gi, " ");
   t = t.replace(/^[ \t]*[-—–]*[ \t]*全文完[ \t]*[-—–]*[ \t]*$/gm, "");
+  /* 清掉 emoji 与各种图形符号（课本 md 里的天气图标 ☀️🌧️ 等）。
+     这些字符会跟着课文显示出来，还会被朗读引擎读成怪音。 */
+  t = t.replace(/[\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]/g, "");
+  try { t = t.replace(/[\u{1F000}-\u{1FAFF}]/gu, ""); } catch (e) { }
+  /* 剥掉行首题号（"1 Think and answer." → "Think and answer."），
+     否则下面的"指令语识别"认不出来，练习题会被当成课文去配原声。 */
+  t = t.replace(/^[ \t]*\d{1,2}[ \t]+(?=[A-Za-z])/gm, "");
   /* 全角空格、制表符 → 普通空格；压掉多余空白 */
   t = t.replace(/[\u3000\u00a0\t]+/g, " ");
   t = t.replace(/[ ]{2,}/g, " ");
   return t;
+}
+/* 练习题行：不是"读出来的课文"，不该出现在课文朗读里，也不该配原声。
+   - 有填空横线（______）
+   - 有选项斜杠（swimming / running）
+   - 括号里给了提示词（take off, caps） */
+function isExerciseLine(s) {
+  const t = String(s || "");
+  if (/_{2,}/.test(t)) return true;
+  if (/\s\/\s/.test(t)) return true;
+  if (/[（(][a-z][^）)]*[）)]\s*$/.test(t)) return true;
+  return false;
 }
 /* 是否"能朗读的英文句子"：含字母、且中文占比不高。
    纯中文标题/说明不该进朗读列表，也不该参与原声对齐。 */
@@ -952,6 +977,8 @@ function isSpeakableLine(s) {
   if (cjk > latin * 0.5) return false;
   /* 教材版块标题/活动指令不是课文句子，读出来没意义 */
   if (NON_SPEECH_HEADING.test(t)) return false;
+  /* 练习题（填空/选项/提示词）不是朗读文本 */
+  if (isExerciseLine(t)) return false;
   if (t.length < 3) return false;
   return true;
 }
@@ -1149,11 +1176,19 @@ function buildCustomUnitText(parsed, title) {
   if (sections.length >= 2) {
     sections.forEach(function (sec, gi) {
       const lines = [];
+      const rawLines = [];
       sec.paras.forEach(function (p) {
         splitSentences(p).forEach(function (s) {
+          if (!s) return;
+          rawLines.push(s);
+          /* 练习题（填空/选项）不放进"课文"里：它们不是读出来的内容，
+             留着只会让文字和音频对不上。 */
+          if (isExerciseLine(s)) return;
           if (isSpeakableLine(s) || /[\u4e00-\u9fff]/.test(s)) lines.push(s);
         });
       });
+      /* 保底：整节都被过滤掉时，退回原始句子，避免出现空板块 */
+      if (!lines.length && rawLines.length) rawLines.forEach(function (s) { lines.push(s); });
       if (!lines.length) return;
       secs.push({
         icon: CH_SEC_ICON[gi % CH_SEC_ICON.length],
@@ -2783,12 +2818,24 @@ function playFileBtn(path, icon) {
   return '<button class="btn-sound" data-playfile="' + esc(path) + '">' + (icon || "📻") + '</button>';
 }
 /* 统一入口：有原声就放原声片段，放不出来就回落 TTS（绝不静默） */
+/* 合成音该念什么：把行首的"说话人："去掉。
+   课本对话行是 "Mum: The dress is too small for you."，
+   页面只显示引号里的那句话，但如果直接把整行交给 TTS，
+   会念成 "Mum colon The dress…"——听到的和看到的就对不上了。
+   原声片段本身不含说话人（录音里不会念"妈妈说"），所以两边一致。 */
+function ttsTextOf(text) {
+  const t = String(text == null ? "" : text);
+  /* 支持多个说话人：Mum / Mum Bird / Amy & Sam / Daming and Sam */
+  const m = /^\s*((?:[A-Z][A-Za-z]*(?:\s*(?:&|and|,)?\s*)?){1,3})\s*[:：]\s*(.+)$/.exec(t);
+  if (m && m[2] && /[A-Za-z]/.test(m[2])) return m[2].trim();
+  return t;
+}
 function speakOrPlay(text, opts) {
   const la = lineAudioOf(text);
   if (la) {
     const started = playAudioRange(la.src, la.start, la.end, function () {
       /* 原声坏了（比如 blob 已失效）→ 立刻用合成音顶上 */
-      speak(text, opts);
+      speak(ttsTextOf(text), opts);
     });
     if (started) {
       if (opts && opts.onend) {
@@ -2798,7 +2845,7 @@ function speakOrPlay(text, opts) {
       return true;
     }
   }
-  speak(text, opts);
+  speak(ttsTextOf(text), opts);
   return false;
 }
 /* 单词卡专用：优先教材真人朗读，其次合成音 */
@@ -3506,7 +3553,13 @@ function renderLessonTab() {
   const ra = $("#readAll");
   if (ra) ra.onclick = function () {
     const all = [];
-    m.unitText.forEach(function (sec) { sec.lines.forEach(function (l) { all.push(l.en); }); });
+    m.unitText.forEach(function (sec) {
+      sec.lines.forEach(function (l) {
+        /* 连读时同样去掉"说话人："，否则会把名字一起念出来 */
+        const t = ttsTextOf(l.en);
+        if (t && /[A-Za-z]/.test(t)) all.push(t);
+      });
+    });
     speak(all.join(" "));
   };
   const tq = $("#tfQuiz");
@@ -4781,12 +4834,56 @@ function applyUnitTimeline(m, auds) {
     if (!rows.length) return;
     const rowKeys = rows.map(function (r) { return lineKey(r[2]); });
     const pairs = alignSequences(rowKeys, candKeys);
+    /* 已经配上的音频段下标，用于判断"相邻的段有没有被别句占用" */
+    const usedRow = {};
+    pairs.forEach(function (p) { usedRow[p.row] = 1; });
+
     pairs.forEach(function (p) {
       const row = rows[p.row], target = cand[p.cand];
       if (!row || !target) return;
       if (m.lineAudio[target]) return;
+
+      /* 关键：课本音频是"逐小句"录的，而课文句子常跨好几个小句。
+         例如课文 "My father is ill, but my family has little money." 在音频里
+         分成两段（"My father is ill." + "But my family has little money."）。
+         只取其中一段，播放时前半句就被吞掉——孩子听到的和看到的对不上。
+         所以这里把"紧挨着、且内容确实属于这句话"的相邻段一起纳入，
+         起止覆盖整句。 */
+      let start = row[0], end = row[1];
+      const targetKey = lineKey(target);
+      /* 这句话大概该有多长（秒）：按词数估，留足余量。
+         没有这个上限，"Just start it today!" 会把后面整段重复朗读
+         （30 秒）也吞进来，孩子要干等半分钟。 */
+      const wordN = String(target).split(/\s+/).filter(Boolean).length;
+      const maxDur = Math.max(2.6, wordN * 0.85 + 1.6);
+      const tooLong = function (r) { return (r[1] - r[0]) > 12; };   /* 整段重复行，跳过 */
+      const belongs = function (r) {
+        if (tooLong(r)) return false;
+        const k = lineKey(r[2]);
+        if (!k) return false;
+        if (targetKey.indexOf(k) >= 0) return true;      /* 这句是课文句子的一部分 */
+        if (k.indexOf(targetKey) >= 0) return true;
+        return similarity(k, targetKey) >= 0.72;
+      };
+      /* 往前扩 */
+      for (let k = p.row - 1; k >= 0; k--) {
+        if (usedRow[k]) break;
+        if (rows[k][1] > start + 0.01) break;            /* 顺序不对就停 */
+        if (!belongs(rows[k])) break;
+        if ((end - rows[k][0]) > maxDur) break;
+        start = rows[k][0];
+      }
+      /* 往后扩 */
+      for (let k = p.row + 1; k < rows.length; k++) {
+        if (usedRow[k]) break;
+        if (rows[k][0] < end - 0.01) break;
+        if (!belongs(rows[k])) break;
+        if ((rows[k][1] - start) > maxDur) break;
+        end = rows[k][1];
+      }
+
       m.lineAudio[target] = {
-        src: it.url, blobKey: it.key || "", start: row[0], end: row[1],
+        src: it.url, blobKey: it.key || "", start: start, end: end,
         track: -1, fromTimeline: true, spoken: row[2], conf: Math.round(p.score * 100) / 100
       };
       n++;
