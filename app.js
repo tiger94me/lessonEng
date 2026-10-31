@@ -67,6 +67,7 @@ const S = {
   autoSpeak: true,
   voiceMode: "auto",
   showZh: true,
+  unit: "unit3",    // 当前内置单元：unit3 / unit4
   custom: null,     // 自定义课文模型
   customCache: null, // 切回内置时暂存的自定义课文
   quiz: null,       // 当前测验
@@ -462,6 +463,8 @@ function loadSettings() {
   if (s.rate) S.rate = s.rate;
   if (typeof s.autoSpeak === "boolean") S.autoSpeak = s.autoSpeak;
   if (s.voiceMode) { S.voiceMode = s.voiceMode; TTS.mode = s.voiceMode; }
+  /* 上次学的是哪个单元（Unit 3 / Unit 4） */
+  if (s.unit === "unit3" || s.unit === "unit4") S.unit = s.unit;
 }
 
 /* ---------- 课文模型 ---------- */
@@ -502,7 +505,84 @@ function builtinModel() {
     zhMap: zhMap
   };
 }
-function currentModel() { return S.custom ? S.custom : builtinModel(); }
+function currentModel() {
+  if (S.custom) return S.custom;
+  if (S.unit === "unit4") return unit4Model();
+  return builtinModel();
+}
+
+/* ================= 内置单元 4：A better me =================
+   课文/图片/音频都随程序一起发布（units.js + scenes/unit4 + audio/unit4），
+   所以孩子点一下就能学，不需要家长上传任何东西。
+
+   做法上完全不重复造轮子：复用"上传课文"那套 buildCustom 管线
+   （章节切板块、短语抽取、句式识别），再把内置媒体按文件名挂上去：
+   - 页面图 Unit4_p01..p12 → 每个章节绑自己那一页
+   - 整段原声 Unit4_Start_up… → 走时间轴对齐到每句
+   - 单词音频 <词>_朗读.mp3 → 挂到词汇卡
+   这样 Unit 3 有的能力（情景/课文/词汇/短语/句式/语法/听力/生词本/
+   测验/游戏/错题本），Unit 4 一个都不少。 */
+let _unit4Cache = null;
+function unit4Model() {
+  if (_unit4Cache) return _unit4Cache;
+  if (typeof UNIT4_TEXT === "undefined") return builtinModel();
+  const m = buildCustom(UNIT4_TEXT, "Unit 4 A better me");
+  m.kind = "builtin";
+  m.id = "unit4";
+  m.title = "外研社五上 · Unit 4 A better me";
+  attachBundledMedia(m, UNIT4_META);
+  _unit4Cache = m;
+  return m;
+}
+/* 把"随程序发布"的图片/音频按文件名挂到模型上 */
+function attachBundledMedia(m, meta) {
+  if (!m || !meta) return m;
+  const d = meta.audioDir || "";
+  /* 1) 整段原声 */
+  const segs = (meta.segments || []).map(function (name, i) {
+    return { name: name, size: 0, url: d + name, key: "" };
+  });
+  /* 2) 单词音频：<词>_朗读.mp3 等 */
+  const words = meta.words || {};
+  const wordItems = [];
+  Object.keys(words).forEach(function (w) {
+    (words[w] || []).forEach(function (kind) {
+      wordItems.push({ name: w + "_" + kind + ".mp3", size: 0, url: d + w + "_" + kind + ".mp3", key: "" });
+    });
+  });
+  applyMediaToModel(m, [], segs.concat(wordItems));
+  /* 3) 页面图：按章节绑页 */
+  const pageDir = meta.pageDir || "";
+  const prefix = meta.pagePrefix || "";
+  const pageMap = UNIT4_SECTION_PAGES || {};
+  const pageUrl = function (n) {
+    if (!n || n < 1) return "";
+    const pad = (n < 10 ? "0" : "") + n;
+    return pageDir + prefix + pad + ".jpg";
+  };
+  m.scenePages = m.scenePages || {};
+  m.sectionImages = m.sectionImages || {};
+  (m.unitText || []).forEach(function (sec, si) {
+    const page = pageMap[sec.title] || (si + 1);
+    const url = pageUrl(page);
+    m.sectionImages[si] = url;
+    m.scenePages["p" + ((page < 10 ? "0" : "") + page)] = url;
+  });
+  (m.scenes || []).forEach(function (sc, si) {
+    const sec = (m.unitText || [])[si];
+    const page = sec ? (pageMap[sec.title] || (si + 1)) : (si + 1);
+    sc.pageImg = pageUrl(page);
+    sc.hasImg = !!sc.pageImg;
+    sc.page = "p" + ((page < 10 ? "0" : "") + page);
+  });
+  m.pagesOfUnit = (meta.pageCount || 12);
+  return m;
+}
+/* 内置单元的"页面图候选页"：章节标题 → 页号 */
+function unitSectionPage(secTitle, fallback) {
+  const map = (typeof UNIT4_SECTION_PAGES !== "undefined") ? UNIT4_SECTION_PAGES : {};
+  return map[secTitle] || fallback;
+}
 
 /* ---- 动态短语抽取 ----
    从课文句子里按搭配模式抽短语，让「上传任何单元都能出短语」，不再依赖死词典。
@@ -2828,8 +2908,13 @@ function scenePageUrl(sc) {
    大页面图只在取景器/全页/大屏时才加载，避免 iPad 一次性解码十几张 1100×1545 图 */
 function pageVariant(url, v) {
   if (!v) return url;
-  /* 只有内置的 unit3_*.jpg 才有 h/ t/ 小图；上传的图片原样返回 */
-  return url.replace(/^(.*\/)unit3_(p\d+)\.jpg$/, "$1" + v + "/unit3_$2.jpg");
+  /* 内置课本页面图都有 h/ t/ 两档小图（iPad 一次解码十几张大图会卡）：
+     scenes/unit3_p01.jpg       → scenes/h/unit3_p01.jpg
+     scenes/unit4/Unit4_p01.jpg → scenes/unit4/h/Unit4_p01.jpg
+     家长上传的图片没有小图，原样返回。 */
+  const u3 = url.replace(/^(.*\/)unit3_(p\d+)\.jpg$/, "$1" + v + "/unit3_$2.jpg");
+  if (u3 !== url) return u3;
+  return url.replace(/^(.*\/)(Unit4_p\d+\.jpg)$/, "$1" + v + "/$2");
 }
 function sceneUrl(sc, v) { return pageVariant(scenePageUrl(sc), v); }
 function bigScreen() {
@@ -3932,24 +4017,41 @@ function renderTabs() {
 
 function refreshLessonSel() {
   const sel = $("#lessonSel");
-  sel.innerHTML = '<option value="builtin">内置：外研社五上 Unit 3 Happy together</option>';
-  const custom = S.custom || S.customCache;
-  if (custom) {
+  if (!sel) return;
+  sel.innerHTML = "";
+  const add = function (val, label) {
     const o = document.createElement("option");
-    o.value = "custom";
-    o.textContent = "自定义：" + custom.title;
+    o.value = val;
+    o.textContent = label;
     sel.appendChild(o);
+  };
+  add("unit3", "📘 内置 Unit 3 · Happy together");
+  if (typeof UNIT4_TEXT !== "undefined") {
+    add("unit4", "📗 内置 Unit 4 · A better me");
   }
-  sel.value = S.custom ? "custom" : "builtin";
+  const custom = S.custom || S.customCache;
+  if (custom) add("custom", "📄 我的课文：" + custom.title);
+  sel.value = S.custom ? "custom" : (S.unit === "unit4" ? "unit4" : "unit3");
 }
 function switchLesson(which) {
-  if (which === "builtin") {
-    if (S.custom) S.customCache = S.custom; /* 暂存，便于再切换 */
+  stopSpeak();
+  if (which === "unit3" || which === "unit4") {
+    if (S.custom) S.customCache = S.custom;   /* 暂存自定义课文，便于再切回 */
     S.custom = null;
+    S.unit = which;
+    saveJSON(K_SETTINGS, { rate: S.rate, autoSpeak: S.autoSpeak, voiceMode: S.voiceMode, unit: S.unit });
+    S.sceneId = null; S.sceneLine = 0; S.quiz = null;
     refreshLessonSel();
-    setTab("lesson");
+    const t = (S.tab && S.tab !== "admin") ? S.tab : "lesson";
+    setTab(t);
+    toast(which === "unit4" ? "已切换到 Unit 4 · A better me" : "已切换到 Unit 3 · Happy together");
   } else if (which === "custom") {
-    if (S.customCache && !S.custom) { S.custom = S.customCache; refreshLessonSel(); setTab("lesson"); }
+    if (S.customCache && !S.custom) {
+      S.custom = S.customCache;
+      S.sceneId = null; S.sceneLine = 0; S.quiz = null;
+      refreshLessonSel();
+      setTab("lesson");
+    }
   }
 }
 
@@ -4414,7 +4516,28 @@ const TOPIC_ZH = {
   "different": "不同的", "important": "重要的", "easy": "容易的",
   "day": "天；日", "every day": "每天", "every year": "每年",
   "as": "作为；如同", "from": "来自", "with": "和……一起",
-  "around the world": "全世界", "Green Life": "绿色生活"
+  "around the world": "全世界", "Green Life": "绿色生活",
+  /* Unit 4 · A better me（目标与计划主题） */
+  "goal": "目标", "goals": "目标（复数）", "survey": "调查",
+  "top": "顶部的；最好的", "complete": "完成；完整的",
+  "hurry": "匆忙；赶快", "hurry up": "快点",
+  "match": "比赛；匹配", "medicine": "药", "record": "纪录；记录",
+  "set": "创造（纪录）；放置", "set a record": "创造纪录",
+  "sell": "卖；出售", "test": "测验；测试",
+  "metre": "米", "metres": "米（复数）", "metre run": "米跑",
+  "november": "十一月", "october": "十月",
+  "be late for school": "上学迟到", "be late for": "……迟到",
+  "be going to": "打算；将要", "work hard": "努力",
+  "join the team": "加入队伍", "make a plan": "制定计划",
+  "wish": "愿望；希望", "wishes": "愿望（复数）",
+  "better": "更好的", "a better me": "更好的我",
+  "fail": "失败；不及格", "succeed": "成功",
+  "afraid": "害怕的；恐怕", "be afraid of": "害怕……",
+  "try again": "再试一次", "try it out": "试一试",
+  "start": "开始", "keep going": "继续前进",
+  "balance": "平衡", "keep your balance": "保持平衡",
+  "move": "移动；搬家", "keep moving": "继续前进",
+  "famous": "著名的", "quote": "名言", "bookmark": "书签"
 };
 function topicZh(w) {
   const k = String(w || "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -4529,15 +4652,34 @@ function timelineKeyOf(name) {
   if (n.indexOf("start_up") >= 0 || n.indexOf("start up") >= 0) return "start_up";
   return null;
 }
+/* 选哪一张时间轴表：按音频文件名里的单元号判断，
+   都没写就跟着当前单元走。这样内置 Unit 4 和"家长上传的 Unit 2"
+   可以各自有自己的一套对齐数据，互不干扰。 */
+function timelineTableFor(name) {
+  const n = String(name || "").toLowerCase();
+  if (n.indexOf("unit4") >= 0) {
+    return (typeof UNIT4_LINE_TIMELINE !== "undefined") ? UNIT4_LINE_TIMELINE : {};
+  }
+  if (n.indexOf("unit2") >= 0) {
+    return (typeof UNIT2_LINE_TIMELINE !== "undefined") ? UNIT2_LINE_TIMELINE : {};
+  }
+  /* 文件名没带单元号：按当前正在学的单元取 */
+  if (S && S.unit === "unit4" && typeof UNIT4_LINE_TIMELINE !== "undefined") return UNIT4_LINE_TIMELINE;
+  return (typeof UNIT2_LINE_TIMELINE !== "undefined") ? UNIT2_LINE_TIMELINE : {};
+}
 /* 给整段音频起个看得懂的名字（听力页列表用）。
    以前一律叫"第 1 段原声"，家长根本分不清哪段是故事、哪段是韵诗。 */
 function trackLabelOf(name) {
   const k = timelineKeyOf(name);
+  const n = String(name || "");
+  /* 内置单元自带标签（每个单元的课文标题不同，不能写死） */
+  if (/unit4/i.test(n) && typeof UNIT4_META !== "undefined" && UNIT4_META.segLabels) {
+    if (k && UNIT4_META.segLabels[k]) return UNIT4_META.segLabels[k];
+  }
   if (k === "start_up") return "Start up · Wait and see（故事）";
   if (k === "speed_up") return "Speed up · Milk box magic（短文）";
   if (k === "fuel_up_1") return "Fuel up · Don't use plastic every day!（韵诗）";
   if (k === "fuel_up_3") return "Fuel up · Listen and choose（听力）";
-  const n = String(name || "");
   if (/hit_it_big/i.test(n)) return "Hit it big（拓展）";
   if (/wrap_up/i.test(n)) return "Wrap up（复习）";
   if (/explore/i.test(n)) return "Let's explore（拓展阅读）";
@@ -4634,7 +4776,7 @@ function applyUnitTimeline(m, auds) {
   auds.forEach(function (it) {
     const k = timelineKeyOf(it.name);
     if (!k) return;
-    const rows = (UNIT2_LINE_TIMELINE[k] || []).slice()
+    const rows = (timelineTableFor(it.name)[k] || []).slice()
       .sort(function (a, b) { return a[0] - b[0]; });
     if (!rows.length) return;
     const rowKeys = rows.map(function (r) { return lineKey(r[2]); });
@@ -5834,12 +5976,12 @@ function initApp() {
   $("#rateRange").oninput = function (e) {
     S.rate = +e.target.value;
     $("#rateVal").textContent = S.rate.toFixed(2) + "x";
-    saveJSON(K_SETTINGS, { rate: S.rate, autoSpeak: S.autoSpeak, voiceMode: S.voiceMode });
+    saveJSON(K_SETTINGS, { rate: S.rate, autoSpeak: S.autoSpeak, voiceMode: S.voiceMode, unit: S.unit });
   };
   $("#autoSpeak").checked = S.autoSpeak;
   $("#autoSpeak").onchange = function (e) {
     S.autoSpeak = e.target.checked;
-    saveJSON(K_SETTINGS, { rate: S.rate, autoSpeak: S.autoSpeak, voiceMode: S.voiceMode });
+    saveJSON(K_SETTINGS, { rate: S.rate, autoSpeak: S.autoSpeak, voiceMode: S.voiceMode, unit: S.unit });
   };
   /* 发音源选择 */
   const vsel = $("#voiceSel");
@@ -5848,7 +5990,7 @@ function initApp() {
     S.voiceMode = e.target.value;
     TTS.mode = e.target.value;
     TTS.browserBroken = false;
-    saveJSON(K_SETTINGS, { rate: S.rate, autoSpeak: S.autoSpeak, voiceMode: S.voiceMode });
+    saveJSON(K_SETTINGS, { rate: S.rate, autoSpeak: S.autoSpeak, voiceMode: S.voiceMode, unit: S.unit });
     TTS.speak("Hello! Let's learn English together.");
   };
   /* 手机端：设置折叠开关 */

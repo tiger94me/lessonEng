@@ -14,3 +14,5 @@ tools/tts_texts.json
 .chrome-tmp2/
 .http.log
 .shot-*.png
+# Unit 4 素材（体积较大，单独管理）
+# scenes/unit4/ 与 audio/unit4/ 需要随仓库发布，故不忽略
