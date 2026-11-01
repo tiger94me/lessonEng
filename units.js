@@ -259,3 +259,52 @@ const UNIT4_LINE_TIMELINE = {
     [79.18, 80.16, "Let's go!"]
   ]
 };
+/* Unit 4 本单元要学的生词表（与课本单词音频一一对应，23 个）。
+   词汇页只显示这张表，不再把课文里出现过的所有词典词都列出来。 */
+const UNIT4_WORDS = [
+  { en: "afraid", pos: "adj.", zh: "害怕的；恐怕", core: true },
+  { en: "before", pos: "prep./conj.", zh: "在……之前", core: true },
+  { en: "be late for school", pos: "phr.", zh: "上学迟到", core: true },
+  { en: "buy", pos: "v.", zh: "买；购买", core: true },
+  { en: "classroom", pos: "n.", zh: "教室", core: true },
+  { en: "complete", pos: "v./adj.", zh: "完成；完整的", core: true },
+  { en: "drink", pos: "v./n.", zh: "喝；饮料", core: true },
+  { en: "exercise", pos: "v./n.", zh: "锻炼；练习", core: true },
+  { en: "goal", pos: "n.", zh: "目标", core: true },
+  { en: "hurry", pos: "v.", zh: "匆忙；赶快", core: true },
+  { en: "late", pos: "adj.", zh: "迟的；晚的", core: true },
+  { en: "match", pos: "n.", zh: "比赛；匹配", core: true },
+  { en: "medicine", pos: "n.", zh: "药", core: true },
+  { en: "metre", pos: "n.", zh: "米", core: true },
+  { en: "November", pos: "n.", zh: "十一月", core: true },
+  { en: "October", pos: "n.", zh: "十月", core: true },
+  { en: "record", pos: "n./v.", zh: "纪录；记录", core: true },
+  { en: "sell", pos: "v.", zh: "卖；出售", core: true },
+  { en: "sentence", pos: "n.", zh: "句子", core: true },
+  { en: "set", pos: "v.", zh: "创造（纪录）；放置", core: true },
+  { en: "survey", pos: "n.", zh: "调查", core: true },
+  { en: "test", pos: "n./v.", zh: "测验；测试", core: true },
+  { en: "top", pos: "n./adj.", zh: "顶部；最好的", core: true }
+];
+
+/* Unit 4 本单元短语表（取自课文实际搭配，不再罗列通用短语）。 */
+const UNIT4_PHRASES = [
+  { en: "be going to", zh: "打算；将要", social: false },
+  { en: "have a goal", zh: "有目标", social: false },
+  { en: "work hard", zh: "努力", social: false },
+  { en: "join the team", zh: "加入队伍", social: false },
+  { en: "play basketball", zh: "打篮球", social: false },
+  { en: "make it", zh: "成功；做到", social: false },
+  { en: "be late for", zh: "……迟到", social: false },
+  { en: "sell things", zh: "卖东西", social: false },
+  { en: "buy medicine", zh: "买药", social: false },
+  { en: "run into", zh: "跑进；撞见", social: false },
+  { en: "feel sad", zh: "感到难过", social: false },
+  { en: "try it out", zh: "试一试", social: false },
+  { en: "be afraid of", zh: "害怕……", social: false },
+  { en: "set a record", zh: "创造纪录", social: false },
+  { en: "take care of", zh: "照顾；爱护", social: false },
+  { en: "get better at", zh: "更擅长……", social: false },
+  { en: "make a plan", zh: "制定计划", social: false },
+  { en: "keep going", zh: "继续前进", social: false }
+];

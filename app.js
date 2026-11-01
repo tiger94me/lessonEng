@@ -520,7 +520,7 @@ function currentModel() {
    - 页面图 Unit4_p01..p12 → 每个章节绑自己那一页
    - 整段原声 Unit4_Start_up… → 走时间轴对齐到每句
    - 单词音频 <词>_朗读.mp3 → 挂到词汇卡
-   这样 Unit 3 有的能力（情景/课文/词汇/短语/句式/语法/听力/生词本/
+   这样 Unit 3 有的能力（课文/词汇/短语/句式/语法/听力/生词本/
    测验/游戏/错题本），Unit 4 一个都不少。 */
 let _unit4Cache = null;
 function unit4Model() {
@@ -530,8 +530,33 @@ function unit4Model() {
   m.kind = "builtin";
   m.id = "unit4";
   m.title = "外研社五上 · Unit 4 A better me";
+  /* 词汇/短语只保留"本单元要学的"：课本词表 23 词 + 课文实际搭配 18 条。
+     buildCustom 默认会把课文里出现过的所有词典词都收进来（217 个），
+     那对学习没意义。必须放在 attachBundledMedia 之前，
+     这样按文件名挂单词音频时能挂到正确的词上。 */
+  applyUnitLists(m);
   attachBundledMedia(m, UNIT4_META);
   _unit4Cache = m;
+  return m;
+}
+/* 用单元自带的词表/短语表覆盖自动生成的结果（内置单元用） */
+function applyUnitLists(m) {
+  if (typeof UNIT4_WORDS !== "undefined" && UNIT4_WORDS.length && m.id === "unit4") {
+    m.words = UNIT4_WORDS.map(function (w) {
+      return { en: w.en, pos: w.pos || "", zh: w.zh || "", core: !!w.core, fromDict: false, audio: {} };
+    });
+  }
+  if (typeof UNIT4_PHRASES !== "undefined" && UNIT4_PHRASES.length && m.id === "unit4") {
+    m.phrases = UNIT4_PHRASES.map(function (p) {
+      return { en: p.en, zh: p.zh, ex: "", social: !!p.social };
+    });
+    /* 给短语补一条课文原句，方便听例句 */
+    m.phrases.forEach(function (ph) {
+      const low = ph.en.toLowerCase();
+      const hit = (m.sentences || []).find(function (s) { return s.toLowerCase().indexOf(low) >= 0; });
+      if (hit) ph.ex = hit;
+    });
+  }
   return m;
 }
 /* 把"随程序发布"的图片/音频按文件名挂到模型上 */
@@ -1132,7 +1157,7 @@ function buildCustom(rawText, title) {
       return wc >= 4 && wc <= 9;
     }).slice(0, 30),
     passages: [],
-    /* 以下字段让自定义课程也能渲染情景 / 课文分板块 / 听力 / 判断 / 写作 / 口语 */
+    /* 以下字段让自定义课程也能渲染课文分板块 / 听力 / 判断 / 写作 / 口语 */
     unitText: unitText,
     storyEvents: [],
     storyTF: [],
@@ -1177,23 +1202,36 @@ function buildCustomUnitText(parsed, title) {
     sections.forEach(function (sec, gi) {
       const lines = [];
       const rawLines = [];
+      /* 按"原文段落"分组：一个 md 段落 = 课文里的一段，
+         朗读也按段来（成段语音），不再一句一个按钮。 */
+      const paras = [];
       sec.paras.forEach(function (p) {
+        const paraLines = [];
         splitSentences(p).forEach(function (s) {
           if (!s) return;
           rawLines.push(s);
           /* 练习题（填空/选项）不放进"课文"里：它们不是读出来的内容，
              留着只会让文字和音频对不上。 */
           if (isExerciseLine(s)) return;
-          if (isSpeakableLine(s) || /[\u4e00-\u9fff]/.test(s)) lines.push(s);
+          if (!(isSpeakableLine(s) || /[\u4e00-\u9fff]/.test(s))) return;
+          const line = { en: s, zh: "" };
+          lines.push(line);
+          paraLines.push(line);
         });
+        if (paraLines.length) paras.push(paraLines);
       });
       /* 保底：整节都被过滤掉时，退回原始句子，避免出现空板块 */
-      if (!lines.length && rawLines.length) rawLines.forEach(function (s) { lines.push(s); });
+      if (!lines.length && rawLines.length) {
+        rawLines.forEach(function (s) { lines.push({ en: s, zh: "" }); });
+        paras.length = 0;
+        paras.push(lines.slice());
+      }
       if (!lines.length) return;
       secs.push({
         icon: CH_SEC_ICON[gi % CH_SEC_ICON.length],
         title: sec.name,
-        lines: lines.map(function (s) { return { en: s, zh: "" }; })
+        lines: lines,
+        paras: paras
       });
     });
     if (secs.length >= 2) return secs;
@@ -2763,7 +2801,7 @@ function awardRiddle() {
 
 /* ================= 页面渲染 ================= */
 const TABS = [
-  ["scene", "🎬 情景"], ["lesson", "📖 课文"], ["words", "🔤 词汇"], ["phrases", "🔗 短语"], ["patterns", "✨ 句式"],
+  ["lesson", "📖 课文"], ["words", "🔤 词汇"], ["phrases", "🔗 短语"], ["patterns", "✨ 句式"],
   ["grammar", "📐 语法"], ["listen", "🎧 听力"], ["srs", "🗂 生词本"], ["test", "📝 综合测验"],
   ["game", "🎮 游戏"], ["wrong", "⭐ 错题本"]
 ];
@@ -2780,8 +2818,7 @@ function setTab(t) {
   const view = $("#view");
   view.innerHTML = '<div class="loading">加载中…</div>';
   try {
-    if (t === "scene") renderSceneTab();
-    else if (t === "lesson") renderLessonTab();
+    if (t === "lesson") renderLessonTab();
     else if (t === "words") renderWordsTab();
     else if (t === "phrases") renderPhrasesTab();
     else if (t === "patterns") renderPatternsTab();
@@ -3025,392 +3062,8 @@ function sceneDialogue(sc) {
     return { i: i, sp: parts.sp, en: parts.text, full: l.en, zh: l.zh || "" };
   });
 }
-function sceneList() {
-  const m = currentModel();
-  if (m && m.scenes && m.scenes.length) return m.scenes;
-  return (typeof SCENES !== "undefined") ? SCENES : [];
-}
-function sceneCurrent() {
-  const list = sceneList();
-  if (!list.length) return null;
-  let sc = list.find(function (x) { return x.id === S.sceneId; });
-  if (!sc) { sc = list[0]; S.sceneId = sc.id; }
-  return sc;
-}
-function sceneStopAuto() {
-  S.playing = false;
-  if (S._sceneTimer) { clearTimeout(S._sceneTimer); S._sceneTimer = null; }
-}
 
-function renderSceneTab() {
-  const view = $("#view");
-  if (!sceneList().length) {
-    view.innerHTML = '<div class="card">当前课文没有情景数据。请到管理页上传课文内容。</div>';
-    return;
-  }
-  const sc = sceneCurrent();
-  const dlg = sceneDialogue(sc);
-  if (typeof S.sceneLine !== "number" || S.sceneLine >= dlg.length) S.sceneLine = 0;
-  const cur = dlg[S.sceneLine] || dlg[0];
-  const spk = speakerStyle(cur.sp);
-  const shot = sceneShotFor(sc, S.sceneLine);
-  const asp = shotAspect(shot);
-
-  let h = '';
-  const mainV = bigScreen() ? "" : "h";
-  h += '<div class="scene-rail" id="sceneRail">';
-  sceneList().forEach(function (s) {
-    const th = fitRegion(sceneShotFor(s, 0), 1.87);
-    h += '<button class="scene-thumb' + (s.id === sc.id ? " active" : "") + '" data-scene="' + s.id + '">' +
-         '<span class="st-img" data-page="' + esc(scenePageUrl(s)) + '" data-region="' + th.join(",") +
-         '" style="background-color:#eef1f8"></span>' +
-         '<span class="st-t">' + esc(s.title) + '</span></button>';
-  });
-  h += '</div>';
-
-  h += '<div class="card scene-main">';
-  h += '<div class="scene-main-head"><span class="scene-title">' + esc(sc.title) + '</span><span class="scene-sub">' + esc(sc.sub) + ' · ' + (S.sceneLine + 1) + '/' + dlg.length + '</span></div>';
-  h += '<div class="scene-split" style="--ar:' + asp.toFixed(4) + '">';
-  h += '<div class="scene-fig">';
-  h += '<div class="scene-img" id="sceneImg" data-page="' + esc(scenePageUrl(sc)) + '" data-region="' + shot.join(",") +
-       '" style="background-color:#e8ecf6"></div>';
-  h += '<div class="scene-fig-bar"><button class="btn btn-ghost btn-xs" id="scFrame" title="选取画面">🔍 换画面</button>' +
-       '<span class="scene-fig-note">课本 ' + sc.page.replace("p", "P") + '</span></div>';
-  h += '</div>';
-  h += '<div class="scene-say">';
-  h += '<div class="scene-line" style="--sp:' + spk.color + ';--spbg:' + spk.bg + '">';
-  h += '<div class="scene-line-top"><span class="scene-spk">' + spk.emoji + " " + esc(cur.sp) + '</span>' +
-       '<button class="btn-sound mini" id="scReplay" title="重听本句">🔊</button></div>';
-  h += '<div class="scene-en">' + esc(cur.en) + '</div>';
-  if (S.showZh && cur.zh) h += '<div class="scene-zh">' + esc(cur.zh) + '</div>';
-  h += '</div>';
-  /* 没声音时的显式提示（不再静默） */
-  h += '<div class="scene-noaudio hidden" id="scNoAudio"></div>';
-  h += '<div class="scene-ctrl">';
-  h += '<button class="btn btn-ghost btn-sm" id="scPrev" title="上一句">⏮</button>';
-  h += '<button class="btn btn-primary btn-sm" id="scPlay">' + (S.playing ? "⏸ 暂停" : "▶ 连播") + '</button>';
-  h += '<button class="btn btn-ghost btn-sm" id="scNext" title="下一句">⏭</button>';
-  h += '<button class="btn btn-ghost btn-sm" id="scFull" title="全页">🗺 全页</button>';
-  h += '</div></div></div>';
-
-  h += '<div class="scene-dots">';
-  dlg.forEach(function (d, k) {
-    const sk = speakerStyle(d.sp);
-    h += '<button class="dot' + (k === S.sceneLine ? " on" : "") + '" data-line="' + k + '" style="--sp:' + sk.color + '">' + (k + 1) + '</button>';
-  });
-  h += '</div>';
-
-  h += '<div class="card dialogue-card"><div class="sec-title">💬 全文对话（点句子即听）</div><div class="dialogue">';
-  dlg.forEach(function (d, k) {
-    const sk = speakerStyle(d.sp);
-    const side = (d.sp === "旁白") ? "narr" : (k % 2 ? "right" : "left");
-    h += '<div class="bubble ' + side + (k === S.sceneLine ? " on" : "") + '" data-line="' + k + '">';
-    h += '<div class="b-head"><span style="color:' + sk.color + '">' + sk.emoji + " " + esc(d.sp) + '</span>' +
-         '<button class="btn-sound mini" data-play="' + k + '">🔊</button></div>';
-    h += '<div class="b-body">';
-    const bshot = sceneShotFor(sc, k);
-    h += '<span class="b-thumb" data-page="' + esc(scenePageUrl(sc)) + '" data-region="' + bshot.join(",") + '"></span>';
-    h += '<span class="b-txt"><span class="b-en" style="background:' + sk.bg + '">' + esc(d.en) + '</span>' +
-         (S.showZh && d.zh ? '<span class="b-zh">' + esc(d.zh) + '</span>' : '') + '</span>';
-    h += '</div></div>';
-  });
-  h += '</div></div>';
-
-  view.innerHTML = h;
-  bindSceneTab(sc, dlg);
-  paintCrops(view, mainV);
-}
-
-/* 先把所有小图分批上色，再按需加载主舞台的中图/大图（首屏只画小图，iPad 不再卡死） */
-function paintCrops(root, mainV) {
-  const jobs = [];
-  const main = root.querySelector("#sceneImg");
-  $all(".st-img[data-page], .b-thumb[data-page]", root).forEach(function (el) {
-    jobs.push({ el: el, v: "t", page: el.getAttribute("data-page"), region: regionOf(el) });
-  });
-  function regionOf(el) { return String(el.getAttribute("data-region")).split(",").map(Number); }
-  function setBg(el, v) {
-    el.style.cssText = cropBg(pageVariant(el.getAttribute("data-page"), v), regionOf(el));
-    el.setAttribute("data-variant", v);
-  }
-  let i = 0;
-  function step() {
-    if (i < jobs.length) {
-      const j = jobs[i++];
-      setBg(j.el, "t");
-      if (i % 5 === 0) setTimeout(step, 30); else setTimeout(step, 0);
-      return;
-    }
-    if (main && main.isConnected) {
-      setBg(main, mainV === undefined || mainV === null ? "h" : mainV);
-      if (!bigScreen()) {
-        /* 小屏先用中图立即显示，再在空闲时换成大图（仅供全屏/放大观看） */
-        const up = function () {
-          if (main.isConnected && !bigScreen()) return;
-          if (main.isConnected) setBg(main, "");
-        };
-        if (window.requestIdleCallback) requestIdleCallback(up, { timeout: 2500 }); else setTimeout(up, 1200);
-      }
-    }
-  }
-  setTimeout(step, 0);
-}
-function bindSceneTab(sc, dlg) {
-  const view = $("#view");
-  $all("[data-scene]", view).forEach(function (b) {
-    b.onclick = function () {
-      sceneStopAuto(); stopSpeak();
-      S.sceneId = b.getAttribute("data-scene");
-      S.sceneLine = 0;
-      renderSceneTab();
-    };
-  });
-  function paint() {
-    /* 局部更新：主图 + 对话行 + 高亮，避免整页重绘打断播放 */
-    const d = dlg[S.sceneLine] || dlg[0];
-    const sk = speakerStyle(d.sp);
-    const shot = sceneShotFor(sc, S.sceneLine);
-    const img = $("#sceneImg");
-    if (img) {
-      const v = img.getAttribute("data-variant");
-      img.style.cssText = cropBg(sceneUrl(sc, v === null ? "h" : v), shot);
-      img.setAttribute("data-region", shot.join(","));
-      const fig = $(".scene-fig");
-      if (fig) fig.style.setProperty("--ar", shotAspect(shot).toFixed(4));
-    }
-    const line = $(".scene-line");
-    if (line) {
-      line.style.setProperty("--sp", sk.color);
-      line.style.setProperty("--spbg", sk.bg);
-      line.innerHTML = '<div class="scene-line-top"><span class="scene-spk">' + sk.emoji + " " + esc(d.sp) + '</span>' +
-        '<button class="btn-sound mini" id="scReplay" title="重听本句">🔊</button></div>' +
-        '<div class="scene-en">' + esc(d.en) + '</div>' +
-        (S.showZh && d.zh ? '<div class="scene-zh">' + esc(d.zh) + '</div>' : "");
-      const rp = $("#scReplay");
-      if (rp) rp.onclick = function () { sceneStopAuto(); syncPlayBtn(); speakLine(null); };
-    }
-    const sub = $(".scene-sub");
-    if (sub) sub.textContent = sc.sub + " · " + (S.sceneLine + 1) + "/" + dlg.length;
-    $all(".dot", view).forEach(function (b) {
-      b.classList.toggle("on", Number(b.getAttribute("data-line")) === S.sceneLine);
-    });
-    $all(".bubble", view).forEach(function (b) {
-      b.classList.toggle("on", Number(b.getAttribute("data-line")) === S.sceneLine);
-    });
-  }
-  function speakLine(cb) {
-    const d = dlg[S.sceneLine];
-    if (!d) return cb && cb();
-    const txt = String(d.full || "").trim();
-    if (!txt) {
-      /* 这一句没有英文（例如只有中文标题）：不假装在播，直接跳过 */
-      const tip = $("#scNoAudio");
-      if (tip) { tip.textContent = "⚠️ 这一句没有英文内容，无法朗读"; tip.classList.remove("hidden"); }
-      return cb && cb();
-    }
-    const tip = $("#scNoAudio");
-    if (tip) tip.classList.add("hidden");
-    let done = false;
-    const once = function () { if (done) return; done = true; if (cb) cb(); };
-    speakOrPlay(txt, { onend: once });
-    const words = txt.split(/\s+/).length;
-    const la = lineAudioOf(txt);
-    /* 有原声就按片段时长推进，否则按字数估时 */
-    const wait = la
-      ? Math.max(600, ((la.end || 0) - (la.start || 0)) * 1000 / Math.max(0.5, S.rate) + 200)
-      : Math.max(2200, words * 430 / Math.max(0.5, S.rate));
-    S._sceneTimer = setTimeout(once, wait);
-  }
-  function goto(n, autoSpeak) {
-    S.sceneLine = (n + dlg.length) % dlg.length;
-    paint();
-    if (autoSpeak) speakLine(S.playing ? function () { setTimeout(function () { if (S.playing) goto(S.sceneLine + 1, true); }, 260); } : null);
-  }
-  $("#scNext").onclick = function () { sceneStopAuto(); syncPlayBtn(); goto(S.sceneLine + 1, true); };
-  $("#scPrev").onclick = function () { sceneStopAuto(); syncPlayBtn(); goto(S.sceneLine - 1, true); };
-  $("#scReplay").onclick = function () { speakLine(null); };
-  $("#scPlay").onclick = function () {
-    if (S.playing) { sceneStopAuto(); stopSpeak(); syncPlayBtn(); return; }
-    S.playing = true; syncPlayBtn();
-    goto(S.sceneLine, true);
-  };
-  function syncPlayBtn() {
-    const b = $("#scPlay");
-    if (b) b.textContent = S.playing ? "⏸ 暂停" : "▶ 连播";
-  }
-  $("#scFrame").onclick = function () { sceneStopAuto(); stopSpeak(); openViewfinder(sc); };
-  $("#scFull").onclick = function () {
-    const map = sceneSavedMap();
-    map[sc.id] = [0, 0, 100, 100];
-    saveJSON(K_SCENES, map);
-    renderSceneTab();
-  };
-  $all("[data-play]", view).forEach(function (b) {
-    b.onclick = function (ev) {
-      ev.stopPropagation();
-      sceneStopAuto(); syncPlayBtn();
-      goto(Number(b.getAttribute("data-play")), false);
-      speakLine(null);
-    };
-  });
-  $all(".bubble", view).forEach(function (b) {
-    b.onclick = function () {
-      sceneStopAuto(); syncPlayBtn();
-      goto(Number(b.getAttribute("data-line")), false);
-      speakLine(null);
-    };
-  });
-  $all(".dot", view).forEach(function (b) {
-    b.onclick = function () {
-      sceneStopAuto(); syncPlayBtn();
-      goto(Number(b.getAttribute("data-line")), true);
-    };
-  });
-}
-
-/* ---------- 取景器：拖动/缩放页面图，选出一块场景 ---------- */
-function openViewfinder(sc) {
-  sceneStopAuto(); stopSpeak();
-  const view = $("#view");
-  const img = scenePageUrl(sc);
-  const AI = PAGE_W / PAGE_H;        // 图片宽/高
-  const cur = sceneRegion(sc);
-  let s = 100 / Math.max(1, cur[2]); // 缩放：取景框越窄，放的越大
-  let Ws = 0, Hs = 0;
-
-  let h = '<div class="vf-wrap">';
-  h += '<div class="vf-tip">🖐 拖动图片选择画面 · 滑块缩放 · 满意后点【用这块画面】</div>';
-  h += '<div class="vf-stage" id="vfStage"><img id="vfImg" src="' + esc(img) + '" alt="课本页面"></div>';
-  h += '<div class="vf-bar"><span>缩放</span><input type="range" id="vfZoom" min="0" max="100" value="0"><span id="vfPct">100%</span></div>';
-  h += '<div class="vf-grid" id="vfGrid"></div>';
-  h += '<div class="vf-actions"><button class="btn btn-ghost btn-sm" id="vfReset">↺ 原始取景</button>' +
-       '<button class="btn btn-ghost btn-sm" id="vfCand">🎲 换一个候选</button>' +
-       '<button class="btn btn-ghost btn-sm" id="vfCancel">取消</button>' +
-       '<button class="btn btn-primary" id="vfOk">✓ 用这块画面</button></div>';
-  h += '<div class="vf-hint">提示：九宫格可用于快速定位；「换一个候选」在我预先挑好的几处画面之间轮换。</div>';
-  h += '</div>';
-  view.innerHTML = h;
-
-  const stage = $("#vfStage"), im = $("#vfImg"), zoom = $("#vfZoom");
-  let tx = 0, ty = 0, sMin = 1, dragging = false, lastX = 0, lastY = 0, moved = 0;
-
-  function measure() {
-    Ws = stage.clientWidth; Hs = stage.clientHeight;
-    sMin = Math.max(1, (Hs * AI) / Ws);
-    clamp();
-    draw();
-  }
-  function dims() {
-    const dw = Ws * s, dh = dw / AI;
-    return { dw: dw, dh: dh };
-  }
-  function clamp() {
-    const d = dims();
-    tx = Math.min(0, Math.max(Ws - d.dw, tx));
-    ty = Math.min(0, Math.max(Hs - d.dh, ty));
-  }
-  function draw() {
-    im.style.width = (Ws * s) + "px";
-    im.style.transform = "translate(" + tx + "px," + ty + "px)";
-    const pct = Math.round((s / sMin) * 100);
-    $("#vfPct").textContent = pct + "%";
-    zoom.value = Math.min(100, Math.max(0, ((s - sMin) / (sMin * 3)) * 100));
-  }
-  function regionFromView() {
-    const d = dims();
-    const w = (Ws / d.dw) * 100, h = (Hs / d.dh) * 100;
-    const x = (-tx / d.dw) * 100, y = (-ty / d.dh) * 100;
-    const cl = function (v) { return Math.min(100, Math.max(0, Math.round(v * 10) / 10)); };
-    return [cl(x), cl(y), Math.min(100, cl(w)), Math.min(100, cl(h))];
-  }
-  function setRegion(r) {
-    s = 100 / Math.max(1, r[2]);
-    if (s < sMin) s = sMin;
-    const d = dims();
-    tx = -(r[0] / 100) * d.dw;
-    ty = -(r[1] / 100) * d.dh;
-    clamp(); draw();
-  }
-
-  stage.addEventListener("pointerdown", function (e) {
-    dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY;
-    if (stage.setPointerCapture) { try { stage.setPointerCapture(e.pointerId); } catch (err) {} }
-  });
-  stage.addEventListener("pointermove", function (e) {
-    if (!dragging) return;
-    const dx = e.clientX - lastX, dy = e.clientY - lastY;
-    moved += Math.abs(dx) + Math.abs(dy);
-    lastX = e.clientX; lastY = e.clientY;
-    tx += dx; ty += dy; clamp(); draw();
-    e.preventDefault();
-  });
-  stage.addEventListener("pointerup", function () { dragging = false; });
-  stage.addEventListener("pointercancel", function () { dragging = false; });
-  stage.addEventListener("wheel", function (e) {
-    e.preventDefault();
-    s = Math.max(sMin, Math.min(sMin * 4, s * (e.deltaY > 0 ? 0.92 : 1.08)));
-    clamp(); draw();
-  }, { passive: false });
-  zoom.oninput = function () {
-    s = sMin + (sMin * 3) * (Number(zoom.value) / 100);
-    clamp(); draw();
-  };
-  /* 双指缩放 */
-  let pinch = null;
-  stage.addEventListener("touchstart", function (e) {
-    if (e.touches.length === 2) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      pinch = { d: Math.hypot(dx, dy), s: s };
-    }
-  }, { passive: true });
-  stage.addEventListener("touchmove", function (e) {
-    if (e.touches.length === 2 && pinch) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      const d = Math.hypot(dx, dy);
-      s = Math.max(sMin, Math.min(sMin * 4, pinch.s * (d / pinch.d)));
-      clamp(); draw();
-      e.preventDefault();
-    }
-  }, { passive: false });
-  stage.addEventListener("touchend", function () { pinch = null; }, { passive: true });
-
-  /* 九宫格 */
-  const grid = $("#vfGrid");
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 3; col++) {
-      const b = document.createElement("button");
-      b.className = "vf-cell";
-      b.textContent = (row + 1) + "·" + (col + 1);
-      b.onclick = function () {
-        setRegion([col * 33.3, row * 33.3, 33.4, 33.4]);
-      };
-      grid.appendChild(b);
-    }
-  }
-  $("#vfReset").onclick = function () { setRegion(sc.region); };
-  let ci = 0;
-  $("#vfCand").onclick = function () {
-    const cs = sceneCands(sc);
-    ci = (ci + 1) % cs.length;
-    setRegion(cs[ci]);
-  };
-  $("#vfCancel").onclick = function () { renderSceneTab(); };
-  $("#vfOk").onclick = function () {
-    const map = sceneSavedMap();
-    map[sc.id] = regionFromView();
-    saveJSON(K_SCENES, map);
-    renderSceneTab();
-  };
-
-  im.onload = function () { measure(); };
-  im.onerror = function () { measure(); };
-  setTimeout(measure, 30);
-  setTimeout(function () { setRegion(cur); }, 60);
-}
-
-/* 惰性配图：只有快要进入视口时才上色，60 多个小图不再一次性合成 */
+/* 课文页的页面图懒加载观察器（滚动到附近才解码大图，iPad 才不会卡） */
 let _cropObserver = null;
 function lazyCrops(root) {
   const els = $all(".line-thumb[data-page], .sec-hero[data-page]", root);
@@ -3439,6 +3092,50 @@ function initCropObserver() {
   }, { rootMargin: "300px 0px" });
 }
 
+/* 朗读一个段落（成段语音）：把这段里所有句子的原声合成一个区间；
+   没有原声就整段交给合成音，避免一句一句读得零碎。 */
+function playParagraph(key) {
+  const m = currentModel();
+  const parts = String(key || "").split(":");
+  const si = +parts[0], pi = +parts[1];
+  const sec = (m.unitText || [])[si];
+  if (!sec) return;
+  const paras = (sec.paras && sec.paras.length) ? sec.paras : [sec.lines];
+  const para = paras[pi] || [];
+  const texts = [];
+  let speakable = 0, mapped = 0;
+  let src = null, start = Infinity, end = -Infinity, openEnd = false;
+  para.forEach(function (l) {
+    const t = ttsTextOf(l.en);
+    if (t && /[A-Za-z]/.test(t)) { texts.push(t); speakable++; }
+    const la = lineAudioOf(l.en);
+    if (!la || !la.src) return;
+    mapped++;
+    if (!src) src = la.src;
+    if (la.src !== src) return;             /* 跨音频的段落，只取同一段 */
+    start = Math.min(start, la.start || 0);
+    if (la.end == null) openEnd = true;
+    else end = Math.max(end, la.end);
+  });
+  /* 覆盖度校验：只有这段里"大部分句子都有原声"时才放原声。
+     否则会出现"文字是三句、声音只念一句"——正是之前用户抱怨的对不上。
+     覆盖不足时整段交给合成音，保证听到的和看到的一致。 */
+  const cover = speakable ? mapped / speakable : 0;
+  /* 时长合理性：一句话大概 0.65 秒/词。若区间比这长太多，说明这段里有句子
+     被错配到了远处的音频（会出现"7 个词放 60 秒"），宁可整段用合成音。 */
+  const wordCount = texts.reduce(function (a, t) { return a + t.split(/\s+/).filter(Boolean).length; }, 0);
+  const maxDur = wordCount * 0.65 * 2 + 3;
+  const durOk = !isFinite(end) || (end - start) <= maxDur;
+  if (src && isFinite(start) && cover >= 0.6 && durOk) {
+    const playEnd = openEnd ? null : (end > start ? end : null);
+    playAudioRange(src, start, playEnd, function () {
+      if (texts.length) speak(texts.join(" "));
+    });
+    return;
+  }
+  if (texts.length) speak(texts.join(" "));
+}
+
 /* ---- 课文 ---- */
 function renderLessonTab() {
   const m = currentModel();
@@ -3463,22 +3160,27 @@ function renderLessonTab() {
     m.unitText.forEach(function (sec, si) {
       const tb = trackList.find(function (t) { return t.sec === si; });
       const scn = sceneSrc.find(function (x) { return x.sec === si; });
-      h += '<div class="card sec"><div class="sec-title">' + sec.icon + " " + esc(sec.title) + ' <button class="btn-sound" data-sec="' + si + '">🔊 连读</button>';
-      if (scn) h += ' <button class="btn-sound tb-btn" data-goto="' + scn.id + '" title="在情景剧场中打开">🎬 情景</button>';
+      h += '<div class="card sec"><div class="sec-title">' + sec.icon + " " + esc(sec.title);
       if (tb) h += ' <button class="btn-sound tb-btn" data-playfile="' + esc(tb.file) + '" title="' + esc(tb.title + " · " + tb.dur) + '">📻 课本原声 ' + esc(tb.dur) + '</button>';
       h += '</div>';
-      if (scn) {
-        const hero = fitRegion(sceneRegion(scn), 4.6);
-        h += '<div class="sec-hero" data-page="' + esc(scenePageUrl(scn)) + '" data-region="' + hero.join(",") + '"></div>';
+      /* 课本页面图保留一张做背景参考（不再是"情景剧场"） */
+      if (scn && scenePageUrl(scn)) {
+        h += '<div class="sec-hero" data-page="' + esc(scenePageUrl(scn)) + '" data-region="0,0,100,100"></div>';
       }
-      sec.lines.forEach(function (l, li) {
-        const cls = l.q ? "line q-line" : "line";
-        const thumb = scn ? fitRegion(sceneShotFor(scn, li), 1.9) : null;
-        h += '<div class="' + cls + '">';
-        if (thumb) h += '<span class="line-thumb" data-page="' + esc(scenePageUrl(scn)) + '" data-region="' + thumb.join(",") + '"></span>';
-        h += '<span class="line-body"><span class="line-en">' + speakBtn(l.en) + '<span>' + esc(l.en) + '</span></span>';
-        if (S.showZh && l.zh) h += '<span class="line-zh">' + esc(l.zh) + '</span>';
-        h += '</span></div>';
+      /* 按段落呈现：一段一个 🔊，读的是整段（成段语音），不再一句一个按钮 */
+      const paras = (sec.paras && sec.paras.length) ? sec.paras : [sec.lines];
+      paras.forEach(function (para, pi) {
+        if (!para || !para.length) return;
+        h += '<div class="para-block">';
+        h += '<button class="btn-sound para-play" data-para="' + si + ':' + pi + '" title="朗读这一段">🔊</button>';
+        para.forEach(function (l) {
+          const cls = l.q ? "line q-line" : "line";
+          h += '<div class="' + cls + '">';
+          h += '<span class="line-body"><span class="line-en"><span>' + esc(l.en) + '</span></span>';
+          if (S.showZh && l.zh) h += '<span class="line-zh">' + esc(l.zh) + '</span>';
+          h += '</span></div>';
+        });
+        h += '</div>';
       });
       h += '</div>';
     });
@@ -3528,14 +3230,8 @@ function renderLessonTab() {
   bindSpeakBtns(view);
   lazyCrops(view);
 
-  $all("[data-sec]").forEach(function (b) {
-    b.onclick = function () {
-      const sec = m.unitText[+b.getAttribute("data-sec")];
-      speak(sec.lines.map(function (l) { return l.en; }).join(" "));
-    };
-  });
   $all("[data-para]").forEach(function (b) {
-    b.onclick = function () { speak(m.paragraphs[+b.getAttribute("data-para")]); };
+    b.onclick = function () { playParagraph(b.getAttribute("data-para")); };
   });
   $all(".reveal-btn").forEach(function (b) {
     b.onclick = function () { $("#" + b.getAttribute("data-reveal")).classList.toggle("hidden"); };
@@ -3543,13 +3239,7 @@ function renderLessonTab() {
   const zt = $("#zhToggle");
   if (zt) zt.onchange = function () { S.showZh = zt.checked; renderLessonTab(); };
   $("#stopAll").onclick = stopSpeak;
-  $all("[data-goto]", $("#view")).forEach(function (b) {
-    b.onclick = function () {
-      S.sceneId = b.getAttribute("data-goto");
-      S.sceneLine = 0;
-      setTab("scene");
-    };
-  });
+
   const ra = $("#readAll");
   if (ra) ra.onclick = function () {
     const all = [];
@@ -4274,7 +3964,7 @@ function renderAdminPreview(m) {
   /* 图片 / 音频匹配情况 */
   const imgN = ADMIN.imgs.length, audN = ADMIN.auds.length;
   h += '<div class="ap-assets">';
-  h += '<div class="ap-asset' + (imgN ? " ok" : "") + '">🖼 图片：' + (imgN ? imgN + " 张，已按顺序分配到 " + Math.min(imgN, secs.length) + " 个板块" : "未上传（情景页会显示占位）") + '</div>';
+  h += '<div class="ap-asset' + (imgN ? " ok" : "") + '">🖼 图片：' + (imgN ? imgN + " 张，已按顺序分配到 " + Math.min(imgN, secs.length) + " 个板块" : "未上传（课文页不显示页面图）") + '</div>';
   h += '<div class="ap-asset' + (audN ? " ok" : "") + '">🎵 音频：' + (audN ? audN + " 个，可在听力页播放" : "未上传（将用系统朗读替代）") + '</div>';
   h += '</div>';
   box.innerHTML = h;
@@ -4693,6 +4383,11 @@ const UNIT2_LINE_TIMELINE = {
 function lineKey(s) {
   return String(s || "").toLowerCase()
     .replace(/[^a-z0-9 ]+/g, " ")
+    /* 日期写法归一：音频念 "Thursday the 11th of October"，
+       课文写 "Thursday 11 October"。把序数后缀和多余的 the 去掉，
+       两边才能对上（否则日记体的日期行永远没原声）。 */
+    .replace(/\b(\d+)(st|nd|rd|th)\b/g, "$1")
+    .replace(/\bthe\b/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -4807,7 +4502,9 @@ function applyUnitTimeline(m, auds) {
   if (!m || !auds || !auds.length) return 0;
   if (!m.lineAudio) m.lineAudio = {};
 
-  /* 1) 课文侧：按文档顺序收集"能朗读的英文句子"，去重 */
+  /* 1) 课文侧：按文档顺序收集"能朗读的英文句子"，去重。
+     音频是逐小句录的，句子级对齐最准；段落朗读时再把同段句子
+     的区间合并（见 playParagraph），并校验覆盖度，避免"半段有声音"。 */
   const cand = [];
   const seenLine = {};
   const pushLine = function (s) {
@@ -4982,6 +4679,18 @@ function attachWordAudio(m, auds) {
     have[k] = 1;
     n++;
   });
+  /* 5) 收口：有"本单元单词音频"时，词汇表就只保留这些词。
+     课本配套音频的单词集合 = 本单元生词表；其余词典词（to/the/and…）
+     只是课文里出现的常用词，列出来只会让词汇页变成大杂烩。 */
+  if (keys.length >= 3) {
+    const keep = {};
+    keys.forEach(function (k) { keep[k] = 1; });
+    const filtered = (m.words || []).filter(function (w) {
+      const k = String(w.en || "").toLowerCase().replace(/\s+/g, " ").trim();
+      return !!keep[k];
+    });
+    if (filtered.length >= 3) m.words = filtered;
+  }
   m.wordAudioCount = n;
   m.wordAudioKeys = keys;
   return n;
@@ -5054,7 +4763,7 @@ function renderAdminTab() {
   let h = '';
   h += '<div class="tab-head card"><div class="tab-title">⚙️ 管理后台 · 装载新课文' +
        '<button class="btn btn-ghost btn-sm" id="adminExit" style="float:right">← 退出管理</button></div>';
-  h += '<div class="hint">把课文内容、课本页面图、配套音频放在这里上传，系统会自动分解成<b>情景 / 课文 / 词汇 / 短语 / 句式 / 语法 / 听力 / 生词本 / 综合测验 / 错题本</b> 十个学习板块，和内置 Unit 3 完全一样。装载后内容保存在本机，下次打开还能继续学、继续复习。</div>';
+  h += '<div class="hint">把课文内容、课本页面图、配套音频放在这里上传，系统会自动分解成<b>课文 / 词汇 / 短语 / 句式 / 语法 / 听力 / 生词本 / 综合测验 / 错题本</b> 九个学习板块，和内置 Unit 3 完全一样。装载后内容保存在本机，下次打开还能继续学、继续复习。</div>';
   if (cur) {
     h += '<div class="ad-cur">当前学习：<b>' + esc(cur.title) + '</b>（' + (cur.unitText ? cur.unitText.length : 0) + ' 个板块' +
          (cur.kind === "builtin" ? " · 内置课程" : "") + '）</div>';
@@ -5076,7 +4785,7 @@ function renderAdminTab() {
   /* 第 2 步：图片 */
   h += '<div class="card ad-step"><div class="ad-h"><span class="ad-num">2</span>课本图片（可选）' +
        '<span class="ad-badge" id="adminCount">图片 ' + ADMIN.imgs.length + ' · 音频 ' + ADMIN.auds.length + '</span></div>';
-  h += '<div class="hint">一次可以选多张。文件名带序号（01.jpg、02.jpg…）会按顺序对应第 1、2… 个板块，用于"情景"和"课文"页的配图。</div>';
+  h += '<div class="hint">一次可以选多张。文件名带序号（01.jpg、02.jpg…）会按顺序对应第 1、2… 个板块，用于"课文"页的配图。</div>';
   h += '<div class="ad-row ad-btns"><button class="btn btn-primary btn-sm" id="adminPickImg">🖼 选择图片</button>' +
        '<input type="file" id="adminImgFile" accept="image/*" multiple class="hidden"></div>';
   h += '<div class="as-list" id="adminImgs"></div></div>';
@@ -6024,7 +5733,7 @@ function initApp() {
           /* 恢复完成后，把所有"会用到图片/音频"的页面重渲染一遍。
              以前只刷 scene/lesson，如果孩子停在听力页或词汇页，
              DOM 里还是恢复前的空 tracks，点播放没声音。 */
-          const mediaTabs = ["scene", "lesson", "listen", "words", "phrases", "test"];
+          const mediaTabs = ["lesson", "listen", "words", "phrases", "test"];
           if (mediaTabs.indexOf(S.tab) >= 0) {
             try { setTab(S.tab); } catch (e) { }
           }
@@ -6114,7 +5823,7 @@ function initApp() {
   if (TABS.some(function (t) { return t[0] === h; })) {
     setTimeout(function () { setTab(h); }, 0);
   } else {
-    setTab(typeof SCENES !== "undefined" ? "scene" : "lesson");
+    setTab("lesson");
   }
 }
 function openPasteModal() {

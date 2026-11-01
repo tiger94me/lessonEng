@@ -291,6 +291,21 @@
     background-size: cover; background-position: center; border: 1px solid #e3e8f4;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.5);
   }
+  /* 段落块：一段一个 🔊，段内句子连着排 */
+  .para-block {
+    position: relative; padding: 10px 12px 10px 44px; margin: 0 0 10px;
+    border-left: 3px solid #dbe4f7; border-radius: 0 10px 10px 0; background: #fbfcff;
+  }
+  .para-block:hover { background: #f5f8ff; border-left-color: #a9c6f5; }
+  .para-play {
+    position: absolute; left: 8px; top: 8px; width: 28px; height: 28px; font-size: 14px;
+  }
+  .para-block .line { padding: 3px 0; }
+  .para-block .line-en { font-size: 15px; }
+  @media (max-width: 420px) {
+    .para-block { padding: 9px 10px 9px 38px; }
+    .para-play { left: 6px; top: 6px; width: 26px; height: 26px; font-size: 13px; }
+  }
   .line { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; }
   .line-thumb {
     flex: 0 0 auto; width: 78px; height: 46px; border-radius: 9px; background-color: #e8ecf6;
@@ -817,10 +832,10 @@ For Duoduo, Tutu is his best and only friend. He wants to play with Tutu, but Tu
     if (e && e.message) window.__bootFails.push(String(e.message));
   }, true);
 </script>
-<script src="audio/manifest.js?v=20261031b"></script>
-<script src="data.js?v=20261031b"></script>
-<script src="units.js?v=20261031b"></script>
-<script src="app.js?v=20261031b"></script>
+<script src="audio/manifest.js?v=20261101a"></script>
+<script src="data.js?v=20261101a"></script>
+<script src="units.js?v=20261101a"></script>
+<script src="app.js?v=20261101a"></script>
 <script>
   /* 兜底：script 出错或初始化失败时，页面不能只剩一个头 */
   function __bootFail(msg) {
