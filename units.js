@@ -308,3 +308,95 @@ const UNIT4_PHRASES = [
   { en: "make a plan", zh: "制定计划", social: false },
   { en: "keep going", zh: "继续前进", social: false }
 ];
+
+/* ================= Unit 4 教材解读要点（重点·练习素材） =================
+   依据《小学教材全解》五上 Unit 4（全解 p94–p117，对应课本 P38–P49）整理。
+   只放「本单元真正的考点」：语音 ai/ay 与语法 be going to，供「重点卡片」和
+   「专项练习」使用。练习以固定题为主，保证与教材一致、不随机跑偏。 */
+const UNIT4_KEY = {
+  /* ① 语音：字母组合 ai / ay 发 /eɪ/（课本 P44，全解 p108） */
+  phonics: {
+    title: "字母组合 ai / ay 发 /eɪ/",
+    point: "/eɪ/ 是双元音：发音时由 /e/ 音滑向 /ɪ/ 音，前重后轻，口形随之变化。",
+    ai: ["afraid 害怕的", "fail 失败", "rain 雨"],
+    ay: ["may 可能", "okay 好的", "today 今天"]
+  },
+  /* ② 语法：be going to 的三种句式（课本 P40–P41，全解 p100–p101） */
+  grammar: [
+    { name: "肯定句", struct: "主语 + be(am/is/are) + going to + 动词原形（+其他）",
+      ex: "I'm going to attend a meeting next week.", zh: "我下个星期打算参加一个会议。" },
+    { name: "否定句", struct: "主语 + be + not + going to + 动词原形（+其他）",
+      ex: "She isn't going to see her grandfather tomorrow.", zh: "她明天不打算看望她（外）祖父。" },
+    { name: "一般疑问句", struct: "Be(Am/Is/Are) + 主语 + going to + 动词原形（+其他）？",
+      ex: "Are you going to dance this Saturday?", zh: "你这个星期六打算跳舞吗？" }
+  ],
+  grammarTip: "be going to 表示“即将发生的事情、最近的打算或计划”。be 要随主语的人称和数变化：I → am，he / she / it → is，we / you / they → are，There → is。",
+  /* ③ 课文事件顺序（Start up · Lingling 日记，课本 P40） */
+  storyOrder: [
+    "我们学校要成立女子篮球队，我和埃米报名，明天要参加测验。",
+    "埃米入选了，我落选了，我很难过。",
+    "埃米来陪我打篮球，我打算努力学习，下次一定行。",
+    "又要测验了，我还是没把握，但我打算再试一次。",
+    "我入选了！太高兴了，我要和埃米还有其他朋友一起打球。"
+  ],
+  /* ④ 课文完形（Work in pairs 完形填空，课本 P41，全解 p102） */
+  cloze: [
+    { s: "Guess what? There ____ a basketball match next month.", a: "is going to be",
+      opts: ["is going to be", "are going to be", "am going to be", "be going to be"], zh: "猜猜看？下个月有一场篮球比赛。" },
+    { s: "Amy and I are excited. We ____ hard.", a: "are going to work",
+      opts: ["are going to work", "is going to work", "am going to work", "are going work"], zh: "我和埃米很兴奋。我们要努力学习。" },
+    { s: "I want to stay strong and fast. I ____ running four times a week.", a: "am going to go",
+      opts: ["am going to go", "is going to go", "are going to go", "am going go"], zh: "我想保持既强壮又快。我打算一星期跑四次。" },
+    { s: "Amy wants to learn new moves. She ____ basketball games on TV.", a: "is going to watch",
+      opts: ["is going to watch", "are going to watch", "am going to watch", "is going watch"], zh: "埃米想学新动作。她打算在电视上看篮球比赛。" },
+    { s: "We ____ the other teams, too.", a: "are going to study",
+      opts: ["are going to study", "is going to study", "am going to study", "are going study"], zh: "我们也打算研究其他队。" }
+  ],
+  /* ⑤ 励志名言（Let's explore · Social studies，课本 P49，全解 p114–115） */
+  quotes: [
+    { quote: "A trip of a thousand li begins with a step.", zh: "千里之行，始于足下。", author: "Laozi 老子",
+      meaning: "从小事做起。", q: "“A trip of a thousand li begins with a step.（千里之行，始于足下）”告诉我们什么？",
+      opts: ["从小事做起", "要继续前进", "失败没关系", "永不放弃"], a: "从小事做起" },
+    { quote: "Life is like riding a bicycle. To keep your balance, you must keep moving.", zh: "生活就像骑自行车。要保持平衡，你必须不断前进。", author: "Albert Einstein 阿尔伯特·爱因斯坦",
+      meaning: "继续前进。", q: "“Life is like riding a bicycle. To keep your balance, you must keep moving.”的意思是？",
+      opts: ["从小事做起", "要继续前进", "失败没关系", "永不放弃"], a: "要继续前进" },
+    { quote: "Try again. Fail again. Fail better.", zh: "再试一次。再失败一次。在失败中超越。", author: "Samuel Beckett 塞缪尔·贝克特",
+      meaning: "失败没关系。", q: "“Try again. Fail again. Fail better.”的意思是？",
+      opts: ["从小事做起", "要继续前进", "失败没关系", "永不放弃"], a: "失败没关系" },
+    { quote: "Never, never, never give up.", zh: "永不，永不，永不放弃。", author: "Winston Churchill 温斯顿·丘吉尔",
+      meaning: "永不放弃。", q: "“Never, never, never give up.”是谁说的？",
+      opts: ["Winston Churchill", "Albert Einstein", "Laozi", "Samuel Beckett"], a: "Winston Churchill" },
+    { quote: "I have not failed. I've just found 10,000 ways that won't work.", zh: "我没有失败，我只是找到了一万种行不通的方法。", author: "Thomas Edison 托马斯·爱迪生",
+      meaning: "失败没关系。", q: "“I have not failed. I've just found 10,000 ways that won't work.”是谁说的？",
+      opts: ["Thomas Edison", "Laozi", "Samuel Beckett", "Winston Churchill"], a: "Thomas Edison" }
+  ],
+  /* ⑥ 单元 can-do 自查（课本 P48 Check it，全解 p114） */
+  canDo: [
+    "能用 be going to 说出自己的计划和打算。",
+    "能根据主语把人称与 be（am / is / are）正确搭配。",
+    "能分辨并读准 ai / ay 发 /eɪ/ 的单词。",
+    "能读懂 Lingling 的日记，并排出事件先后顺序。",
+    "能用 first / next / finally 写一段 My Wish。"
+  ],
+  /* ⑦ 语法详解（灌进语法页的 grammarPoints，避免和上面的速览重复） */
+  grammarPoints: [
+    {
+      core: true,
+      title: "be going to 的三种句式与 be 的变化",
+      body: '<p>be going to 表示<b>打算、计划</b>或<b>即将发生的事</b>，后面接动词原形。</p>' +
+            '<p><b>肯定：</b>主语 + be + going to + 动词原形（+其他）<br>' +
+            '<b>否定：</b>主语 + be + not + going to + 动词原形（+其他）<br>' +
+            '<b>一般疑问：</b>Be + 主语 + going to + 动词原形（+其他）？</p>' +
+            '<p class="hint">例：We are going to have the test tomorrow.（肯定）<br>' +
+            'She is not going to see her grandfather tomorrow.（否定）<br>' +
+            'Are you going to dance this Saturday?（疑问）</p>',
+      rules: [
+        "be 随主语变：I → am，he / she / it → is，we / you / they → are，There → is。",
+        "否定在 be 后加 not：isn't / aren't / am not。",
+        "疑问把 be 提到主语前：Are you going to dance this Saturday?",
+        "going to 后面永远用动词原形，不加 -s / -ing / -ed。"
+      ],
+      tip: "做题顺序：先看主语定 be → 补 not 或把 be 提前 → 最后写 going to + 动词原形。"
+    }
+  ]
+};

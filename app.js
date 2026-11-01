@@ -535,6 +535,10 @@ function unit4Model() {
      那对学习没意义。必须放在 attachBundledMedia 之前，
      这样按文件名挂单词音频时能挂到正确的词上。 */
   applyUnitLists(m);
+  /* 语法页：用教材解读的「语法详解」替换自动生成的（Unit 4 才有） */
+  if (typeof UNIT4_KEY !== "undefined" && UNIT4_KEY.grammarPoints && UNIT4_KEY.grammarPoints.length) {
+    m.grammarPoints = UNIT4_KEY.grammarPoints;
+  }
   attachBundledMedia(m, UNIT4_META);
   _unit4Cache = m;
   return m;
@@ -2215,6 +2219,80 @@ function genReorder(model, n) {
     });
   });
 }
+/* ===== Unit 4 教材解读 · 专项练习（突出重点·多加练习） =====
+   题面固定取自《小学教材全解》Unit 4 要点，不随机改句，保证和教材一致。 */
+function _u4key() { return (typeof UNIT4_KEY !== "undefined") ? UNIT4_KEY : null; }
+/* 语音：字母组合 ai / ay 发 /eɪ/ */
+function genPhonicsKeyU4(n) {
+  const K = _u4key(); if (!K || !K.phonics) return [];
+  const P = ["/eɪ/", "/iː/", "/aɪ/", "/æ/"];
+  const mk = function (prompt, options, answer, explain) {
+    return mkQ({ kind: "grammar", prompt: prompt, sub: "语音 · ai / ay 发 /eɪ/", options: options, answer: answer, explain: explain });
+  };
+  const list = [
+    mk("下面哪个单词含有字母组合 ay？", ["afraid", "may", "rain", "fail"], 1, "may 含 ay，发 /eɪ/；afraid / rain / fail 含 ai。"),
+    mk("下面哪个单词含有字母组合 ai？", ["may", "okay", "today", "rain"], 3, "rain 含 ai；may / okay / today 含 ay。"),
+    mk("afraid 中字母组合 ai 发什么音？", P.slice(), 0, "ai 发 /eɪ/：afraid、fail、rain。"),
+    mk("today 中字母组合 ay 发什么音？", P.slice(), 0, "ay 发 /eɪ/：may、okay、today。"),
+    mk("选出与 afraid 中 ai 发音相同的一项。", ["may", "cat", "sit", "sun"], 0, "may 的 ay 也发 /eɪ/；cat /æ/、sit /ɪ/、sun /ʌ/。"),
+    mk("下面哪个单词划线部分发音与其他三个不同？", ["may", "okay", "rain", "cat"], 3, "may / okay / rain 都发 /eɪ/，cat 发 /æ/。"),
+    mk("rain 与下列哪个单词划线部分发音相同？", ["may", "big", "dog", "cup"], 0, "rain(ai) 与 may(ay) 都发 /eɪ/。"),
+    mk("下面哪一组单词划线部分发音都相同？", ["afraid / fail / may", "afraid / cat / sun", "may / sit / dog", "rain / big / cup"], 0, "ai 和 ay 都发 /eɪ/：afraid、fail、may 相同。")
+  ];
+  return sample(list, Math.min(n || 8, list.length));
+}
+/* 语法：be going to 三种句式 + be 随主语变 */
+function genBeGoingToU4(n) {
+  const BE = ["am", "is", "are", "be"];
+  const mk = function (prompt, options, answer, explain) {
+    return mkQ({ kind: "grammar", prompt: prompt, sub: "语法 · be going to", options: options, answer: answer, explain: explain });
+  };
+  const list = [
+    mk("I ____ going to work hard.", BE.slice(), 0, "主语 I 用 am：I am going to work hard."),
+    mk("There ____ going to be a test again.", BE.slice(), 1, "There be 句型用 is：There is going to be a test again."),
+    mk("She ____ going to learn new moves.", BE.slice(), 1, "第三人称单数 she 用 is。"),
+    mk("They ____ going to have lunch.", BE.slice(), 2, "复数 they 用 are。"),
+    mk("We're going to have the test tomorrow. 改成否定句：", ["We're not going to have the test tomorrow.", "We don't going to have the test tomorrow.", "We aren't go to have the test tomorrow.", "We not going to have the test tomorrow."], 0, "否定句在 be 后加 not：We're not / We aren't going to ..."),
+    mk("He is going to walk to school. 改成否定句：", ["He isn't going to walk to school.", "He doesn't going to walk to school.", "He not is going to walk to school.", "He don't going to walk to school."], 0, "is + not = isn't：He isn't going to walk to school."),
+    mk("You are going to dance this Saturday. 改成一般疑问句：", ["Are you going to dance this Saturday?", "Do you going to dance this Saturday?", "You are going to dance this Saturday?", "Are you go to dance this Saturday?"], 0, "把 be 提到主语前：Are you going to dance this Saturday?"),
+    mk("Our school's going to have a girls' basketball team. 改成一般疑问句：", ["Is our school going to have a girls' basketball team?", "Does our school going to have a girls' basketball team?", "Our school is going to have a girls' basketball team?", "Is our school go to have a girls' basketball team?"], 0, "be 提前：Is our school going to have ... ?")
+  ];
+  return sample(list, Math.min(n || 8, list.length));
+}
+/* 课文：Lingling 日记事件排序 */
+function genStoryOrderU4() {
+  const K = _u4key(); if (!K || !K.storyOrder) return [];
+  const ev = K.storyOrder;
+  return ev.map(function (_, i) {
+    return mkQ({
+      kind: "grammar", prompt: "Lingling 的日记里，按时间顺序第 " + (i + 1) + " 件事是？",
+      sub: "课文 · 事件排序", options: ev.slice(), answer: i,
+      explain: "第 " + (i + 1) + " 件事：" + ev[i]
+    });
+  });
+}
+/* 课文完形：用 be going to 填空 */
+function genClozeU4() {
+  const K = _u4key(); if (!K || !K.cloze) return [];
+  return K.cloze.map(function (c) {
+    return mkQ({
+      kind: "cloze", prompt: c.s, sub: "课文完形 · 用 be going to 填空",
+      options: c.opts.slice(), answer: c.opts.indexOf(c.a),
+      explain: "正确答案：" + c.a + "\n" + c.zh
+    });
+  });
+}
+/* 名言理解与作者 */
+function genQuoteU4() {
+  const K = _u4key(); if (!K || !K.quotes) return [];
+  return K.quotes.map(function (q) {
+    return mkQ({
+      kind: "grammar", prompt: q.q, sub: "名言 · Let's explore",
+      options: q.opts.slice(), answer: q.opts.indexOf(q.a),
+      explain: q.quote + "（" + q.zh + "）—— " + q.author
+    });
+  });
+}
 /* 听句选句 */
 function genListenSent(model, n) {
   const pool = (model.listenSents && model.listenSents.length ? model.listenSents : model.sentences || [])
@@ -2323,6 +2401,14 @@ function genMixed(model, n) {
     gens.push(function () { return genListenPhrase(model, 1); });
   } else {
     gens.push(function () { return genPassage(model, 1); });
+  }
+  /* Unit 4：把教材解读的专项练习也混进综合测验，保证「重点」反复练到 */
+  if (model.id === "unit4") {
+    gens.push(function () { return sample(genPhonicsKeyU4(8), 1); });
+    gens.push(function () { return sample(genBeGoingToU4(8), 1); });
+    gens.push(function () { return sample(genClozeU4(), 1); });
+    gens.push(function () { return sample(genStoryOrderU4(), 1); });
+    gens.push(function () { return sample(genQuoteU4(), 1); });
   }
   const out = [];
   let guard = 0;
@@ -3426,12 +3512,22 @@ function renderPatternsTab() {
 function renderGrammarTab() {
   const m = currentModel();
   const view = $("#view");
+  const isU4 = (m.id === "unit4" && typeof UNIT4_KEY !== "undefined");
   let h = '<div class="tab-head card"><div class="tab-title">📐 语法讲解</div>';
+  if (isU4) h += '<div class="hint">先看下面的「本单元重点」，再用专项练习巩固——重点多练几遍更牢。</div>';
   h += '<div class="btn-row">';
   h += '<button class="btn btn-primary" data-q="grammar">语法选择填空（10题）</button>';
   h += '<button class="btn btn-primary" data-q="cloze">选词填空（8题）</button>';
   h += '<button class="btn btn-primary" data-q="reorder">连词成句（8题）</button>';
+  if (isU4) {
+    h += '<button class="btn" data-q="phonicsU4">🔤 语音辨析 ai/ay（8题）</button>';
+    h += '<button class="btn" data-q="begoingU4">🧩 be going to 句式（8题）</button>';
+    h += '<button class="btn" data-q="clozeU4">📝 课文完形（5题）</button>';
+    h += '<button class="btn" data-q="orderU4">🔢 日记事件排序（5题）</button>';
+    h += '<button class="btn" data-q="quoteU4">💬 名言理解（5题）</button>';
+  }
   h += '</div></div>';
+  if (isU4) h += renderUnit4KeyCards();
   (m.grammarPoints || []).forEach(function (g) {
     h += '<div class="card sec"><div class="sec-title">' + (g.core ? '<span class="badge core">核心</span> ' : '') + esc(g.title) + '</div>';
     h += '<div class="grammar-body">' + g.body + '</div><ul class="rules">';
@@ -3446,12 +3542,28 @@ function renderGrammarTab() {
       const cfg = {
         grammar: ["语法 · 选择填空", function () { return genGrammar(m, 10); }],
         cloze: ["语法 · 选词填空", function () { return genCloze(m, 8); }],
-        reorder: ["语法 · 连词成句", function () { return genReorder(m, 8); }]
+        reorder: ["语法 · 连词成句", function () { return genReorder(m, 8); }],
+        phonicsU4: ["专项 · 语音 ai/ay", function () { return genPhonicsKeyU4(8); }],
+        begoingU4: ["专项 · be going to 句式", function () { return genBeGoingToU4(8); }],
+        clozeU4: ["专项 · 课文完形", function () { return genClozeU4(); }],
+        orderU4: ["专项 · 日记事件排序", function () { return genStoryOrderU4(); }],
+        quoteU4: ["专项 · 名言理解", function () { return genQuoteU4(); }]
       }[t];
+      if (!cfg) return;
       const regen = function () { startQuiz(cfg[0], cfg[1](), { regen: regen }); };
       startQuiz(cfg[0], cfg[1](), { regen: regen });
     };
   });
+}
+
+/* Unit 4「本单元重点」速览卡片：语音（语法详解在下方的 grammarPoints 卡片里） */
+function renderUnit4KeyCards() {
+  const K = UNIT4_KEY;
+  let h = '';
+  h += '<div class="card sec"><div class="sec-title"><span class="badge core">重点</span> 🔊 语音：' + esc(K.phonics.title) + '</div>';
+  h += '<ul class="rules"><li>' + esc(K.phonics.point) + '</li></ul>';
+  h += '<div class="grammar-body"><b>ai</b> → ' + esc(K.phonics.ai.join('、')) + '<br><b>ay</b> → ' + esc(K.phonics.ay.join('、')) + '</div></div>';
+  return h;
 }
 
 /* ---- 听力 ---- */
@@ -3576,14 +3688,27 @@ function renderSrsTab() {
 function renderTestTab() {
   const m = currentModel();
   const view = $("#view");
+  const isU4 = (m.id === "unit4" && typeof UNIT4_KEY !== "undefined");
   let h = '<div class="tab-head card"><div class="tab-title">📝 综合测验</div>';
-  h += '<div class="hint">词汇 + 短语 + 语法 + 选词填空 + 连词成句 + 听力' + (m.kind === "builtin" ? " + 课文判断" : "") + '，检验本课所学。</div>';
+  h += '<div class="hint">词汇 + 短语 + 语法 + 选词填空 + 连词成句 + 听力' + (m.kind === "builtin" ? " + 课文判断" : "") + (isU4 ? " + 本单元重点专项" : "") + '，检验本课所学。</div>';
   h += '<div class="btn-row">';
   h += '<button class="btn btn-primary" data-n="10">快测 10 题</button>';
   h += '<button class="btn btn-primary" data-n="15">标准 15 题</button>';
   h += '<button class="btn btn-primary" data-n="20">挑战 20 题</button>';
   h += '</div></div>';
-  if (m.kind === "builtin") {
+  if (isU4) {
+    /* 本单元重点专项：直接取自教材解读，练重点、反复练 */
+    h += '<div class="card sec"><div class="sec-title">🎯 本单元重点专项（练透再测）</div><div class="btn-row">';
+    h += '<button class="btn" data-u4="phonicsU4">🔤 语音 ai/ay（8题）</button>';
+    h += '<button class="btn" data-u4="begoingU4">🧩 be going to（8题）</button>';
+    h += '<button class="btn" data-u4="clozeU4">📝 课文完形（5题）</button>';
+    h += '<button class="btn" data-u4="orderU4">🔢 事件排序（5题）</button>';
+    h += '<button class="btn" data-u4="quoteU4">💬 名言理解（5题）</button>';
+    h += '</div></div>';
+    h += '<div class="card sec"><div class="sec-title">✅ 本单元 can-do 自查</div><ul class="rules">';
+    UNIT4_KEY.canDo.forEach(function (t) { h += '<li>□ ' + esc(t) + '</li>'; });
+    h += '</ul></div>';
+  } else if (m.kind === "builtin") {
     h += '<div class="card sec"><div class="sec-title">🎯 本课 can-do 自查</div><ul class="rules">';
     h += '<li>□ 能说出 8 个“相处之道”短语（去短语页打卡）</li>';
     h += '<li>□ 能用 and / but / because 写 5 句以上连贯句子（去语法页“写一写”）</li>';
@@ -3597,6 +3722,21 @@ function renderTestTab() {
       const n = +b.getAttribute("data-n");
       const regen = function () { startQuiz("综合测验", genMixed(m, n), { regen: regen }); };
       startQuiz("综合测验", genMixed(m, n), { regen: regen });
+    };
+  });
+  $all("[data-u4]").forEach(function (b) {
+    b.onclick = function () {
+      const t = b.getAttribute("data-u4");
+      const cfg = {
+        phonicsU4: ["专项 · 语音 ai/ay", function () { return genPhonicsKeyU4(8); }],
+        begoingU4: ["专项 · be going to 句式", function () { return genBeGoingToU4(8); }],
+        clozeU4: ["专项 · 课文完形", function () { return genClozeU4(); }],
+        orderU4: ["专项 · 事件排序", function () { return genStoryOrderU4(); }],
+        quoteU4: ["专项 · 名言理解", function () { return genQuoteU4(); }]
+      }[t];
+      if (!cfg) return;
+      const regen = function () { startQuiz(cfg[0], cfg[1](), { regen: regen }); };
+      startQuiz(cfg[0], cfg[1](), { regen: regen });
     };
   });
 }

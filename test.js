@@ -13,6 +13,7 @@ const ctx = {
 ctx.window = ctx; // 让 APP 注册分支可用，但 document 为 undefined，initApp 不会执行
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('/home/ubun/work/unit3/data.js', 'utf8'), ctx, {filename:'data.js'});
+vm.runInContext(fs.readFileSync('/home/ubun/work/unit3/units.js', 'utf8'), ctx, {filename:'units.js'});
 vm.runInContext(fs.readFileSync('/home/ubun/work/unit3/app.js', 'utf8'), ctx, {filename:'app.js'});
 
 function run(expr){ return vm.runInContext(expr, ctx); }
@@ -140,5 +141,41 @@ ppool.forEach(p => {
   if (ppool.length < need) throw new Error(d + ' rounds ' + need + ' > phrase pool ' + ppool.length);
 });
 console.log('OK 短语大炮: 短语池=%d 词块数=%s', ppool.length, JSON.stringify(ppool.slice(0,4).map(p=>p.words.length)));
+
+/* ===== Unit 4 教材重点专项练习（app.js 新增） ===== */
+const u4 = run('unit4Model()');
+if (u4.id !== 'unit4') throw new Error('unit4Model id wrong: ' + u4.id);
+console.log('Unit4 模型: words=%d phrases=%d grammarPoints=%d grammarQs=%d patterns=%d',
+  u4.words.length, u4.phrases.length, (u4.grammarPoints||[]).length, u4.grammarQs.length, u4.patterns.length);
+if (run('typeof UNIT4_KEY') === 'undefined') throw new Error('UNIT4_KEY 未定义');
+
+const u4gens = {
+  phonicsU4: 'genPhonicsKeyU4(8)',
+  begoingU4: 'genBeGoingToU4(8)',
+  clozeU4: 'genClozeU4()',
+  orderU4: 'genStoryOrderU4()',
+  quoteU4: 'genQuoteU4()'
+};
+for (const [name, expr] of Object.entries(u4gens)) {
+  const qs = run(expr);
+  if (!qs.length) throw new Error('U4 ' + name + ' produced 0 questions');
+  qs.forEach(q => validate(q, 'U4-' + name));
+  console.log('OK U4', name, '->', qs.length, '题 | 示例:', String(qs[0].prompt).slice(0, 40).replace(/\n/g, ' '));
+}
+/* 综合测验混入专项，且 id 唯一 */
+const u4mixed = run('genMixed(unit4Model(), 20)');
+if (u4mixed.length < 18) throw new Error('U4 mixed too few: ' + u4mixed.length);
+u4mixed.forEach(q => validate(q, 'U4-mixed'));
+const u4subs = u4mixed.map(q => q.sub || '');
+if (!u4subs.some(s => /语音|be going to|课文完形|事件排序|名言/.test(s))) {
+  throw new Error('U4 综合测验没有混入重点专项：' + u4subs.join(' | '));
+}
+console.log('OK U4 综合测验 20 题含重点专项，唯一=%d', new Set(u4mixed.map(q=>q.id)).size);
+/* 答案正确性抽查：语音 / 句式转换 / 完形 */
+const orderQ = run('genStoryOrderU4()');
+orderQ.forEach((q, i) => { if (q.options[q.answer] !== run('UNIT4_KEY.storyOrder[' + i + ']')) throw new Error('事件排序答案错 @' + i); });
+const clozeQ = run('genClozeU4()');
+clozeQ.forEach((q, i) => { if (q.options[q.answer] !== run('UNIT4_KEY.cloze[' + i + '].a')) throw new Error('完形答案错 @' + i); });
+console.log('OK U4 事件排序/完形 答案与教材一致');
 
 console.log('\n全部冒烟测试通过 ✅');
