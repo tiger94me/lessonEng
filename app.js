@@ -67,7 +67,7 @@ const S = {
   autoSpeak: true,
   voiceMode: "auto",
   showZh: true,
-  unit: "unit3",    // 当前内置单元：unit3 / unit4
+  unit: "unit3",    // 当前内置单元：unit1 / unit2 / unit3 / unit4
   custom: null,     // 自定义课文模型
   customCache: null, // 切回内置时暂存的自定义课文
   quiz: null,       // 当前测验
@@ -464,7 +464,7 @@ function loadSettings() {
   if (typeof s.autoSpeak === "boolean") S.autoSpeak = s.autoSpeak;
   if (s.voiceMode) { S.voiceMode = s.voiceMode; TTS.mode = s.voiceMode; }
   /* 上次学的是哪个单元（Unit 3 / Unit 4） */
-  if (s.unit === "unit3" || s.unit === "unit4") S.unit = s.unit;
+  if (s.unit === "unit1" || s.unit === "unit2" || s.unit === "unit3" || s.unit === "unit4") S.unit = s.unit;
 }
 
 /* ---------- 课文模型 ---------- */
@@ -507,51 +507,55 @@ function builtinModel() {
 }
 function currentModel() {
   if (S.custom) return S.custom;
-  if (S.unit === "unit4") return unit4Model();
+  if (S.unit === "unit1" || S.unit === "unit2" || S.unit === "unit4") return builtinUnitModel(S.unit);
   return builtinModel();
 }
 
-/* ================= 内置单元 4：A better me =================
-   课文/图片/音频都随程序一起发布（units.js + scenes/unit4 + audio/unit4），
-   所以孩子点一下就能学，不需要家长上传任何东西。
-
-   做法上完全不重复造轮子：复用"上传课文"那套 buildCustom 管线
-   （章节切板块、短语抽取、句式识别），再把内置媒体按文件名挂上去：
-   - 页面图 Unit4_p01..p12 → 每个章节绑自己那一页
-   - 整段原声 Unit4_Start_up… → 走时间轴对齐到每句
-   - 单词音频 <词>_朗读.mp3 → 挂到词汇卡
-   这样 Unit 3 有的能力（课文/词汇/短语/句式/语法/听力/生词本/
-   测验/游戏/错题本），Unit 4 一个都不少。 */
-let _unit4Cache = null;
-function unit4Model() {
-  if (_unit4Cache) return _unit4Cache;
-  if (typeof UNIT4_TEXT === "undefined") return builtinModel();
-  const m = buildCustom(UNIT4_TEXT, "Unit 4 A better me");
+/* ================= 内置单元（Unit 1 / Unit 2 / Unit 4） =================
+   课文/图片/音频都随程序一起发布（units.js + scenes/unitN + audio/unitN），
+   孩子点一下就能学，不需要家长上传任何东西。
+   复用「上传课文」的 buildCustom 管线（章节切板块、短语抽取、句式识别），
+   再把内置媒体按文件名挂上去：页面图 UnitN_p01..p12 → 每章绑自己那页；
+   整段原声 UnitN_Start_up… → 走时间轴对齐；单词音频 <词>_朗读.mp3 → 词汇卡。 */
+const _unitCache = {};
+function builtinUnitModel(id) {
+  if (_unitCache[id]) return _unitCache[id];
+  let text = null, meta = null, title = "";
+  if (id === "unit1" && typeof UNIT1_TEXT !== "undefined") { text = UNIT1_TEXT; meta = UNIT1_META; title = "Unit 1 What's on your plate?"; }
+  else if (id === "unit2" && typeof UNIT2_TEXT !== "undefined") { text = UNIT2_TEXT; meta = UNIT2_META; title = "Unit 2 A green life"; }
+  else if (id === "unit4" && typeof UNIT4_TEXT !== "undefined") { text = UNIT4_TEXT; meta = UNIT4_META; title = "Unit 4 A better me"; }
+  if (!text || !meta) return builtinModel();
+  const m = buildCustom(text, title);
   m.kind = "builtin";
-  m.id = "unit4";
-  m.title = "外研社五上 · Unit 4 A better me";
-  /* 词汇/短语只保留"本单元要学的"：课本词表 23 词 + 课文实际搭配 18 条。
-     buildCustom 默认会把课文里出现过的所有词典词都收进来（217 个），
-     那对学习没意义。必须放在 attachBundledMedia 之前，
+  m.id = id;
+  m.title = meta.title || title;
+  /* 词汇/短语只保留"本单元要学的"：必须放在 attachBundledMedia 之前，
      这样按文件名挂单词音频时能挂到正确的词上。 */
   applyUnitLists(m);
-  /* 语法页：用教材解读的「语法详解」替换自动生成的（Unit 4 才有） */
-  if (typeof UNIT4_KEY !== "undefined" && UNIT4_KEY.grammarPoints && UNIT4_KEY.grammarPoints.length) {
+  /* 语法页：用教材解读的「语法详解」替换自动生成的（目前只有 Unit 4 有） */
+  if (id === "unit4" && typeof UNIT4_KEY !== "undefined" && UNIT4_KEY.grammarPoints && UNIT4_KEY.grammarPoints.length) {
     m.grammarPoints = UNIT4_KEY.grammarPoints;
   }
-  attachBundledMedia(m, UNIT4_META);
-  _unit4Cache = m;
+  attachBundledMedia(m, meta);
+  _unitCache[id] = m;
   return m;
 }
+function unit4Model() { return builtinUnitModel("unit4"); }
 /* 用单元自带的词表/短语表覆盖自动生成的结果（内置单元用） */
 function applyUnitLists(m) {
-  if (typeof UNIT4_WORDS !== "undefined" && UNIT4_WORDS.length && m.id === "unit4") {
-    m.words = UNIT4_WORDS.map(function (w) {
+  const W = (m.id === "unit1" && typeof UNIT1_WORDS !== "undefined") ? UNIT1_WORDS
+    : (m.id === "unit2" && typeof UNIT2_WORDS !== "undefined") ? UNIT2_WORDS
+    : (m.id === "unit4" && typeof UNIT4_WORDS !== "undefined") ? UNIT4_WORDS : null;
+  if (W && W.length) {
+    m.words = W.map(function (w) {
       return { en: w.en, pos: w.pos || "", zh: w.zh || "", core: !!w.core, fromDict: false, audio: {} };
     });
   }
-  if (typeof UNIT4_PHRASES !== "undefined" && UNIT4_PHRASES.length && m.id === "unit4") {
-    m.phrases = UNIT4_PHRASES.map(function (p) {
+  const P = (m.id === "unit1" && typeof UNIT1_PHRASES !== "undefined") ? UNIT1_PHRASES
+    : (m.id === "unit2" && typeof UNIT2_PHRASES !== "undefined") ? UNIT2_PHRASES
+    : (m.id === "unit4" && typeof UNIT4_PHRASES !== "undefined") ? UNIT4_PHRASES : null;
+  if (P && P.length) {
+    m.phrases = P.map(function (p) {
       return { en: p.en, zh: p.zh, ex: "", social: !!p.social };
     });
     /* 给短语补一条课文原句，方便听例句 */
@@ -583,7 +587,7 @@ function attachBundledMedia(m, meta) {
   /* 3) 页面图：按章节绑页 */
   const pageDir = meta.pageDir || "";
   const prefix = meta.pagePrefix || "";
-  const pageMap = UNIT4_SECTION_PAGES || {};
+  const pageMap = meta.sectionPages || ((typeof UNIT4_SECTION_PAGES !== "undefined") ? UNIT4_SECTION_PAGES : {});
   const pageUrl = function (n) {
     if (!n || n < 1) return "";
     const pad = (n < 10 ? "0" : "") + n;
@@ -3084,7 +3088,7 @@ function pageVariant(url, v) {
      家长上传的图片没有小图，原样返回。 */
   const u3 = url.replace(/^(.*\/)unit3_(p\d+)\.jpg$/, "$1" + v + "/unit3_$2.jpg");
   if (u3 !== url) return u3;
-  return url.replace(/^(.*\/)(Unit4_p\d+\.jpg)$/, "$1" + v + "/$2");
+  return url.replace(/^(.*\/)(Unit\d+_p\d+\.jpg)$/, "$1" + v + "/$2");
 }
 function sceneUrl(sc, v) { return pageVariant(scenePageUrl(sc), v); }
 function bigScreen() {
@@ -3243,8 +3247,13 @@ function renderLessonTab() {
   if (hasSecs) {
     const trackList = (m.tracks && m.tracks.length) ? m.tracks : (typeof TEXTBOOK_TRACKS !== "undefined" ? TEXTBOOK_TRACKS : []);
     const sceneSrc = (m.scenes && m.scenes.length) ? m.scenes : (typeof SCENES !== "undefined" ? SCENES : []);
+    /* 板块 → 整段原声：按章节名找对应的那段音频（不再用"第几段"下标硬对，
+       否则课文/Get ready 这类没音频的板块会挂上错的原声）。 */
+    const SEC_SEG_KEY = { "Start up · 故事": "start_up", "Speed up · 短文": "speed_up", "Fuel up · 韵诗/听力": "fuel_up_1" };
+    const segTracks = trackList.filter(function (t) { return !t.isWordFile; });
     m.unitText.forEach(function (sec, si) {
-      const tb = trackList.find(function (t) { return t.sec === si; });
+      const wantKey = SEC_SEG_KEY[sec.title];
+      const tb = wantKey ? segTracks.find(function (t) { return timelineKeyOf(t.file || "") === wantKey; }) : null;
       const scn = sceneSrc.find(function (x) { return x.sec === si; });
       h += '<div class="card sec"><div class="sec-title">' + sec.icon + " " + esc(sec.title);
       if (tb) h += ' <button class="btn-sound tb-btn" data-playfile="' + esc(tb.file) + '" title="' + esc(tb.title + " · " + tb.dur) + '">📻 课本原声 ' + esc(tb.dur) + '</button>';
@@ -3534,7 +3543,7 @@ function renderGrammarTab() {
     g.rules.forEach(function (r) { h += '<li>' + r + '</li>'; });
     h += '</ul><div class="tip">💡 ' + esc(g.tip) + '</div></div>';
   });
-  if (!(m.grammarPoints || []).length) h += '<div class="card">自定义课文暂无固定语法讲解，可直接做“语法选择填空”（自动生成）。</div>';
+  if (!(m.grammarPoints || []).length) h += '<div class="card">' + (m.kind === "builtin" ? '本单元暂无固定语法讲解，可直接做下面的语法选择填空。' : '自定义课文暂无固定语法讲解，可直接做“语法选择填空”（自动生成）。') + '</div>';
   view.innerHTML = h;
   $all("[data-q]").forEach(function (b) {
     b.onclick = function () {
@@ -3594,7 +3603,7 @@ function renderListenTab() {
     });
     h += '</div>';
   }
-  if (m.kind === "builtin") {
+  if (m.kind === "builtin" && m.id === "unit3") {
     h += '<div class="card sec"><div class="sec-title">🎧 听力小剧场：Sally &amp; Mia</div>';
     h += '<div class="hint">课本听力场景（第 4 段原声）没有逐句原文，可先播放原声再做题。</div>';
     h += '<button class="btn btn-primary" id="playSally">📻 播放课本原声（第4段）</button>';
@@ -3708,7 +3717,7 @@ function renderTestTab() {
     h += '<div class="card sec"><div class="sec-title">✅ 本单元 can-do 自查</div><ul class="rules">';
     UNIT4_KEY.canDo.forEach(function (t) { h += '<li>□ ' + esc(t) + '</li>'; });
     h += '</ul></div>';
-  } else if (m.kind === "builtin") {
+  } else if (m.kind === "builtin" && m.id === "unit3") {
     h += '<div class="card sec"><div class="sec-title">🎯 本课 can-do 自查</div><ul class="rules">';
     h += '<li>□ 能说出 8 个“相处之道”短语（去短语页打卡）</li>';
     h += '<li>□ 能用 and / but / because 写 5 句以上连贯句子（去语法页“写一写”）</li>';
@@ -3908,17 +3917,18 @@ function refreshLessonSel() {
     o.textContent = label;
     sel.appendChild(o);
   };
+  add("unit1", "📙 内置 Unit 1 · What's on your plate?");
+  add("unit2", "📕 内置 Unit 2 · A green life");
   add("unit3", "📘 内置 Unit 3 · Happy together");
-  if (typeof UNIT4_TEXT !== "undefined") {
-    add("unit4", "📗 内置 Unit 4 · A better me");
-  }
+  add("unit4", "📗 内置 Unit 4 · A better me");
   const custom = S.custom || S.customCache;
   if (custom) add("custom", "📄 我的课文：" + custom.title);
-  sel.value = S.custom ? "custom" : (S.unit === "unit4" ? "unit4" : "unit3");
+  sel.value = S.custom ? "custom" : ((["unit1", "unit2", "unit4"].indexOf(S.unit) >= 0) ? S.unit : "unit3");
 }
+const UNIT_TITLES = { unit1: "Unit 1 · What's on your plate?", unit2: "Unit 2 · A green life", unit3: "Unit 3 · Happy together", unit4: "Unit 4 · A better me" };
 function switchLesson(which) {
   stopSpeak();
-  if (which === "unit3" || which === "unit4") {
+  if (which === "unit1" || which === "unit2" || which === "unit3" || which === "unit4") {
     if (S.custom) S.customCache = S.custom;   /* 暂存自定义课文，便于再切回 */
     S.custom = null;
     S.unit = which;
@@ -3927,7 +3937,7 @@ function switchLesson(which) {
     refreshLessonSel();
     const t = (S.tab && S.tab !== "admin") ? S.tab : "lesson";
     setTab(t);
-    toast(which === "unit4" ? "已切换到 Unit 4 · A better me" : "已切换到 Unit 3 · Happy together");
+    toast("已切换到 " + (UNIT_TITLES[which] || which));
   } else if (which === "custom") {
     if (S.customCache && !S.custom) {
       S.custom = S.customCache;
@@ -4545,15 +4555,23 @@ function timelineKeyOf(name) {
    可以各自有自己的一套对齐数据，互不干扰。 */
 function timelineTableFor(name) {
   const n = String(name || "").toLowerCase();
-  if (n.indexOf("unit4") >= 0) {
-    return (typeof UNIT4_LINE_TIMELINE !== "undefined") ? UNIT4_LINE_TIMELINE : {};
-  }
-  if (n.indexOf("unit2") >= 0) {
-    return (typeof UNIT2_LINE_TIMELINE !== "undefined") ? UNIT2_LINE_TIMELINE : {};
-  }
+  if (n.indexOf("unit4") >= 0) return (typeof UNIT4_LINE_TIMELINE !== "undefined") ? UNIT4_LINE_TIMELINE : {};
+  if (n.indexOf("unit2") >= 0) return (typeof UNIT2_LINE_TIMELINE !== "undefined") ? UNIT2_LINE_TIMELINE : {};
+  if (n.indexOf("unit1") >= 0) return (typeof UNIT1_LINE_TIMELINE !== "undefined") ? UNIT1_LINE_TIMELINE : {};
   /* 文件名没带单元号：按当前正在学的单元取 */
-  if (S && S.unit === "unit4" && typeof UNIT4_LINE_TIMELINE !== "undefined") return UNIT4_LINE_TIMELINE;
+  const u = S && S.unit;
+  if (u === "unit4" && typeof UNIT4_LINE_TIMELINE !== "undefined") return UNIT4_LINE_TIMELINE;
+  if (u === "unit2" && typeof UNIT2_LINE_TIMELINE !== "undefined") return UNIT2_LINE_TIMELINE;
+  if (u === "unit1" && typeof UNIT1_LINE_TIMELINE !== "undefined") return UNIT1_LINE_TIMELINE;
   return (typeof UNIT2_LINE_TIMELINE !== "undefined") ? UNIT2_LINE_TIMELINE : {};
+}
+/* 从音频文件名认出它属于哪个内置单元（取该单元的 META） */
+function unitMetaOfName(name) {
+  const n = String(name || "").toLowerCase();
+  if (n.indexOf("unit4") >= 0 && typeof UNIT4_META !== "undefined") return UNIT4_META;
+  if (n.indexOf("unit2") >= 0 && typeof UNIT2_META !== "undefined") return UNIT2_META;
+  if (n.indexOf("unit1") >= 0 && typeof UNIT1_META !== "undefined") return UNIT1_META;
+  return null;
 }
 /* 给整段音频起个看得懂的名字（听力页列表用）。
    以前一律叫"第 1 段原声"，家长根本分不清哪段是故事、哪段是韵诗。 */
@@ -4561,13 +4579,13 @@ function trackLabelOf(name) {
   const k = timelineKeyOf(name);
   const n = String(name || "");
   /* 内置单元自带标签（每个单元的课文标题不同，不能写死） */
-  if (/unit4/i.test(n) && typeof UNIT4_META !== "undefined" && UNIT4_META.segLabels) {
-    if (k && UNIT4_META.segLabels[k]) return UNIT4_META.segLabels[k];
-  }
-  if (k === "start_up") return "Start up · Wait and see（故事）";
-  if (k === "speed_up") return "Speed up · Milk box magic（短文）";
-  if (k === "fuel_up_1") return "Fuel up · Don't use plastic every day!（韵诗）";
-  if (k === "fuel_up_3") return "Fuel up · Listen and choose（听力）";
+  let meta = unitMetaOfName(n);
+  if (!meta && S && (S.unit === "unit1" || S.unit === "unit2" || S.unit === "unit4")) meta = unitMetaOfName(S.unit);
+  if (meta && meta.segLabels && k && meta.segLabels[k]) return meta.segLabels[k];
+  if (k === "start_up") return "Start up（故事）";
+  if (k === "speed_up") return "Speed up（短文）";
+  if (k === "fuel_up_1") return "Fuel up（韵诗）";
+  if (k === "fuel_up_3") return "Fuel up（听力）";
   if (/hit_it_big/i.test(n)) return "Hit it big（拓展）";
   if (/wrap_up/i.test(n)) return "Wrap up（复习）";
   if (/explore/i.test(n)) return "Let's explore（拓展阅读）";

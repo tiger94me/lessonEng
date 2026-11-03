@@ -178,4 +178,24 @@ const clozeQ = run('genClozeU4()');
 clozeQ.forEach((q, i) => { if (q.options[q.answer] !== run('UNIT4_KEY.cloze[' + i + '].a')) throw new Error('完形答案错 @' + i); });
 console.log('OK U4 事件排序/完形 答案与教材一致');
 
+
+/* ===== 内置 Unit 1 / Unit 2 ===== */
+[['unit1',37],['unit2',21]].forEach(([id,wc])=>{
+  const m = run('builtinUnitModel("'+id+'")');
+  if (m.id !== id) throw new Error(id+' id wrong');
+  if (m.words.length !== wc) throw new Error(id+' words='+m.words.length+' 期望'+wc);
+  if (!m.phrases.length) throw new Error(id+' 短语为空');
+  if ((m.unitText||[]).length < 8) throw new Error(id+' 板块过少: '+(m.unitText||[]).length);
+  if (!m.tracks || m.tracks.length < 4) throw new Error(id+' 整段原声不足: '+(m.tracks||[]).length);
+  const secImg = Object.keys(m.sectionImages||{}).length;
+  if (secImg !== (m.unitText||[]).length) throw new Error(id+' 板块配图数不符 '+secImg+'/'+(m.unitText||[]).length);
+  console.log('OK', id, '板块='+(m.unitText||[]).length, '词汇='+m.words.length, '短语='+m.phrases.length, '原声='+m.tracks.length, '配图='+secImg, '逐句对齐='+Object.keys(m.lineAudio||{}).length);
+});
+const m2 = run('builtinUnitModel("unit2")');
+if (Object.keys(m2.lineAudio||{}).length < 10) throw new Error('Unit2 未用上时间轴: '+Object.keys(m2.lineAudio||{}).length);
+const m1 = run('builtinUnitModel("unit1")');
+if (Object.keys(m1.lineAudio||{}).length !== 0) throw new Error('Unit1 不应有逐句对齐');
+['unit1','unit2'].forEach(id=>{ const q=run('genMixed(builtinUnitModel("'+id+'"),15)'); if(q.length<12) throw new Error(id+' mixed too few'); q.forEach(x=>validate(x,id+'-mixed')); });
+console.log('OK Unit1/Unit2 综合测验可生成；Unit2 时间轴生效、Unit1 走 TTS 兜底');
+
 console.log('\n全部冒烟测试通过 ✅');

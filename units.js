@@ -400,3 +400,213 @@ const UNIT4_KEY = {
     }
   ]
 };
+
+/* ================= 内置 Unit 1 / Unit 2（外研社五上） =================
+   与 Unit 4 同一套机制：课文文本 + 页面图 + 整段原声 + 单词音频。
+   页面图 scenes/unitN/UnitN_p01..p12（PDF 12 页，课本 P2–P13 / P14–P25）。
+   整段原声与单词音频在 audio/unitN/。 */
+// ---- Unit 1: 37 words, 4 segs ----
+const UNIT1_WORDS = [
+  { en: "plate", pos: "", zh: "盘子", core: true },
+  { en: "group", pos: "", zh: "组", core: true },
+  { en: "food group", pos: "", zh: "食物类别", core: true },
+  { en: "fruit", pos: "", zh: "水果", core: true },
+  { en: "candy", pos: "", zh: "糖果", core: true },
+  { en: "chocolate", pos: "", zh: "巧克力", core: true },
+  { en: "cola", pos: "", zh: "可乐", core: true },
+  { en: "chips", pos: "", zh: "炸薯条", core: true },
+  { en: "soup", pos: "", zh: "汤", core: true },
+  { en: "potato", pos: "", zh: "土豆", core: true },
+  { en: "choose", pos: "", zh: "选择;挑选", core: true },
+  { en: "meat", pos: "", zh: "肉", core: true },
+  { en: "letter", pos: "", zh: "字母;信,书信", core: true },
+  { en: "stomach", pos: "", zh: "胃", core: true },
+  { en: "enough", pos: "", zh: "足够的", core: true },
+  { en: "that's enough", pos: "", zh: "够了", core: true },
+  { en: "had", pos: "", zh: "(have 的过去式)有;度过;吃;喝;患病,得病", core: true },
+  { en: "bread", pos: "", zh: "面包", core: true },
+  { en: "a few", pos: "", zh: "一些", core: true },
+  { en: "biscuit", pos: "", zh: "饼干", core: true },
+  { en: "heavy", pos: "", zh: "重的;拥挤的", core: true },
+  { en: "sleepy", pos: "", zh: "困的，想睡的", core: true },
+  { en: "always", pos: "", zh: "总是,一直", core: true },
+  { en: "change", pos: "", zh: "改变;变化", core: true },
+  { en: "healthy", pos: "", zh: "健康的", core: true },
+  { en: "problem", pos: "", zh: "问题,麻烦,困难", core: true },
+  { en: "slow", pos: "", zh: "(使)放慢速度", core: true },
+  { en: "whoa", pos: "", zh: "冷静，慢些", core: true },
+  { en: "oats", pos: "", zh: "燕麦", core: true },
+  { en: "nut", pos: "", zh: "坚果", core: true },
+  { en: "sound", pos: "", zh: "听起来", core: true },
+  { en: "bar", pos: "", zh: "条；块", core: true },
+  { en: "teaspoon", pos: "", zh: "茶匙；一茶匙之量", core: true },
+  { en: "sugar", pos: "", zh: "糖", core: true },
+  { en: "bottle", pos: "", zh: "瓶子;一瓶的容量", core: true },
+  { en: "oil", pos: "", zh: "石油", core: true },
+  { en: "snack", pos: "", zh: "小吃;点心", core: true },
+];
+const UNIT1_META_WORDS = {
+  "plate": ["朗读","发音a","例句","释义"],
+  "group": ["朗读","发音a","例句","释义"],
+  "food_group": ["朗读","发音a","例句"],
+  "fruit": ["朗读","发音a","例句","释义"],
+  "candy": ["朗读","发音a","例句","释义"],
+  "chocolate": ["朗读","发音a","例句","释义"],
+  "cola": ["朗读","发音a","例句"],
+  "chips": ["朗读","发音a","例句","释义"],
+  "soup": ["朗读","发音a","例句","释义"],
+  "potato": ["朗读","发音a","例句","释义"],
+  "choose": ["朗读","发音a","例句","释义"],
+  "meat": ["朗读","发音a","例句","释义"],
+  "letter": ["朗读","发音a","例句","释义"],
+  "stomach": ["朗读","发音a","例句","释义"],
+  "enough": ["朗读","发音a","例句","释义"],
+  "that's_enough": ["朗读","发音a","例句"],
+  "had": ["朗读","发音a","例句","释义"],
+  "bread": ["朗读","发音a","例句","释义"],
+  "a_few": ["朗读","发音a","例句","释义"],
+  "biscuit": ["朗读","发音a","例句","释义"],
+  "heavy": ["朗读","发音a","例句","释义"],
+  "sleepy": ["朗读","发音a","例句","释义"],
+  "always": ["朗读","发音a","例句","释义"],
+  "change": ["朗读","发音a","例句","释义"],
+  "healthy": ["朗读","发音a","例句","释义"],
+  "problem": ["朗读","发音a","例句","释义"],
+  "slow": ["朗读","发音a","例句","释义"],
+  "whoa": ["朗读","发音a","例句"],
+  "oats": ["朗读","发音a","例句"],
+  "nut": ["朗读","发音a","例句","释义"],
+  "sound": ["朗读","发音a","例句","释义"],
+  "bar": ["朗读","发音a","例句","释义"],
+  "teaspoon": ["朗读","发音a","例句"],
+  "sugar": ["朗读","发音a","例句","释义"],
+  "bottle": ["朗读","发音a","例句","释义"],
+  "oil": ["朗读","发音a","例句","释义"],
+  "snack": ["朗读","发音a","例句","释义"],
+};
+const UNIT1_SEGMENTS = ["Unit1_Start_up_1.Read_and_answer..mp3","Unit1_Speed_up_1.Read_and_write..mp3","Unit1_Fuel_up_1.Listen_and_chant..mp3","Unit1_Fuel_up_3.Listen_and_match..mp3"];
+
+// ---- Unit 2: 21 words, 4 segs ----
+const UNIT2_WORDS = [
+  { en: "waste", pos: "", zh: "浪费", core: true },
+  { en: "plastic", pos: "", zh: "塑料制的", core: true },
+  { en: "throw", pos: "", zh: "扔掉", core: true },
+  { en: "useful", pos: "", zh: "有用的;愿意帮忙的", core: true },
+  { en: "yours", pos: "", zh: "你的;你们的", core: true },
+  { en: "chessboard", pos: "", zh: "国际象棋棋盘", core: true },
+  { en: "recycle", pos: "", zh: "回收利用;再利用", core: true },
+  { en: "each", pos: "", zh: "每一;各个", core: true },
+  { en: "over", pos: "", zh: "结束", core: true },
+  { en: "metal", pos: "", zh: "金属", core: true },
+  { en: "into", pos: "", zh: "进入……里面", core: true },
+  { en: "turn into", pos: "", zh: "变成", core: true },
+  { en: "newspaper", pos: "", zh: "报纸", core: true },
+  { en: "flat", pos: "", zh: "公寓", core: true },
+  { en: "beginning", pos: "", zh: "开始，开端，起点", core: true },
+  { en: "off", pos: "", zh: "从(某处)落下;(用以表示除去了某物)", core: true },
+  { en: "take off", pos: "", zh: "脱下(衣服);摘掉", core: true },
+  { en: "seat", pos: "", zh: "座位", core: true },
+  { en: "land", pos: "", zh: "着陆", core: true },
+  { en: "shop", pos: "", zh: "商店", core: true },
+  { en: "cut down", pos: "", zh: "削减；砍倒", core: true },
+];
+const UNIT2_META_WORDS = {
+  "waste": ["朗读","发音a","例句","释义"],
+  "plastic": ["朗读","发音a","例句","释义"],
+  "throw": ["朗读","发音a","例句","释义"],
+  "useful": ["朗读","发音a","例句","释义"],
+  "yours": ["朗读","发音a","例句","释义"],
+  "chessboard": ["朗读","发音a","例句"],
+  "recycle": ["朗读","发音a","例句","释义"],
+  "each": ["朗读","发音a","例句","释义"],
+  "over": ["朗读","发音a","例句","释义"],
+  "metal": ["朗读","发音a","例句"],
+  "into": ["朗读","发音a","例句","释义"],
+  "turn_into": ["朗读","发音a","例句"],
+  "newspaper": ["朗读","发音a","例句","释义"],
+  "flat": ["朗读","发音a","例句","释义"],
+  "beginning": ["朗读","发音a","例句"],
+  "off": ["朗读","发音a","例句","释义"],
+  "take_off": ["朗读","发音a","例句","释义"],
+  "seat": ["朗读","发音a","例句","释义"],
+  "land": ["朗读","发音a","例句","释义"],
+  "shop": ["朗读","发音a","例句","释义"],
+  "cut_down": ["朗读","发音a","例句","释义"],
+};
+const UNIT2_SEGMENTS = ["Unit2_Start_up_1.Read_and_answer..mp3","Unit2_Speed_up_1.Read_and_answer..mp3","Unit2_Fuel_up_1.Listen_and_chant..mp3","Unit2_Fuel_up_3.Listen_and_choose..mp3"];
+
+
+const UNIT1_TEXT = "# 外研社五年级上册 Unit 1 What's on your plate?\n\n> 本文档由扫描版 PDF 转换生成，忠实转录课本全部文字内容（原文件：`外研社五上_Unit_1_Whats_on_your_plate.pdf`，共 12 页，对应课本 P2–P13）。插图以 `[图片：…]` 标注；题目中的空格以下划线 `______` 表示。\n\n---\n\n## Unit 1 What's on your plate?（课本 P2）\n\n**In this unit, we will learn to...**\n\n- name food;\n- talk about healthy eating;\n- choose the right food to eat.\n\n**1 Look and think.**\n\nWhich food do you often eat?\n\n[图片：鱼、牛肉、面条、牛奶、水果、蔬菜]\n\n**2 Think and answer.**\n\nWhat do you know about food groups?\n\n---\n\n## Get ready / Warm up（课本 P3）\n\n[图片：糖果、可乐、巧克力、蛋糕、薯条、冰淇淋]\n\n**candies** / **cola** / **chocolate** / **cake** / **chips**\n\n---\n\n## Start up · Let's read（课本 P4）\n\n### Sam's vegetables\n\n**1 Read and answer.**\n\nWhere are the Smart family?\n\n[漫画 ①：自助餐厅] \"Wow! There is so much food.\"\n\n**Mum**　What do you want to eat?\n\n**Amy**　I want noodles in soup, salad and beef.\n\n**Sam**　I want chicken and beef.\n\n**Amy**　I want an apple and milk, too!\n\n**Sam**　I like cake and cola.\n\n**Mum**　Don't take too much! We should eat all the food on our plates.\n\n**Mum**　Sam, look at your plate. You should have some vegetables.\n\n**Sam**　OK. Let me go and get some.\n\n**Mum**　What vegetables have you got now?\n\n**Sam**　Potatoes, a lot of potatoes.\n\n**Mum**　Oh, Sam!!! Those are chips!\n\n**2 Read again and write.**\n\nWhat food do Sam and Amy choose?\n\n[图片：Sam 头像] ____________________________\n\n[图片：Amy 头像] ____________________________\n\n---\n\n## In focus（课本 P5）\n\n**重点句式：**\n\n- Don't take too much!\n- You should have some vegetables.\n\n**3 Look, read and write.**\n\n**To Sam,**\n\nYou ¹________________ have some fruit and vegetables.\n\n²________________ eat too much meat!\n\n[图片：四格餐盘——肉、水果、煎蛋、蔬菜]\n\n**4 Work in pairs. Draw and share.**\n\nWhat do you eat for lunch?\n\n- I eat noodles and vegetables for lunch.\n- You should eat some meat and fruit, too.\n\n---\n\n## Speed up · Story time（课本 P6）\n\n### A letter from your stomach\n\n**1 Read and write.**\n\nTO ________________\n\n[邮戳：stomach]\n\nFrom ________________\n\n[图片：一个委屈的胃]\n\n**A letter from your stomach**\n\nDear Sally,\n\nThat's enough! This is a bad day for me again!\n\nEvery morning, you need a good breakfast. Let's have bread, milk, eggs, fruit and vegetables. Just a few biscuits are not enough! I often feel hungry all morning.\n\nThen you often eat too much for lunch. You have a lot of meat, but no vegetables and no fruit. I get too heavy. This makes you sleepy in the afternoon.\n\nAnd you always eat dinner too fast so you can go and play. You should eat slowly. I have to work hard for a long time after dinner. I'm so tired.\n\nSally, please make some changes. Help me stay healthy. Then you are healthy, too.\n\nWith love,\n\nYour stomach\n\n---\n\n## Speed up（续）（课本 P7）\n\n**2 Read and complete the table.**\n\n| | What are the problems? | What should Sally do? |\n|---|---|---|\n| Breakfast | | |\n| Lunch | | |\n| Dinner | | |\n\n**3 Think and write.**\n\n[邮票：love you]\n\nDear stomach,\n\nI'm sorry that you feel sad. I should ¹________________ for breakfast.\n\nI should ²________________ for lunch.\n\nAnd for dinner, ³________________.\n\nI hope ⁴________________\n\n____________________________\n\nWith love,\n\nSally\n\n---\n\n## Fuel up · Hear it, say it（课本 P8）\n\n**1 Listen and chant.**\n\n### Go, slow, whoa!\n\nWant to eat right?\nRemember three words:\nGo, slow, whoa!\n\nTomatoes, grapes and oats?\nThey help us to grow,\nSo we can go, go, go!\n\nBiscuits, juice and nuts?\nDon't take too much.\nBe slow, slow, slow!\n\nChips, candies and cakes?\nThey make our body slow.\nSo whoa! Say no!\n\n[图片：红绿灯、葡萄和苹果]\n\n**2 Read the chant and write.**\n\nWhich words have the same sound?\n\n**ow** — slow\n\n**oa** — whoa\n\n____________________________\n\n---\n\n## Fuel up（续）（课本 P9）\n\n**3 Listen and match.**\n\n[图片：a candies 糖果 / b chips 薯条 / c chocolate 巧克力 / d biscuits 饼干；纵轴 0–18 的柱状图]\n\n**4 Listen again and write.**\n\n- a bar of chocolate = ______ teaspoons of sugar\n- a bag of chips × 365 days = ______ bottles of oil a year\n\n**5 Work in groups. Think and share.**\n\nWhat snacks do you eat? Are they healthy?\n\n---\n\n## Hit it big · We can do it（课本 P10）\n\n### Plan a healthy meal\n\n**1 Look at the picture and match.**\n\n[图片：食物金字塔]\n\n- A Eat enough of this food.\n- B Eat some of this food.\n- C Eat a little of this food.\n\n---\n\n## Hit it big（续）（课本 P11）\n\n**2 Work in groups. Plan a healthy meal and make a list of food.**\n\n[图片：一圈食物照片——面条、鸡肉、披萨、牛奶、鱼、饺子、水果、蛋糕等]\n\n**3 Draw and show your meal to the class.**\n\n[图片：四格餐盘]\n\n\"This is a healthy meal. We should have fruit. So there's an apple...\"\n\n---\n\n## Wrap up（课本 P12）\n\n### Food plate\n\n[图片：圆形食物转盘游戏]\n\n- Name a kind of food that starts with \"r\".\n- Name two kinds of meat.\n- How often do you drink milk?\n- Name one yellow fruit and one red fruit.\n- Talk about snacks. Use \"don't\" and \"should\".\n- What vegetables do you like?\n\n### Check it\n\n1. I can say names of food like ______________________;\n2. I can share ideas about healthy eating: ______________________;\n3. I know how to choose the right food: ______________________.\n\n---\n\n## Let's explore（课本 P13）\n\n### Science: GOOD FOOD, GOOD BODY\n\n**1 Read and say.**\n\nWhat food should you eat? Why?\n\n[图片：人体图，标注 brain / eyes / bones / skin / muscles 及对应食物]\n\n**2 Work in pairs. Think and share.**\n\n- We should eat carrots. They're good for our eyes.\n- We should drink milk. It's good for our bones.\n\n**3 Find out and tell the class.**\n\nWhat food is good for these parts of your body?\n\n[图片：头发、心脏、肺、牙齿图标]\n\n---\n\n*—— 全文完（对应原 PDF 12 页，课本 P2–P13）*\n";
+
+const UNIT2_TEXT = "# 外研社五年级上册 Unit 2 A green life\n\n> 本文档由扫描版 PDF 转换生成，忠实转录课本全部文字内容（原文件：`外研社五上_Unit_2_A_green_life.pdf`，共 12 页，对应课本 P14–P25）。插图以 `[图片：…]` 标注；题目中的空格以下划线 `______` 表示。\n\n---\n\n## Unit 2 A green life（课本 P14）\n\n**In this unit, we will learn to...**\n\n- use words and expressions about a green life;\n- talk about how to be green;\n- care for the earth.\n\n**1 Look and find.**\n\nLook at the words in the box. Can you find these things in the picture?\n\n**old T-shirts　cans　bottles　food waste　paper　boxes　a plastic bag　old toys**\n\n**2 Think and answer.**\n\nWhat can you do with these things?\n\n- We can use paper again.\n- We can use cans to make new toys.\n- We can cut down food waste.\n\n---\n\n## Get ready / Warm up（课本 P15）\n\n[图片：厨房一角——冰箱、瓶瓶罐罐、熟睡的小猫、桌椅、水壶、废纸箱]\n\n---\n\n## Start up · Let's read（课本 P16）\n\n### Wait and see\n\n**1 Read and answer.**\n\nWhat do the children make?\n\n[漫画 ①：Amy 和妈妈在衣柜前]\n\n**Mum**　The dress is too small for you.\n\n**Amy**　Mum, don't throw it away. I can make use of it.\n\n**Mum**　OK. Take it. But what for?\n\n**Amy**　Wait and see!\n\n[漫画 ②：Daming 和爷爷]\n\n**Daming**　Grandpa, give those cans to me, please.\n\n**Grandpa**　Sure, but what for?\n\n**Daming**　Wait and see!\n\n[漫画 ③：Sam 和爸爸]\n\n**Sam**　Don't throw away that box, Dad! I want to use it.\n\n**Dad**　OK, you can keep it. But what for?\n\n**Sam**　Wait and see!\n\n[漫画 ④：Lingling 和奶奶]\n\n**Lingling**　Grandma, give that old shirt to me, please.\n\n**Grandma**　No problem. But what for?\n\n**Lingling**　Wait and see!\n\n[漫画 ⑤：树上挂着几个鸟窝]\n\n**Lingling**　These are houses for birds. They're also places to keep them warm. I love it!\n\n**Sam**　Now they have a better home!\n\n**2 Read again and answer.**\n\n1. What things do the children use?\n2. Why are the houses useful?\n3. Do you like the children's idea? Why?\n\n---\n\n## In focus（课本 P17）\n\n**重点句式：**\n\n- Don't throw it away.\n- Take it.\n\n**3 Read and write.**\n\n[图片：感谢卡与鸟窝，标题 \"Thank you\"]\n\nDear all,\n\nWinter is coming, so we made these houses for birds. They keep the birds safe and warm. Please ¹________________ take them away. Let's ²________________ kind to the birds. We're making more houses because lots of birds need a home.\n\n³________________ throw cans, boxes, bottles or old clothes away.\n\n⁴________________ them to us. It can help a lot!\n\nThank you so much!\n\nYours,\n\nAmy, Daming, Sam and Lingling\n\n**4 Work in pairs. Choose and talk.**\n\nWhat can you make with it?\n\n- Give me the box and bottle caps, please!\n- OK. Take them. What can you make?\n- I can make a toy car.\n\n---\n\n## Speed up · Story time（课本 P18）\n\n### Milk box magic\n\n**1 Read and answer.**\n\nHow do we recycle milk boxes?\n\n[图片：牛奶盒回收流程图]\n\n**Milk box magic**\n\nDear all,\n\nEach of us has a box of milk every day at school. We use over 150,000 milk boxes every year! But many of us just throw them away.\n\nMilk boxes have three parts: paper, plastic and metal. Each part can turn into something new, like newspapers, bottles and cans.\n\nIt is easy to recycle a milk box in just three steps:\n\n1. Open the milk box and wash it with water.\n2. Make it flat.\n3. Put it into a recycling box.\n\nNow the milk box moves to a new beginning!\n\nLet's start now for a green world!\n\nStudents from Class 502\n\n---\n\n## Speed up（续）（课本 P19）\n\n**2 Read again and answer.**\n\n1. How many boxes of milk do the students use every year?\n2. How many parts do milk boxes have? What are they?\n3. What can milk boxes turn into?\n4. Why is it important to recycle?\n\n**3 Read and write.**\n\n[图片：环保主题海报，标题 \"Let's recycle plastic bottles!\"]\n\nHello kids,\n\nHow can we help make our earth cleaner? There are many great ways. We can start with an easy one. Let's recycle plastic bottles! How? Let me tell you:\n\n1 ____________________________（take off, caps）\n\n2 ____________________________（wash）\n\n3 ____________________________（recycling box）\n\n____________________________\n\n---\n\n## Fuel up · Hear it, say it（课本 P20）\n\n**1 Listen and chant.**\n\n### Don't use plastic every day!\n\nBags and bottles, desks and seats.\nPlastic makes life easy for you and me.\nBut it's bad for the land and sea.\n\nTo keep the world green,\nDon't use plastic every day!\nUse things again — don't throw them away.\n\n[图片：海底世界，鱼、塑料袋、瓶子]\n\n**2 Read the chant and write.**\n\nWhich words have the same sound?\n\n**ea** — seat\n\n**ee** — keep\n\n____________________________\n\n---\n\n## Fuel up（续）（课本 P21）\n\n**3 Listen and choose.**\n\nWhere are they?\n\n[图片：a 超市收银台 / b 餐厅 / c 公园]\n\n**4 Listen again and write.**\n\n1 We should bring our ________________ to the shop. Don't ________________ plastic.\n\n2 Plastic makes our life ________________, but it is\n\n3 We can also bring our own ________________\n\n4 We should all ________________ the earth.\n\n**5 Work in pairs and talk.**\n\nHow do you cut down plastic use at school?\n\n- We should bring our own water bottles.\n- Yes. And we should bring our own lunch boxes.\n\n---\n\n## Hit it big · We can do it（课本 P22）\n\n### Make your \"greener life\" plan\n\n**1 Work in groups and share.**\n\nWhat can you do to make your life greener?\n\n[图片：孩子们植树、节约用餐、垃圾分类]\n\n**2 Write notes about your plan.**\n\n- Bring your own water bottles to school.\n- Use old paper for art homework.\n- Use food waste for plants in the garden.\n- ...\n\n---\n\n## Hit it big（续）（课本 P23）\n\n**3 Make a poster about your plan.**\n\n[图片：海报卷轴 \"Dear all, Let's live a 'greener life' together!\" Please... Don't...\"]\n\n**4 Tell the class about your plan.**\n\n[图片：男孩拿着海报展示]\n\n---\n\n## Wrap up（课本 P24）\n\n### Play to win!\n\n[图片：路径闯关游戏图]\n\n- Name three things you can use again.\n- Name a plastic thing around you.\n- How to recycle a milk box?\n- Say what you can make with this.\n- Remember the story. What do Lingling, Daming, Sam and Amy make?\n- Why should we cut down plastic use?\n- Say what you can make with this.\n- Name three things you can recycle.\n- Read the words. **clean　green**\n- Name three ways to cut down waste.\n- Say what you can do to make school greener.\n- What school team are Lingling and Amy in?\n\n### Check it\n\n1. I can talk about a green life with words and expressions like ______________________;\n2. I can share what I can do to be green: ______________________;\n3. I know how to take care of the earth: ______________________.\n\n---\n\n## Let's explore（课本 P25）\n\n### Social studies: EARTH DAY\n\n**1 Look and read.**\n\nWhat is Earth Day?\n\n[图片：浏览器搜索 \"Earth Day\" 及环保活动照片]\n\n> Earth Day comes on 22 April every year. On this day, people around the world work together to make the earth greener. They clean up parks, plant trees and choose \"green\" ways to travel.\n>\n> Kids can help, too! We can pick up rubbish and make posters to call for people to look after the earth.\n>\n> Every small action makes a big difference. Let's do our part on Earth Day — and every day — to keep our world beautiful!\n\n**2 Read and choose.**\n\nWhat should you do?\n\n- a Turn off the light when leaving a room.\n- b Help to pick up rubbish in the park.\n- c Plant trees.\n- d Keep the TV on when not watching.\n- e Keep the water running when brushing teeth.\n\n**3 Work in groups and talk.**\n\nWhat other things can you do?\n\n- Take a bus or walk to school.\n- And we can...\n\n---\n\n*—— 全文完（对应原 PDF 12 页，课本 P14–P25）*\n";
+
+const UNIT1_PHRASES = [
+  { en: "a lot of", zh: "许多", social: false },
+  { en: "too much", zh: "太多", social: false },
+  { en: "food group", zh: "食物类别", social: false },
+  { en: "be good for", zh: "对……有益", social: false },
+  { en: "be bad for", zh: "对……有害", social: false },
+  { en: "eat right", zh: "吃得对；饮食合理", social: false },
+  { en: "stay healthy", zh: "保持健康", social: false },
+  { en: "make changes", zh: "做出改变", social: false },
+  { en: "a few", zh: "一些", social: false },
+  { en: "take too much", zh: "拿太多", social: false },
+  { en: "have breakfast", zh: "吃早餐", social: false },
+  { en: "healthy eating", zh: "健康饮食", social: false }
+];
+const UNIT2_PHRASES = [
+  { en: "throw away", zh: "扔掉", social: false },
+  { en: "make use of", zh: "利用", social: false },
+  { en: "turn into", zh: "变成", social: false },
+  { en: "take off", zh: "脱下；摘掉", social: false },
+  { en: "cut down", zh: "削减；砍倒", social: false },
+  { en: "pick up", zh: "捡起", social: false },
+  { en: "look after", zh: "照顾", social: false },
+  { en: "keep warm", zh: "保暖", social: false },
+  { en: "a box of milk", zh: "一盒牛奶", social: false },
+  { en: "plastic bag", zh: "塑料袋", social: false },
+  { en: "be good for", zh: "对……有益", social: false },
+  { en: "make a difference", zh: "起作用；带来改变", social: false }
+];
+
+/* Unit 1 暂无逐句时间轴（本机无 ASR，未做人工核对，不臆造）→ 课文段落走 TTS，
+   整段原声仍可在听力页听。Unit 2 用 app.js 里已人工核对的 UNIT2_LINE_TIMELINE。 */
+const UNIT1_LINE_TIMELINE = {};
+
+const UNIT1_META = {
+  "id": "unit1",
+  "title": "外研社五上 · Unit 1 What's on your plate?",
+  "short": "Unit 1 · What's on your plate?",
+  "pageDir": "scenes/unit1/",
+  "pagePrefix": "Unit1_p",
+  "audioDir": "audio/unit1/",
+  "pageCount": 12,
+  "segLabels": {
+    "start_up": "Start up · Sam's vegetables（点餐故事）",
+    "speed_up": "Speed up · A letter from your stomach（书信）",
+    "fuel_up_1": "Fuel up · Go, slow, whoa!（韵诗）",
+    "fuel_up_3": "Fuel up · Listen and match（听力）"
+  },
+  "segments": UNIT1_SEGMENTS,
+  "words": UNIT1_META_WORDS,
+  "sectionPages": { "课文": 1, "Get ready · 热身": 2, "Start up · 故事": 3, "In focus · 重点句式": 4, "Speed up · 短文": 5, "Fuel up · 韵诗/听力": 7, "Hit it big · 拓展": 9, "Wrap up · 复习": 11, "Let's explore · 拓展阅读": 12 }
+};
+
+const UNIT2_META = {
+  "id": "unit2",
+  "title": "外研社五上 · Unit 2 A green life",
+  "short": "Unit 2 · A green life",
+  "pageDir": "scenes/unit2/",
+  "pagePrefix": "Unit2_p",
+  "audioDir": "audio/unit2/",
+  "pageCount": 12,
+  "segLabels": {
+    "start_up": "Start up · Wait and see（故事）",
+    "speed_up": "Speed up · Milk box magic（短文）",
+    "fuel_up_1": "Fuel up · Don't use plastic every day!（韵诗）",
+    "fuel_up_3": "Fuel up · Listen and choose（听力）"
+  },
+  "segments": UNIT2_SEGMENTS,
+  "words": UNIT2_META_WORDS,
+  "sectionPages": { "课文": 1, "Get ready · 热身": 2, "Start up · 故事": 3, "In focus · 重点句式": 4, "Speed up · 短文": 5, "Fuel up · 韵诗/听力": 7, "Hit it big · 拓展": 9, "Wrap up · 复习": 11, "Let's explore · 拓展阅读": 12 }
+};
