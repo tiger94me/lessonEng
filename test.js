@@ -194,8 +194,8 @@ console.log('OK U4 事件排序/完形 答案与教材一致');
 const m2 = run('builtinUnitModel("unit2")');
 if (Object.keys(m2.lineAudio||{}).length < 10) throw new Error('Unit2 未用上时间轴: '+Object.keys(m2.lineAudio||{}).length);
 const m1 = run('builtinUnitModel("unit1")');
-if (Object.keys(m1.lineAudio||{}).length !== 0) throw new Error('Unit1 不应有逐句对齐');
+if (Object.keys(m1.lineAudio||{}).length < 20) throw new Error('Unit1 逐句对齐过少: '+Object.keys(m1.lineAudio||{}).length);
 ['unit1','unit2'].forEach(id=>{ const q=run('genMixed(builtinUnitModel("'+id+'"),15)'); if(q.length<12) throw new Error(id+' mixed too few'); q.forEach(x=>validate(x,id+'-mixed')); });
-console.log('OK Unit1/Unit2 综合测验可生成；Unit2 时间轴生效、Unit1 走 TTS 兜底');
+console.log('OK Unit1/Unit2 综合测验可生成；两单元时间轴均生效:', Object.keys(m1.lineAudio||{}).length, '/', Object.keys(m2.lineAudio||{}).length);
 
 console.log('\n全部冒烟测试通过 ✅');

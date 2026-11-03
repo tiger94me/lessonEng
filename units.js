@@ -569,9 +569,71 @@ const UNIT2_PHRASES = [
   { en: "make a difference", zh: "起作用；带来改变", social: false }
 ];
 
-/* Unit 1 暂无逐句时间轴（本机无 ASR，未做人工核对，不臆造）→ 课文段落走 TTS，
-   整段原声仍可在听力页听。Unit 2 用 app.js 里已人工核对的 UNIT2_LINE_TIMELINE。 */
-const UNIT1_LINE_TIMELINE = {};
+/* Unit 1 逐句时间轴：用 faster-whisper(small) 转写 4 段原声取词级时间戳，
+   再按课文原句逐句对齐（53 段），人工回看修正 ASR 听写偏差。 */
+const UNIT1_LINE_TIMELINE = {
+  "start_up": [
+    [27.12, 31.26, "Wow! There is so much food."],
+    [33.04, 35.48, "What do you want to eat?"],
+    [36.54, 41.64, "I want noodles in soup, salad and beef."],
+    [42.44, 46.32, "I want chicken and beef."],
+    [47.56, 51.78, "I want an apple and milk, too!"],
+    [52.38, 55.8, "I like cake and cola."],
+    [56.42, 58.2, "Don't take too much!"],
+    [58.98, 62.18, "We should eat all the food on our plates."],
+    [63.78, 66.72, "Sam, look at your plate."],
+    [67.4, 69.36, "You should have some vegetables."],
+    [70.46, 74.64, "OK. Let me go and get some."],
+    [74.64, 79.8, "What vegetables have you got now?"],
+    [80.92, 85.32, "Potatoes, a lot of potatoes."],
+    [86.46, 90.52, "Oh, Sam! Those are chips!"],
+  ],
+  "speed_up": [
+    [10.48, 14.24, "Dear Sally, That's enough!"],
+    [14.24, 17.92, "This is a bad day for me again!"],
+    [17.92, 22.5, "Every morning, you need a good breakfast."],
+    [23.5, 29.3, "Let's have bread, milk, eggs, fruit and vegetables."],
+    [30.28, 33.54, "Just a few biscuits are not enough!"],
+    [34.42, 37.46, "I often feel hungry all morning."],
+    [38.44, 42.42, "Then you often eat too much for lunch."],
+    [43.34, 49.08, "You have a lot of meat, but no vegetables and no fruit."],
+    [50.12, 51.7, "I get too heavy."],
+    [52.9, 55.94, "This makes you sleepy in the afternoon."],
+    [57.42, 62.62, "And you always eat dinner too fast so you can go and play."],
+    [66.18, 70.28, "I have to work hard for a long time after dinner."],
+    [71.06, 72.78, "I'm so tired."],
+    [74.44, 77.18, "Sally, please make some changes."],
+    [78.26, 79.94, "Help me stay healthy."],
+    [80.56, 82.44, "Then you are healthy, too."],
+    [83.78, 85.82, "With love, Your stomach."],
+  ],
+  "fuel_up_1": [
+    [7.38, 9.66, "Go, slow, whoa!"],
+    [10.96, 12.24, "Want to eat right?"],
+    [13.22, 17.48, "Remember three words. Go, slow, whoa!"],
+    [18.84, 21.46, "Tomatoes, grapes and oats?"],
+    [22.2, 23.44, "They help us to grow."],
+    [24.46, 26.78, "So we can go, go, go!"],
+    [26.78, 30.08, "Biscuits, juice and nuts?"],
+    [30.58, 32.14, "Don't take too much."],
+    [32.74, 35.22, "Be slow, slow, slow!"],
+    [36.3, 38.86, "Chips, candies and cakes?"],
+    [39.52, 41.1, "They make our body slow."],
+    [42.14, 44.56, "So whoa! Say no!"],
+  ],
+  "fuel_up_3": [
+    [5.5, 8.48, "What snacks do you like?"],
+    [9.48, 16.42, "Chocolate, chips, biscuits, candies or fruit."],
+    [17.64, 21.84, "We asked 50 primary school students."],
+    [23.18, 27.14, "17 students love chips."],
+    [27.14, 40.32, "13 students like biscuits, 12 love chocolate and 8 like candies."],
+    [41.92, 49.52, "The snacks high in fat, salt and sugar are their favourites."],
+    [50.76, 55.18, "Too many of these snacks are not good for us."],
+    [56.08, 60.96, "One bar of chocolate has about ten teaspoons of sugar."],
+    [62.02, 69.1, "A bag of chips every day is like drinking five bottles of oil a year."],
+    [71.7, 75.84, "Next time you have a snack, make healthy choices."],
+  ],
+};
 
 const UNIT1_META = {
   "id": "unit1",
