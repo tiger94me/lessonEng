@@ -2900,7 +2900,7 @@ const ADMIN_TAB = ["admin", "⚙️ 管理"];
 function setTab(t) {
   stopSpeak();
   const wasAdmin = (S.tab === "admin");
-  if (S.tab === "game" && t !== "game") { GAME.running = false; GAME.phReady = false; gameStopTimer(); }
+  if (S.tab === "game" && t !== "game") { GAME.running = false; GAME.phReady = false; gameStopTimer(); monStop(); escCleanup(); }
   S.tab = t;
   /* 进出管理页时导航栏要重建：管理标签只在管理页里出现 */
   if (wasAdmin !== (t === "admin")) { renderTabs(); syncAdminChrome(); }
@@ -5280,6 +5280,8 @@ function gameSaveBest(diff, lost) {
 /* ---------- 计时 ---------- */
 /* 当前模式的难度配置 */
 function gameCfg() {
+  if (GAME.mode === "monster") return MON_DIFF[GAME.diff] || MON_DIFF.normal;
+  if (GAME.mode === "escape") return ESC_DIFF[GAME.diff] || ESC_DIFF.normal;
   return GAME.mode === "phrase" ? (PHRASE_DIFF[GAME.diff] || PHRASE_DIFF.normal)
                                 : (GAME_DIFF[GAME.diff] || GAME_DIFF.normal);
 }
@@ -5299,7 +5301,7 @@ function gameStartTimer() {
       el.classList.toggle("urgent", GAME.timeLeft <= 10);
     }
     if (GAME.timeLeft <= 5 && GAME.timeLeft > 0) gameSfx.tick();
-    if (GAME.timeLeft <= 0) { gameStopTimer(); gameOver(false); }
+    if (GAME.timeLeft <= 0) { gameStopTimer(); if (GAME.mode === "monster") monsterFinish(false); else if (GAME.mode === "escape") escapeFinish(false); else gameOver(false); }
   }, 250);
 }
 
@@ -5307,24 +5309,64 @@ function gameStartTimer() {
 function renderGameTab() {
   const view = $("#view");
   const isPhrase = GAME.mode === "phrase";
-  const diff = isPhrase ? (PHRASE_DIFF[GAME.diff] || PHRASE_DIFF.normal) : (GAME_DIFF[GAME.diff] || GAME_DIFF.normal);
+  const isMonster = GAME.mode === "monster";
+  const isEscape = GAME.mode === "escape";
+  const DIFFSET = isEscape ? ESC_DIFF : (isMonster ? MON_DIFF : (isPhrase ? PHRASE_DIFF : GAME_DIFF));
+  const diff = DIFFSET[GAME.diff] || DIFFSET.normal;
   const best = gameBest()[GAME.mode + ":" + GAME.diff];
-  let h = '<div class="tab-head card"><div class="tab-title">🎮 单词消消乐</div>';
-  h += '<div class="hint">两种玩法都能练本课单词：配对消消练英汉对应，短语大炮练短语搭配。点英文卡会朗读这个词。</div></div>';
+  loadMon();
+  const pet = monPet(), petNext = monPetNext();
+  let h = '<div class="tab-head card"><div class="tab-title">🎮 单词游戏乐园</div>';
+  h += '<div class="hint">三种玩法都练本课单词：配对消消练英汉对应，短语大炮练短语搭配，消灭怪兽练快速认词。答对赚金币、喂宠物、解锁成就。</div></div>';
 
-  /* 玩法选择：两个卡片，选中的高亮 */
+  /* 金币 · 宠物 · 成就 面板 */
+  h += '<div class="card mon-panel">';
+  h += '<div class="mon-pet"><span class="mon-pet-ico">' + pet.icon + '</span>' +
+       '<div class="mon-pet-meta"><b>' + esc(pet.name) + '</b>' +
+       '<span class="mon-pet-exp">经验 ' + MON.exp + (petNext ? ' / ' + petNext.need : '（满级）') + '</span></div></div>';
+  h += '<div class="mon-wallet"><span title="金币">🪙 ' + MON.coins + '</span>' +
+       '<span title="累计击落">🏹 ' + MON.kills + '</span>' +
+       '<span title="最高连击">🔥 ' + MON.bestCombo + '</span></div>';
+  h += '</div>';
+  h += '<div class="card mon-ach"><div class="mon-ach-t">🏅 成就</div><div class="mon-ach-row">';
+  ACH_DEFS.forEach(function (a) {
+    const got = !!MON.ach[a.id];
+    h += '<span class="mon-badge' + (got ? ' got' : '') + '" title="' + esc(a.name + "：" + a.desc) + '">' + a.icon + '</span>';
+  });
+  h += '</div></div>';
+  /* 错题魔王殿 */
+  const mw = monWrongList();
+  if (mw.length) {
+    h += '<div class="card mon-wrong"><div class="mon-wrong-t">👹 错题魔王殿 <span class="badge">' + mw.length + ' 词</span>' +
+         '<button class="btn btn-ghost btn-sm" id="monWrongToggle">查看 / 清空</button></div>';
+    h += '<div class="mon-wrong-line">被点错的词会优先再出现：' +
+         mw.slice(0, 8).map(function (w) { return esc(w.en) + '×' + w.count; }).join('、') +
+         (mw.length > 8 ? ' …' : '') + '</div>';
+    h += '<div class="mon-wrong-detail hidden" id="monWrongDetail">' +
+         mw.map(function (w) { return '<div class="mon-wrong-item"><b>' + esc(w.en) + '</b> ' + esc(w.zh) + ' <span>×' + w.count + '</span></div>'; }).join('') +
+         '<button class="btn btn-ghost btn-sm" id="monWrongClear">🗑 全部清空（说明都掌握了）</button></div>';
+    h += '</div>';
+  }
+
+  /* 玩法选择 */
   h += '<div class="card gm-setup" id="gmSetup">';
-  h += '<div class="gm-modes">';
-  h += '<button class="gm-mode' + (isPhrase ? "" : " on") + '" data-mode="match">' +
-       '<b>🧩 配对消消</b><span>英文卡 + 中文卡，点两张配一对</span></button>';
-  h += '<button class="gm-mode' + (isPhrase ? " on" : "") + '" data-mode="phrase">' +
-       '<b>💥 短语大炮</b><span>把单词块打回托盘，拼出短语</span></button>';
+  h += '<div class="gm-modes gm-modes-4">';
+  [{ k: "match", b: "🧩 配对消消", s: "英文卡 + 中文卡，点两张配一对" },
+   { k: "phrase", b: "💥 短语大炮", s: "把单词块打回托盘，拼出短语" },
+   { k: "monster", b: "👾 消灭怪兽", s: "看着中文，点掉对应的英文泡泡" },
+   { k: "escape", b: "🚪 听力密室", s: "听英文，点开写着它的那扇门" }].forEach(function (mo) {
+    h += '<button class="gm-mode' + (GAME.mode === mo.k ? " on" : "") + '" data-mode="' + mo.k + '">' +
+         '<b>' + mo.b + '</b><span>' + mo.s + '</span></button>';
+  });
   h += '</div>';
   h += '<div class="gm-diffs">';
   ["easy", "normal", "hard"].forEach(function (k) {
-    const c = isPhrase ? PHRASE_DIFF[k] : GAME_DIFF[k];
-    const sub = isPhrase ? (c.rounds + " 个短语" + (c.time ? " · " + c.time + "秒" : " · 不限时"))
-                         : (c.pairs * 2 + " 张卡" + (c.time ? " · " + c.time + "秒" : " · 不限时"));
+    const c = DIFFSET[k];
+    let sub;
+    if (isEscape) sub = c.rooms + " 间密室" + (c.time ? " · " + c.time + "秒" : " · 不限时");
+    else if (isMonster) sub = c.total + " 只" + (c.time ? " · " + c.time + "秒" : " · 不限时");
+    else if (isPhrase) sub = c.rounds + " 个短语" + (c.time ? " · " + c.time + "秒" : " · 不限时");
+    else sub = c.pairs * 2 + " 张卡" + (c.time ? " · " + c.time + "秒" : " · 不限时");
     h += '<button class="gm-diff' + (k === GAME.diff ? " on" : "") + '" data-diff="' + k + '">' +
          '<b>' + c.label + '</b><span>' + sub + '</span></button>';
   });
@@ -5381,6 +5423,10 @@ function renderGameTab() {
       renderGameTab();
     };
   });
+  const mwt = $("#monWrongToggle");
+  if (mwt) mwt.onclick = function () { const d = $("#monWrongDetail"); if (d) d.classList.toggle("hidden"); };
+  const mwc = $("#monWrongClear");
+  if (mwc) mwc.onclick = function () { monWrongClear(); monAch("allwrong"); renderGameTab(); };
   $("#gmStart").onclick = function () { gameStart(); };
   $("#gmShuffle").onclick = function () { gameShuffle(); };
   $("#gmQuit").onclick = function () { gameQuit(); };
@@ -5469,6 +5515,8 @@ function gameHud() {
 function gameStart() {
   GAME.bg = gameNextBg();
   GAME.phReady = false;
+  if (GAME.mode === "monster") { gameMonsterStart(); return; }
+  if (GAME.mode === "escape") { gameEscapeStart(); return; }
   if (GAME.mode === "phrase") { gameStartPhrase(); return; }
   const cfg = GAME_DIFF[GAME.diff];
   const cards = gameBuildCards(GAME.diff);
@@ -5658,6 +5706,7 @@ function gamePhraseFire(id, btn) {
       GAME.score += 50 + (GAME.combo > 0 ? 10 : 0);
       GAME.combo++;
       if (GAME.combo > GAME.bestCombo) GAME.bestCombo = GAME.combo;
+    if (GAME.combo > MON.bestCombo) { MON.bestCombo = GAME.combo; }
       /* 整句收集完 → 庆祝并进入下一回合 */
       if (GAME.ph.tray.length >= r.words.length) {
         gameBanner('🎉 拼对啦！<b>' + esc(r.en) + '</b> = ' + esc(r.zh), "win");
@@ -5789,6 +5838,7 @@ function gameTap(id) {
 }
 
 function gameShuffle() {
+  if (GAME.mode === "escape") { escPlay(); return; }
   if (GAME.mode === "phrase") { phSpeakCurrent(); return; }
   if (!GAME.running) return;
   const alive = GAME.cards.filter(function (c) { return !c.gone; });
@@ -5803,7 +5853,16 @@ function gameQuit() {
   GAME.running = false;
   GAME.phReady = false;
   gameStopTimer();
+  monStop();
+  escCleanup();
+  GAME.mo = null;
   GAME.picked = [];
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.remove("monster");
+    const f = $("#gmField"); if (f) f.remove();
+    const pr = $("#gmPrompt"); if (pr) pr.remove();
+  }
   renderGameTab();
 }
 
@@ -6005,4 +6064,471 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initApp);
   else initApp();
+}
+
+/* ==================== 金币 · 宠物 · 成就（纯本地） ==================== */
+const K_MON = "eclass.monster.v1";
+const PET_STAGES = [
+  { lv: 1, icon: "🐣", name: "蛋壳宝宝", need: 0 },
+  { lv: 2, icon: "🐥", name: "小鸡学步", need: 80 },
+  { lv: 3, icon: "🐤", name: "黄色小叽", need: 200 },
+  { lv: 4, icon: "🐔", name: "神气小鸡", need: 400 },
+  { lv: 5, icon: "🦅", name: "翱翔雄鹰", need: 700 }
+];
+const ACH_DEFS = [
+  { id: "first", icon: "🎯", name: "初出茅庐", desc: "第一次通关任意游戏" },
+  { id: "combo10", icon: "🔥", name: "连击高手", desc: "单局连击达到 10" },
+  { id: "kill50", icon: "🏹", name: "消灭 50 只", desc: "累计击落 50 个单词" },
+  { id: "coin100", icon: "💰", name: "小富翁", desc: "累计赚到 100 金币" },
+  { id: "allwrong", icon: "👑", name: "魔王克星", desc: "把错题魔王殿清空一次" }
+];
+let MON = { coins: 0, exp: 0, level: 1, kills: 0, bestCombo: 0, wrong: {}, ach: {} };
+let MON_LOADED = false;
+function loadMon() {
+  if (MON_LOADED) return MON;
+  try {
+    const d = loadJSON(K_MON, null);
+    if (d && typeof d === "object") {
+      Object.keys(d).forEach(function (k) { MON[k] = d[k]; });
+    }
+  } catch (e) {}
+  MON.wrong = MON.wrong || {};
+  MON.ach = MON.ach || {};
+  MON_LOADED = true;
+  return MON;
+}
+function saveMon() { try { saveJSON(K_MON, MON); } catch (e) {} }
+function monPet() {
+  loadMon();
+  let p = PET_STAGES[0];
+  PET_STAGES.forEach(function (s) { if (MON.exp >= s.need) p = s; });
+  return p;
+}
+function monPetNext() {
+  loadMon();
+  const cur = monPet();
+  return PET_STAGES.find(function (s) { return s.lv === cur.lv + 1; }) || null;
+}
+function monAddExp(n) {
+  loadMon();
+  const before = monPet().lv;
+  MON.exp += Math.max(0, n | 0);
+  const after = monPet().lv;
+  if (after > before) { MON.level = after; monToast("🎉 宠物升级！" + monPet().icon + " " + monPet().name); }
+  saveMon();
+}
+function monAddCoins(n) {
+  loadMon();
+  MON.coins = Math.max(0, MON.coins + (n | 0));
+  if (MON.coins >= 100) monAch("coin100");
+  saveMon();
+}
+function monAch(id) {
+  loadMon();
+  if (MON.ach[id]) return;
+  const def = ACH_DEFS.find(function (a) { return a.id === id; });
+  if (!def) return;
+  MON.ach[id] = todayISO();
+  saveMon();
+  monToast("🏅 解锁成就：" + def.icon + " " + def.name);
+}
+function monToast(msg) { try { toast(msg); } catch (e) {} }
+function monWrongAdd(w) {
+  if (!w || !w.en) return;
+  loadMon();
+  const k = String(w.en).toLowerCase().trim();
+  if (!k) return;
+  MON.wrong[k] = MON.wrong[k] || { en: w.en, zh: w.zh || "", count: 0 };
+  MON.wrong[k].count++;
+  if (!MON.wrong[k].zh) MON.wrong[k].zh = w.zh || "";
+  saveMon();
+}
+function monWrongList() {
+  loadMon();
+  return Object.keys(MON.wrong).map(function (k) { return MON.wrong[k]; })
+    .sort(function (a, b) { return b.count - a.count; });
+}
+function monWrongClear() { loadMon(); MON.wrong = {}; saveMon(); }
+
+/* ==================== 单词消灭怪兽 ==================== */
+const MON_DIFF = {
+  easy:   { key: "easy",   label: "简单", speed: 42, options: 3, lives: 0, time: 0,  total: 12,
+            tip: "每轮一个中文小怪兽，点它对应的英文泡泡把它消灭。慢慢掉，不计时。" },
+  normal: { key: "normal", label: "普通", speed: 62, options: 4, lives: 3, time: 0,  total: 16,
+            tip: "掉得更快，有 3 条命：漏掉正确泡泡或点错都会扣命。" },
+  hard:   { key: "hard",   label: "困难", speed: 88, options: 5, lives: 2, time: 90, total: 20,
+            tip: "飞快！90 秒限时，只允许错 2 次。看仔细再点。" }
+};
+function monPool() {
+  const m = currentModel();
+  return (m.words || []).filter(function (w) { return w.en && w.zh; });
+}
+function gameMonsterStart() {
+  const cfg = MON_DIFF[GAME.diff] || MON_DIFF.normal;
+  const pool = monPool();
+  if (pool.length < 3) { toast("词汇太少，先去管理页上传课文吧"); return; }
+  loadMon();
+  GAME.bg = gameNextBg();
+  GAME.score = 0; GAME.combo = 0; GAME.bestCombo = 0;
+  GAME.lives = cfg.lives || 0; GAME.timeLeft = cfg.time || 0;
+  GAME.total = cfg.total; GAME.startedAt = Date.now();
+  GAME.running = true; GAME.lock = false;
+  GAME.mo = { cfg: cfg, batch: 0, items: [], correct: null, hits: 0, misses: 0, wrongs: 0,
+              coins: 0, raf: null, lastTs: 0, fieldH: 320, finished: false };
+  $("#gmSetup").classList.add("hidden");
+  $("#gmBoardWrap").classList.remove("hidden");
+  $("#gmResult").classList.add("hidden");
+  gameShowChrome(false);
+  const tb = $("#gTimeBox"), lb = $("#gLifeBox"), cb = $("#gComboBox");
+  if (tb) tb.classList.toggle("hidden", !cfg.time);
+  if (lb) lb.classList.toggle("hidden", !cfg.lives);
+  if (cb) cb.classList.remove("hidden");
+  /* 在舞台上挂提示条与落物区 */
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.add("monster");
+    stage.insertAdjacentHTML("afterbegin",
+      '<div class="mon-prompt" id="gmPrompt"></div>' +
+      '<div class="mon-field" id="gmField"></div>');
+  }
+  monHud();
+  monSpawnBatch();
+  gameStartTimer();
+}
+function monStop() {
+  const mo = GAME.mo;
+  if (mo && mo.raf) { cancelAnimationFrame(mo.raf); mo.raf = null; }
+  if (GAME.mo) GAME.mo.stopped = true;
+}
+function monHud() {
+  const gs = $("#gScore"), gl = $("#gLeft"), gc = $("#gCombo");
+  if (gs) gs.textContent = GAME.score;
+  if (gl) gl.textContent = Math.max(0, GAME.total - (GAME.mo ? GAME.mo.batch - 1 : 0));
+  if (gc) gc.textContent = GAME.combo;
+  const gl2 = $("#gLife");
+  if (gl2) gl2.textContent = GAME.lives > 0 ? "❤".repeat(GAME.lives) : "∞";
+  const coin = $("#gmCoin");
+  if (coin && GAME.mo) coin.textContent = "🪙 " + GAME.mo.coins;
+}
+function monSpawnBatch() {
+  const mo = GAME.mo;
+  if (!mo || mo.finished) return;
+  const cfg = mo.cfg;
+  if (mo.batch >= GAME.total) { monsterFinish(true); return; }
+  if (cfg.lives && GAME.lives <= 0) { monsterFinish(false); return; }
+  mo.batch++;
+  const pool = monPool();
+  const wrongs = monWrongList();
+  let target = null;
+  /* 错题魔王殿里的词有一半概率优先复现，逼着孩子多练错过的词 */
+  if (wrongs.length && Math.random() < 0.5) {
+    const w = wrongs[Math.floor(Math.random() * wrongs.length)];
+    target = pool.find(function (x) { return String(x.en).toLowerCase() === String(w.en).toLowerCase(); }) || null;
+  }
+  if (!target) target = sample(pool, 1)[0];
+  if (!target) { monsterFinish(true); return; }
+  const others = pool.filter(function (x) { return x.en !== target.en; });
+  const ds = sample(others, Math.min(cfg.options - 1, others.length));
+  const opts = shuffle([target].concat(ds));
+  mo.correct = target;
+  mo.items = opts.map(function (w, i) {
+    return { word: w, lane: i, lanes: opts.length, xp: (i + 0.5) / opts.length * 100, y: -20 - Math.random() * 30, dead: false };
+  });
+  const pr = $("#gmPrompt");
+  if (pr) pr.innerHTML = '<span class="mon-ask">消灭它：</span><b>' + esc(target.zh) + '</b>' +
+                         '<span class="mon-coin" id="gmCoin">🪙 ' + mo.coins + '</span>';
+  monRenderField();
+  monLoopStart();
+}
+function monRenderField() {
+  const field = $("#gmField");
+  const mo = GAME.mo;
+  if (!field || !mo) return;
+  mo.fieldH = field.clientHeight || 320;
+  field.innerHTML = "";
+  mo.items.forEach(function (it) {
+    const d = document.createElement("div");
+    d.className = "mon-bubble";
+    d.setAttribute("data-idx", String(mo.items.indexOf(it)));
+    d.style.left = "calc(" + it.xp + "% - 60px)";
+    d.innerHTML = '<span>' + esc(it.word.en) + '</span>';
+    d.onclick = function () { monHit(it); };
+    it.el = d;
+    field.appendChild(d);
+  });
+  monPaint();
+}
+function monPaint() {
+  const mo = GAME.mo;
+  if (!mo) return;
+  mo.items.forEach(function (it) {
+    if (it.el) it.el.style.transform = "translateY(" + it.y + "px)";
+  });
+}
+function monLoopStart() {
+  const mo = GAME.mo;
+  if (!mo) return;
+  mo.lastTs = performance.now();
+  if (mo.raf) cancelAnimationFrame(mo.raf);
+  function frame(ts) {
+    const m = GAME.mo;
+    if (!m || m.finished || !GAME.running) return;
+    const dt = Math.min(0.05, (ts - m.lastTs) / 1000);
+    m.lastTs = ts;
+    const vy = m.cfg.speed;
+    let alive = false;
+    m.items.forEach(function (it) {
+      if (it.dead) return;
+      it.y += vy * dt;
+      if (it.y > m.fieldH) { it.dead = true; }
+      else alive = true;
+    });
+    monPaint();
+    /* 正确泡泡掉出屏幕 = 漏掉 */
+    if (m.items.every(function (it) { return it.dead; })) {
+      m.misses++;
+      GAME.combo = 0;
+      if (m.cfg.lives) { GAME.lives = Math.max(0, GAME.lives - 1); gameSfx.lose(); }
+      monHud();
+      if (m.cfg.lives && GAME.lives <= 0) { monsterFinish(false); return; }
+      setTimeout(function () { if (GAME.mo === m && !m.finished) monSpawnBatch(); }, 260);
+      return;
+    }
+    m.raf = requestAnimationFrame(frame);
+  }
+  mo.raf = requestAnimationFrame(frame);
+}
+function monHit(it) {
+  const mo = GAME.mo;
+  if (!mo || mo.finished || it.dead) return;
+  if (it.word.en === mo.correct.en) {
+    it.dead = true;
+    mo.hits++;
+    GAME.combo++;
+    if (GAME.combo > GAME.bestCombo) GAME.bestCombo = GAME.combo;
+    if (GAME.combo > MON.bestCombo) { MON.bestCombo = GAME.combo; saveMon(); }
+    const gain = 10 + Math.min(10, GAME.combo) * 2;
+    GAME.score += gain;
+    mo.coins += 10;
+    MON.kills++;
+    monAddCoins(10);
+    monAddExp(6);
+    if (MON.kills >= 50) monAch("kill50");
+    if (GAME.combo >= 10) monAch("combo10");
+    gameSfx.good();
+    if (it.el) { it.el.classList.add("pop"); }
+    if (it.el) { it.el.textContent = "+" + gain; }
+    monHud();
+    if (mo.batch >= GAME.total) { setTimeout(function () { monsterFinish(true); }, 320); return; }
+    setTimeout(function () { if (GAME.mo === mo && !mo.finished) monSpawnBatch(); }, 320);
+  } else {
+    mo.wrongs++;
+    GAME.combo = 0;
+    monWrongAdd(it.word);
+    monAddCoins(-5);
+    mo.coins = Math.max(0, mo.coins - 5);
+    gameSfx.lose();
+    if (it.el) { it.el.classList.add("bad"); setTimeout(function () { if (it.el) it.el.classList.remove("bad"); }, 320); }
+    if (mo.cfg.lives) GAME.lives = Math.max(0, GAME.lives - 1);
+    monHud();
+    if (mo.cfg.lives && GAME.lives <= 0) { monsterFinish(false); }
+  }
+}
+function monsterFinish(win) {
+  const mo = GAME.mo;
+  if (!mo || mo.finished) return;
+  mo.finished = true;
+  monStop();
+  GAME.running = false;
+  gameStopTimer();
+  if (win) { monAddCoins(20); mo.coins += 20; monAch("first"); gameSfx.win(); }
+  else gameSfx.lose();
+  const used = Math.round((Date.now() - GAME.startedAt) / 1000);
+  const best = gameSaveBest("monster:" + GAME.diff, win ? { score: GAME.score, time: used } : { score: 0, time: used });
+  const box = $("#gmResult");
+  if (!box) return;
+  let h = '<div class="card gm-over ' + (win ? "win" : "lose") + '">';
+  h += '<div class="gm-over-ico">' + (win ? "🎉" : "😢") + '</div>';
+  h += '<div class="gm-over-t">' + (win ? "怪物消灭成功！" : "再试一次吧") + '</div>';
+  h += '<div class="gm-stars">' + "★".repeat(win ? (GAME.bestCombo >= 8 ? 3 : GAME.bestCombo >= 4 ? 2 : 1) : 0) +
+       "☆".repeat(win ? (GAME.bestCombo >= 8 ? 0 : GAME.bestCombo >= 4 ? 1 : 2) : 3) + '</div>';
+  h += '<div class="gm-over-s">击落 ' + mo.hits + ' 只 · 漏掉 ' + mo.misses + ' 只 · 打错 ' + mo.wrongs + ' 次 · 最高连击 ×' + GAME.bestCombo + '</div>';
+  h += '<div class="gm-over-grid">' +
+       '<div><span>得分</span><b>' + GAME.score + '</b></div>' +
+       '<div><span>本局金币</span><b>🪙' + mo.coins + '</b></div>' +
+       '<div><span>用时</span><b>' + fmtTime(used) + '</b></div>' +
+       '</div>';
+  const pet = monPet();
+  h += '<div class="gm-pet-line">' + pet.icon + ' ' + pet.name + ' · 经验 ' + MON.exp + '</div>';
+  h += '<div class="gm-over-btns">' +
+       '<button class="btn btn-primary btn-lg" id="gmAgain">🔁 再玩一局</button>' +
+       '<button class="btn btn-ghost" id="gmChange">⚙ 换难度</button>' +
+       '</div></div>';
+  box.innerHTML = h;
+  box.classList.remove("hidden");
+  box.scrollIntoView({ block: "center" });
+  $("#gmAgain").onclick = function () { box.classList.add("hidden"); gameStart(); };
+  $("#gmChange").onclick = function () { renderGameTab(); };
+}
+
+/* ==================== 听力密室逃脱 ==================== */
+const ESC_DIFF = {
+  easy:   { key: "easy",   label: "简单", rooms: 8,  options: 3, lives: 0, time: 0,  replay: true,
+            tip: "听一句英文，点开写着它的那扇门。可以随便点 🔊 重听。" },
+  normal: { key: "normal", label: "普通", rooms: 12, options: 4, lives: 3, time: 0,  replay: true,
+            tip: "12 个房间，4 扇门里选 1 扇。点错扣命，共 3 条命。" },
+  hard:   { key: "hard",   label: "困难", rooms: 16, options: 6, lives: 2, time: 90, replay: false,
+            tip: "6 扇门只播一次，90 秒限时，只允许错 2 次。" }
+};
+function escPool() {
+  const m = currentModel();
+  return (m.words || []).filter(function (w) { return w.en; });
+}
+function gameEscapeStart() {
+  const cfg = ESC_DIFF[GAME.diff] || ESC_DIFF.normal;
+  const pool = escPool();
+  if (pool.length < 3) { toast("词汇太少，先去管理页上传课文吧"); return; }
+  loadMon();
+  GAME.bg = gameNextBg();
+  GAME.score = 0; GAME.combo = 0; GAME.bestCombo = 0;
+  GAME.lives = cfg.lives || 0; GAME.timeLeft = cfg.time || 0;
+  GAME.total = cfg.rooms; GAME.startedAt = Date.now();
+  GAME.running = true; GAME.lock = false;
+  GAME.esc = { cfg: cfg, room: 0, target: null, done: false, doorOpen: false, playedOnce: false };
+  $("#gmSetup").classList.add("hidden");
+  $("#gmBoardWrap").classList.remove("hidden");
+  $("#gmResult").classList.add("hidden");
+  gameShowChrome(false);
+  const tb = $("#gTimeBox"), lb = $("#gLifeBox"), cb = $("#gComboBox");
+  if (tb) tb.classList.toggle("hidden", !cfg.time);
+  if (lb) lb.classList.toggle("hidden", !cfg.lives);
+  if (cb) cb.classList.add("hidden");
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.add("escape");
+    stage.insertAdjacentHTML("afterbegin",
+      '<div class="esc-head" id="gmEscHead"><button class="esc-play" id="gmEscPlay">🔊</button>' +
+      '<span class="esc-hint">听听是哪句英文，点开对应的门</span></div>' +
+      '<div class="esc-doors" id="gmDoors"></div>');
+  }
+  escHud();
+  const pb = $("#gmEscPlay");
+  if (pb) pb.onclick = function () { escPlay(); };
+  escNextRoom();
+  gameStartTimer();
+}
+function escHud() {
+  const gs = $("#gScore"), gl = $("#gLeft"), gl2 = $("#gLife");
+  if (gs) gs.textContent = GAME.score;
+  if (gl) gl.textContent = Math.max(0, GAME.total - (GAME.esc ? GAME.esc.room : 0));
+  if (gl2) gl2.textContent = GAME.lives > 0 ? "❤".repeat(GAME.lives) : "∞";
+}
+function escNextRoom() {
+  const e = GAME.esc;
+  if (!e || e.done) return;
+  if (e.room >= GAME.total) { escapeFinish(true); return; }
+  if (e.cfg.lives && GAME.lives <= 0) { escapeFinish(false); return; }
+  e.room++;
+  e.doorOpen = false;
+  const pool = escPool();
+  const wrongs = monWrongList();
+  let target = null;
+  if (wrongs.length && Math.random() < 0.4) {
+    const w = wrongs[Math.floor(Math.random() * wrongs.length)];
+    target = pool.find(function (x) { return String(x.en).toLowerCase() === String(w.en).toLowerCase(); }) || null;
+  }
+  if (!target) target = sample(pool, 1)[0];
+  const others = pool.filter(function (x) { return x.en !== target.en; });
+  const opts = shuffle([target].concat(sample(others, Math.min(e.cfg.options - 1, others.length))));
+  e.target = target;
+  const doors = $("#gmDoors");
+  if (!doors) return;
+  doors.innerHTML = "";
+  opts.forEach(function (w, i) {
+    const d = document.createElement("button");
+    d.className = "esc-door";
+    d.setAttribute("data-idx", String(i));
+    d.innerHTML = '<span class="esc-door-n">' + (i + 1) + '</span><span class="esc-door-w">' + esc(w.en) + '</span>';
+    d.onclick = function () { escPick(w, d); };
+    doors.appendChild(d);
+  });
+  escHud();
+  /* 播一次目标 */
+  setTimeout(function () { if (GAME.esc === e && !e.done) escPlay(); }, 220);
+}
+function escPlay() {
+  const e = GAME.esc;
+  if (!e || !e.target) return;
+  const btn = $("#gmEscPlay");
+  if (btn) { btn.classList.add("ring"); setTimeout(function () { btn && btn.classList.remove("ring"); }, 500); }
+  speakWordOrPlay(e.target.en);
+}
+function escPick(w, el) {
+  const e = GAME.esc;
+  if (!e || e.done || e.doorOpen) return;
+  if (w.en === e.target.en) {
+    e.doorOpen = true;
+    GAME.combo++;
+    if (GAME.combo > GAME.bestCombo) GAME.bestCombo = GAME.combo;
+    if (GAME.combo > MON.bestCombo) { MON.bestCombo = GAME.combo; }
+    const gain = 12 + Math.min(10, GAME.combo) * 2;
+    GAME.score += gain;
+    monAddCoins(8); monAddExp(5);
+    el.classList.add("open");
+    el.innerHTML = '<span class="esc-door-open">🚪</span><span class="esc-door-w">' + esc(w.en) + '</span>';
+    gameSfx.good();
+    escHud();
+    if (e.room >= GAME.total) { setTimeout(function () { escapeFinish(true); }, 420); return; }
+    setTimeout(function () { if (GAME.esc === e && !e.done) escNextRoom(); }, 520);
+  } else {
+    GAME.combo = 0;
+    monWrongAdd(w);
+    monAddCoins(-5);
+    gameSfx.lose();
+    el.classList.add("bad");
+    setTimeout(function () { el.classList.remove("bad"); }, 350);
+    if (e.cfg.lives) GAME.lives = Math.max(0, GAME.lives - 1);
+    escHud();
+    if (e.cfg.lives && GAME.lives <= 0) escapeFinish(false);
+  }
+}
+function escapeFinish(win) {
+  const e = GAME.esc;
+  if (!e || e.done) return;
+  e.done = true;
+  GAME.running = false;
+  gameStopTimer();
+  if (win) { monAddCoins(25); monAch("first"); gameSfx.win(); }
+  else gameSfx.lose();
+  const used = Math.round((Date.now() - GAME.startedAt) / 1000);
+  const best = gameSaveBest("escape:" + GAME.diff, win ? { score: GAME.score, time: used } : { score: 0, time: used });
+  const box = $("#gmResult");
+  if (!box) return;
+  let h = '<div class="card gm-over ' + (win ? "win" : "lose") + '">';
+  h += '<div class="gm-over-ico">' + (win ? "🚪✨" : "😢") + '</div>';
+  h += '<div class="gm-over-t">' + (win ? "逃出密室！" : "被卡在密室里了") + '</div>';
+  h += '<div class="gm-over-s">闯过 ' + Math.min(GAME.total, e.room) + ' / ' + GAME.total + ' 间 · 最高连击 ×' + GAME.bestCombo + '</div>';
+  h += '<div class="gm-over-grid">' +
+       '<div><span>得分</span><b>' + GAME.score + '</b></div>' +
+       '<div><span>用时</span><b>' + fmtTime(used) + '</b></div>' +
+       '<div><span>最好</span><b>' + (best.score || 0) + '</b></div>' +
+       '</div>';
+  h += '<div class="gm-over-btns">' +
+       '<button class="btn btn-primary btn-lg" id="gmAgain">🔁 再玩一局</button>' +
+       '<button class="btn btn-ghost" id="gmChange">⚙ 换难度</button>' +
+       '</div></div>';
+  box.innerHTML = h;
+  box.classList.remove("hidden");
+  box.scrollIntoView({ block: "center" });
+  $("#gmAgain").onclick = function () { box.classList.add("hidden"); gameStart(); };
+  $("#gmChange").onclick = function () { renderGameTab(); };
+}
+function escCleanup() {
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.remove("escape");
+    const hd = $("#gmEscHead"); if (hd) hd.remove();
+    const dd = $("#gmDoors"); if (dd) dd.remove();
+  }
+  GAME.esc = null;
 }

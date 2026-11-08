@@ -665,6 +665,73 @@
 .gm-ctrl { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
 .gm-ctrl .btn { min-height: 44px; }
 
+/* ---------- 金币 · 宠物 · 成就 ---------- */
+.mon-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mon-pet { display: flex; align-items: center; gap: 10px; }
+.mon-pet-ico { font-size: 34px; line-height: 1; filter: drop-shadow(0 3px 5px rgba(30,45,80,.18)); }
+.mon-pet-meta { display: flex; flex-direction: column; }
+.mon-pet-meta b { font-size: 15px; color: #2c3557; }
+.mon-pet-exp { font-size: 12px; color: var(--muted); }
+.mon-wallet { display: flex; gap: 8px; }
+.mon-wallet span { background: #fff6e0; color: #a9720b; border-radius: 12px; padding: 5px 11px; font-size: 13.5px; font-weight: 700; }
+.mon-ach { padding-top: 8px; padding-bottom: 10px; }
+.mon-ach-t { font-size: 13px; color: #5a6588; margin-bottom: 6px; }
+.mon-ach-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.mon-badge { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: #eef1f7; font-size: 17px; filter: grayscale(1); opacity: .45; }
+.mon-badge.got { background: #fff3d1; filter: none; opacity: 1; box-shadow: 0 2px 8px rgba(230,170,30,.35); }
+.mon-wrong-t { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #7a2f2f; }
+.mon-wrong-t .btn { margin-left: auto; }
+.mon-wrong-line { font-size: 12.5px; color: #8a5a5a; margin-top: 6px; }
+.mon-wrong-detail { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.mon-wrong-item { font-size: 13px; color: #4b3a3a; }
+.mon-wrong-item b { color: #b23a3a; }
+.mon-wrong-detail .btn { align-self: flex-start; margin-top: 6px; }
+.gm-modes.gm-modes-3 { grid-template-columns: repeat(3, 1fr); }
+.gm-modes.gm-modes-4 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 520px) { .gm-modes.gm-modes-3, .gm-modes.gm-modes-4 { grid-template-columns: 1fr; } }
+
+/* ---------- 听力密室逃脱 ---------- */
+.gm-stage.escape .gm-board { display: none; }
+.esc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.esc-play { width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
+  background: linear-gradient(180deg,#8fb4ff,#5a86f0); color: #fff; font-size: 22px;
+  box-shadow: 0 4px 14px rgba(70,110,220,.35); flex: 0 0 auto; }
+.esc-play.ring { animation: escRing .5s ease; }
+@keyframes escRing { 0%{box-shadow:0 0 0 0 rgba(90,134,240,.7)} 100%{box-shadow:0 0 0 16px rgba(90,134,240,0)} }
+.esc-hint { font-size: 13.5px; color: #5a6588; }
+.esc-doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 520px) { .esc-doors { grid-template-columns: repeat(2, 1fr); } }
+.esc-door { position: relative; min-height: 96px; border-radius: 14px; cursor: pointer;
+  border: 2px solid #c2d0ee; background: linear-gradient(180deg,#f2f6ff,#e3ebfb);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-weight: 700; color: #24324f; transition: transform .12s, background .15s, border-color .15s; }
+.esc-door:hover { transform: translateY(-2px); border-color: #7ea4f0; }
+.esc-door .esc-door-n { position: absolute; top: 6px; left: 9px; font-size: 11px; color: #93a1c4; }
+.esc-door .esc-door-w { font-size: 16px; padding: 0 8px; text-align: center; word-break: break-word; }
+.esc-door.open { background: linear-gradient(180deg,#dff7d6,#c3efb4); border-color: #56b74a; color: #2f7d22; }
+.esc-door.open .esc-door-open { font-size: 26px; }
+.esc-door.bad { background: #ffe3e0; border-color: #e0604f; color: #b03024; animation: monShake .3s; }
+
+/* ---------- 单词消灭怪兽 ---------- */
+.gm-stage.monster { padding-top: 4px; }
+.mon-prompt { text-align: center; font-size: 17px; color: #2c3557; margin-bottom: 8px; min-height: 30px; }
+.mon-prompt .mon-ask { font-size: 13px; color: var(--muted); margin-right: 4px; }
+.mon-prompt b { font-size: 20px; color: #b23a8a; }
+.mon-prompt .mon-coin { float: right; font-size: 13.5px; color: #a9720b; font-weight: 700; }
+.mon-field { position: relative; height: 320px; overflow: hidden; border-radius: 16px;
+  background: linear-gradient(180deg, #eaf3ff 0%, #dfeaff 60%, #d7e4fb 100%);
+  border: 1px solid #cbd9f5; }
+.mon-bubble { position: absolute; top: 0; width: 120px; padding: 12px 6px; text-align: center;
+  border-radius: 16px; background: #fff; border: 2px solid #b9cdf3; color: #24324f;
+  font-size: 16px; font-weight: 700; cursor: pointer; user-select: none;
+  box-shadow: 0 4px 12px rgba(40,70,140,.14); will-change: transform; transition: background .12s, border-color .12s; }
+.mon-bubble:active { transform-origin: center; }
+.mon-bubble.pop { background: #d9f7d0; border-color: #56b74a; color: #2f7d22; }
+.mon-bubble.bad { background: #ffe0dd; border-color: #e0604f; color: #b03024; animation: monShake .3s; }
+@keyframes monShake { 0%,100%{margin-left:0} 25%{margin-left:-6px} 75%{margin-left:6px} }
+.gm-pet-line { text-align: center; font-size: 13px; color: #6a5acd; margin-top: 6px; }
+
 /* ---------- 短语大炮：舞台 + 托盘 + 横幅 ---------- */
 .gm-stage { position: relative; }
 /* 短语局的棋盘固定 3 列，卡片大一点好点。
@@ -832,10 +899,10 @@ For Duoduo, Tutu is his best and only friend. He wants to play with Tutu, but Tu
     if (e && e.message) window.__bootFails.push(String(e.message));
   }, true);
 </script>
-<script src="audio/manifest.js?v=20261103b"></script>
-<script src="data.js?v=20261103b"></script>
-<script src="units.js?v=20261103b"></script>
-<script src="app.js?v=20261103b"></script>
+<script src="audio/manifest.js?v=20261108b"></script>
+<script src="data.js?v=20261108b"></script>
+<script src="units.js?v=20261108b"></script>
+<script src="app.js?v=20261108b"></script>
 <script>
   /* 兜底：script 出错或初始化失败时，页面不能只剩一个头 */
   function __bootFail(msg) {
