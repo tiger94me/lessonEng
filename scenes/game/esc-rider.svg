@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 96" width="160" height="96">
+  <title>小猴骑车</title>
+  <!-- 地面阴影 -->
+  <ellipse cx="80" cy="90" rx="52" ry="4" fill="#000" opacity="0.10"/>
+
+  <!-- ================= 自行车 ================= -->
+  <g>
+    <!-- 后轮 -->
+    <g>
+      <circle cx="44" cy="72" r="17" fill="none" stroke="#3d4358" stroke-width="3.2"/>
+      <circle cx="44" cy="72" r="2.6" fill="#3d4358"/>
+      <g stroke="#8d96ad" stroke-width="1.4" opacity="0.9">
+        <line x1="44" y1="56" x2="44" y2="88"/>
+        <line x1="28" y1="72" x2="60" y2="72"/>
+        <line x1="32.7" y1="60.7" x2="55.3" y2="83.3"/>
+        <line x1="55.3" y1="60.7" x2="32.7" y2="83.3"/>
+        <animateTransform attributeName="transform" type="rotate" from="0 44 72" to="360 44 72" dur="0.9s" repeatCount="indefinite"/>
+      </g>
+    </g>
+    <!-- 前轮 -->
+    <g>
+      <circle cx="114" cy="72" r="17" fill="none" stroke="#3d4358" stroke-width="3.2"/>
+      <circle cx="114" cy="72" r="2.6" fill="#3d4358"/>
+      <g stroke="#8d96ad" stroke-width="1.4" opacity="0.9">
+        <line x1="114" y1="56" x2="114" y2="88"/>
+        <line x1="98" y1="72" x2="130" y2="72"/>
+        <line x1="102.7" y1="60.7" x2="125.3" y2="83.3"/>
+        <line x1="125.3" y1="60.7" x2="102.7" y2="83.3"/>
+        <animateTransform attributeName="transform" type="rotate" from="0 114 72" to="360 114 72" dur="0.9s" repeatCount="indefinite"/>
+      </g>
+    </g>
+    <!-- 车架 -->
+    <g stroke="#d94f45" stroke-width="4" stroke-linecap="round" fill="none">
+      <line x1="44" y1="72" x2="70" y2="46"/>   <!-- 后下叉 -->
+      <line x1="70" y1="46" x2="100" y2="46"/>  <!-- 上管 -->
+      <line x1="44" y1="72" x2="84" y2="72"/>   <!-- 下管 -->
+      <line x1="84" y1="72" x2="70" y2="46"/>   <!-- 立管 -->
+      <line x1="100" y1="46" x2="114" y2="72"/> <!-- 前叉 -->
+    </g>
+    <!-- 车座与车把 -->
+    <line x1="70" y1="46" x2="68" y2="40" stroke="#3d4358" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M60 40 h16" stroke="#3d4358" stroke-width="4.4" stroke-linecap="round"/>
+    <line x1="100" y1="46" x2="110" y2="40" stroke="#3d4358" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M104 40 q8 -4 14 2" stroke="#3d4358" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <!-- 牙盘与曲柄 -->
+    <g>
+      <circle cx="84" cy="72" r="5.4" fill="none" stroke="#3d4358" stroke-width="2.2"/>
+      <g stroke="#3d4358" stroke-width="2.2" stroke-linecap="round">
+        <line x1="84" y1="72" x2="84" y2="64"/>
+        <line x1="84" y1="72" x2="84" y2="80"/>
+        <animateTransform attributeName="transform" type="rotate" from="0 84 72" to="360 84 72" dur="0.9s" repeatCount="indefinite"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ================= 小猴 ================= -->
+  <g>
+    <!-- 尾巴（从头后/腰后卷出） -->
+    <path d="M64 50 C48 52 40 42 46 34 C50 28 56 31 53 36"
+          fill="none" stroke="#a9743f" stroke-width="4.6" stroke-linecap="round"/>
+    <!-- 后腿（深一点，在车架后） -->
+    <g stroke="#8f6134" stroke-width="6" stroke-linecap="round" fill="none">
+      <line x1="74" y1="56" x2="81" y2="66">
+        <animateTransform attributeName="transform" type="rotate" values="13 74 56;-11 74 56;13 74 56" dur="0.9s" repeatCount="indefinite"/>
+      </line>
+      <line x1="81" y1="66" x2="84" y2="76">
+        <animateTransform attributeName="transform" type="rotate" values="15 81 66;-9 81 66;15 81 66" dur="0.9s" repeatCount="indefinite"/>
+      </line>
+    </g>
+    <!-- 躯干（一个整体，前倾坐姿） -->
+    <path d="M70 52 C64 44 66 32 78 30 C88 29 90 40 87 50 C84 57 74 58 70 52 Z"
+          fill="#b07a4a"/>
+    <!-- 肚子浅色块（小一点，避免像第二只动物） -->
+    <ellipse cx="80" cy="45" rx="6.2" ry="7.4" fill="#d9b28a" opacity="0.75"/>
+    <!-- 前腿（亮一点，在前面） -->
+    <g stroke="#b07a4a" stroke-width="6" stroke-linecap="round" fill="none">
+      <line x1="78" y1="56" x2="84" y2="67">
+        <animateTransform attributeName="transform" type="rotate" values="-12 78 56;12 78 56;-12 78 56" dur="0.9s" repeatCount="indefinite"/>
+      </line>
+      <line x1="84" y1="67" x2="84" y2="77">
+        <animateTransform attributeName="transform" type="rotate" values="-14 84 67;10 84 67;-14 84 67" dur="0.9s" repeatCount="indefinite"/>
+      </line>
+    </g>
+    <!-- 手臂：肩→肘→车把，带弯曲，粗一点 -->
+    <path d="M80 34 C88 34 92 38 97 39" fill="none" stroke="#b07a4a" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M97 39 C102 40 105 41 107 42" fill="none" stroke="#a9743f" stroke-width="5.6" stroke-linecap="round"/>
+    <!-- 脖子 -->
+    <path d="M76 31 C76 28 78 26 80 26" fill="none" stroke="#b07a4a" stroke-width="7" stroke-linecap="round"/>
+    <!-- 头 -->
+    <g>
+      <circle cx="78" cy="21" r="12" fill="#c08a56"/>
+      <!-- 耳朵 -->
+      <circle cx="66.5" cy="19" r="4.4" fill="#c08a56"/><circle cx="66.5" cy="19" r="2.3" fill="#e9c9a8"/>
+      <circle cx="89.5" cy="19" r="4.4" fill="#c08a56"/><circle cx="89.5" cy="19" r="2.3" fill="#e9c9a8"/>
+      <!-- 脸盘 -->
+      <ellipse cx="79" cy="24" rx="8.6" ry="7.4" fill="#f6e2cc"/>
+      <!-- 眼睛 -->
+      <circle cx="75.4" cy="19.6" r="1.9" fill="#33261a"/><circle cx="83.2" cy="19.6" r="1.9" fill="#33261a"/>
+      <circle cx="76.0" cy="19.0" r="0.65" fill="#fff"/><circle cx="83.8" cy="19.0" r="0.65" fill="#fff"/>
+      <!-- 鼻子与嘴 -->
+      <ellipse cx="76.6" cy="23.2" rx="0.9" ry="0.7" fill="#8a5a34"/>
+      <ellipse cx="81.8" cy="23.2" rx="0.9" ry="0.7" fill="#8a5a34"/>
+      <path d="M75.5 26.6 q3.2 2.8 6.6 0" stroke="#8a5a34" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <!-- 呆毛 -->
+      <path d="M78 9.4 q2.2 -4.2 5.2 -2.4" stroke="#a9743f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
