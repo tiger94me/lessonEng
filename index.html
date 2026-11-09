@@ -714,7 +714,7 @@
 .esc-door.bad { background: #ffe3e0; border-color: #e0604f; color: #b03024; animation: monShake .3s; }
 /* ---------- 听力密室：小猴骑单车走钢丝进度 ---------- */
 .esc-prog { position: relative; height: 106px; margin: 6px 6px 12px; border-radius: 14px; overflow: hidden;
-  background: linear-gradient(180deg, #fff6e6 0%, #ffdfb4 58%, #f0bb83 100%);
+  background: #ffdcae;
   border: 1px solid #f0d3a8; box-shadow: 0 2px 10px rgba(180,130,60,.12); }
 .esc-prog .esc-prog-tent { position: absolute; left: 0; right: 0; top: 0; height: 46px;
   background: url(scenes/game/esc-tent.jpg) center top / cover; opacity: .92;
@@ -726,10 +726,10 @@
 .esc-prog .esc-post.r { right: 2%; }
 .esc-prog .esc-start { position: absolute; left: 2%; top: 56px; font-size: 18px; opacity: .8; }
 .esc-prog .esc-goal { position: absolute; right: 1%; top: 52px; font-size: 22px; }
-.esc-prog .esc-monkey { position: absolute; bottom: 21px; left: 5%; transform: translateX(-50%);
+.esc-prog .esc-monkey { position: absolute; bottom: 20px; left: 5%; transform: translateX(-50%);
   line-height: 1; white-space: nowrap; z-index: 3;
   transition: left .48s cubic-bezier(.3,.8,.3,1), transform .5s ease, opacity .4s; }
-.esc-prog .esc-rider { width: 64px; height: auto; display: block;
+.esc-prog .esc-rider { width: 92px; height: auto; display: block;
   filter: drop-shadow(0 3px 5px rgba(120,80,20,.35)); }
 .esc-prog .esc-monkey.ride { animation: escBob .5s ease-in-out infinite; }
 @keyframes escBob { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-2px); } }
