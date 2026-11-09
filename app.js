@@ -6536,9 +6536,12 @@ function gameEscapeStart() {
       '<div class="esc-head" id="gmEscHead"><button class="esc-play" id="gmEscPlay">🔊</button>' +
       '<span class="esc-hint">听听是哪句英文，点开对应的门</span></div>' +
       '<div class="esc-prog" id="gmEscProg">' +
+        '<div class="esc-prog-tent"></div>' +
         '<span class="esc-start">🏠</span><span class="esc-goal">🏁</span>' +
         '<div class="esc-rope"></div><span class="esc-post l"></span><span class="esc-post r"></span>' +
-        '<div class="esc-monkey ride" id="gmMonkey"><span>🐵</span><span class="esc-bike">🚲</span></div>' +
+        '<div class="esc-monkey ride" id="gmMonkey">' +
+          '<img class="esc-rider" src="scenes/game/esc-rider.png" alt="小猴骑车">' +
+        '</div>' +
         '<div class="esc-label" id="gmEscLabel">0 / ' + cfg.rooms + '</div>' +
       '</div>' +
       '<div class="esc-doors" id="gmDoors"></div>');
@@ -6562,7 +6565,7 @@ function escProgUpdate() {
   if (!e) return;
   const total = GAME.total || 1;
   const pct = Math.max(0, Math.min(1, (e.solved || 0) / total));
-  const left = 2 + pct * 94;                 /* 2% → 96% */
+  const left = 5 + pct * 90;                 /* 5% → 95%，避免贴纸被左右边缘裁掉 */
   if (mk) {
     mk.style.left = left + "%";
     mk.classList.toggle("ride", !!e.onRope && pct < 1);
