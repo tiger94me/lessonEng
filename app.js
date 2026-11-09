@@ -6540,7 +6540,10 @@ function gameEscapeStart() {
         '<span class="esc-start">🏠</span><span class="esc-goal">🏁</span>' +
         '<div class="esc-rope"></div><span class="esc-post l"></span><span class="esc-post r"></span>' +
         '<div class="esc-monkey ride" id="gmMonkey">' +
-          '<img class="esc-rider" src="scenes/game/esc-rider.webp" alt="小猴骑车">' +
+          '<picture class="esc-rider-pic">' +
+            '<source srcset="scenes/game/esc-rider.webp" type="image/webp">' +
+            '<img class="esc-rider" src="scenes/game/esc-rider.png" alt="小猴骑车">' +
+          '</picture>' +
         '</div>' +
         '<div class="esc-label" id="gmEscLabel">0 / ' + cfg.rooms + '</div>' +
       '</div>' +
