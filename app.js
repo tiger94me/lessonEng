@@ -6539,11 +6539,9 @@ function gameEscapeStart() {
         '<div class="esc-prog-tent"></div>' +
         '<span class="esc-start">🏠</span><span class="esc-goal">🏁</span>' +
         '<div class="esc-rope"></div><span class="esc-post l"></span><span class="esc-post r"></span>' +
+        '<div class="esc-track"></div><div class="esc-fill" id="gmEscFill"></div>' +
         '<div class="esc-monkey ride" id="gmMonkey">' +
-          '<picture class="esc-rider-pic">' +
-            '<source srcset="scenes/game/esc-rider.webp" type="image/webp">' +
-            '<img class="esc-rider" src="scenes/game/esc-rider.png" alt="小猴骑车">' +
-          '</picture>' +
+          '<div class="esc-rider" role="img" aria-label="小猴骑车"></div>' +
         '</div>' +
         '<div class="esc-label" id="gmEscLabel">0 / ' + cfg.rooms + '</div>' +
       '</div>' +
@@ -6574,6 +6572,8 @@ function escProgUpdate() {
     mk.classList.toggle("ride", !!e.onRope && pct < 1);
   }
   if (lb) lb.textContent = (e.solved || 0) + " / " + total;
+  const fill = $("#gmEscFill");
+  if (fill) fill.style.width = (pct * 94) + "%";
 }
 /* 答错：小猴从钢丝上掉下去 */
 function escMonkeyFall() {

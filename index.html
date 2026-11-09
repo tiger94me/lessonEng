@@ -719,19 +719,28 @@
 .esc-prog .esc-prog-tent { position: absolute; left: 0; right: 0; top: 0; height: 46px;
   background: url(scenes/game/esc-tent.jpg) center top / cover; opacity: .92;
   -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
-.esc-prog .esc-rope { position: absolute; left: 2%; right: 2%; top: 78px; height: 4px; border-radius: 2px;
+.esc-prog .esc-rope { position: absolute; left: 2%; right: 2%; top: 78px; height: 4px; border-radius: 2px; z-index: 2;
   background: repeating-linear-gradient(90deg, #a8874f 0 8px, #dcc48f 8px 16px); box-shadow: 0 1px 0 #fff6 inset; }
 .esc-prog .esc-post { position: absolute; top: 64px; width: 8px; height: 26px; background: #9a7b4f; border-radius: 2px; }
 .esc-prog .esc-post.l { left: 2%; }
 .esc-prog .esc-post.r { right: 2%; }
-.esc-prog .esc-start { position: absolute; left: 2%; top: 56px; font-size: 18px; opacity: .8; }
+.esc-prog .esc-start { position: absolute; left: 2%; top: 34px; font-size: 18px; opacity: .85; }
 .esc-prog .esc-goal { position: absolute; right: 1%; top: 52px; font-size: 22px; }
 .esc-prog .esc-monkey { position: absolute; bottom: 20px; left: 5%; transform: translateX(-50%);
   line-height: 1; white-space: nowrap; z-index: 3;
   transition: left .48s cubic-bezier(.3,.8,.3,1), transform .5s ease, opacity .4s; }
-.esc-prog .esc-rider-pic { display: block; line-height: 0; }
-.esc-prog .esc-rider { width: 92px; height: auto; display: block;
+.esc-prog .esc-track { position: absolute; left: 2%; right: 2%; top: 77px; height: 7px; border-radius: 4px;
+  background: rgba(255,255,255,.5); box-shadow: inset 0 1px 2px rgba(150,100,40,.16); z-index: 0; }
+.esc-prog .esc-fill { position: absolute; left: 2%; top: 76px; height: 8px; width: 0%; border-radius: 4px;
+  background: linear-gradient(90deg, #ffc46b, #ff8c42); opacity: .9; z-index: 1;
+  transition: width .45s cubic-bezier(.3,.8,.3,1); }
+/* 骑手：24 帧精灵图 + steps 动画，全平台都能动（不依赖 WebP） */
+.esc-prog .esc-rider { width: 92px; height: 55px; display: block;
+  background-image: url(scenes/game/esc-rider-sheet.png);
+  background-size: 2208px 55px; background-repeat: no-repeat;
+  animation: escGallop 2s steps(24) infinite;
   filter: drop-shadow(0 3px 5px rgba(120,80,20,.35)); }
+@keyframes escGallop { from { background-position: 0 0; } to { background-position: -2208px 0; } }
 .esc-prog .esc-monkey.ride { animation: escBob .5s ease-in-out infinite; }
 @keyframes escBob { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-2px); } }
 .esc-prog .esc-monkey.fall { transform: translateX(-50%) translateY(48px) rotate(-70deg); opacity: .3;
