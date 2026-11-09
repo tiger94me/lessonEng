@@ -68,6 +68,7 @@ const S = {
   voiceMode: "auto",
   showZh: true,
   unit: "unit3",    // 当前内置单元：unit1 / unit2 / unit3 / unit4
+  monDir: "mix",    // 消灭怪兽出题方向：zh2en 中→英 / en2zh 英→中 / mix 混合
   custom: null,     // 自定义课文模型
   customCache: null, // 切回内置时暂存的自定义课文
   quiz: null,       // 当前测验
@@ -465,6 +466,7 @@ function loadSettings() {
   if (s.voiceMode) { S.voiceMode = s.voiceMode; TTS.mode = s.voiceMode; }
   /* 上次学的是哪个单元（Unit 3 / Unit 4） */
   if (s.unit === "unit1" || s.unit === "unit2" || s.unit === "unit3" || s.unit === "unit4") S.unit = s.unit;
+  if (s.monDir === "zh2en" || s.monDir === "en2zh" || s.monDir === "mix") S.monDir = s.monDir;
 }
 
 /* ---------- 课文模型 ---------- */
@@ -5427,6 +5429,13 @@ function renderGameTab() {
          '<b>' + c.label + '</b><span>' + sub + '</span></button>';
   });
   h += '</div>';
+  if (isMonster) {
+    const D = S.monDir || "mix";
+    h += '<div class="gm-mdir"><span class="gm-mdir-t">出题方向</span>' +
+         [["zh2en", "中 → 英"], ["en2zh", "英 → 中"], ["mix", "混合"]].map(function (x) {
+           return '<button class="gm-mdir-btn' + (D === x[0] ? " on" : "") + '" data-mdir="' + x[0] + '">' + x[1] + '</button>';
+         }).join("") + '</div>';
+  }
   h += '<div class="gm-tip">' + esc(diff.tip) + '</div>';
   if (best && best.plays) {
     h += '<div class="gm-best">🏆 最好成绩：' + (best.score || 0) + ' 分' +
@@ -5483,6 +5492,13 @@ function renderGameTab() {
   if (mwt) mwt.onclick = function () { const d = $("#monWrongDetail"); if (d) d.classList.toggle("hidden"); };
   const mwc = $("#monWrongClear");
   if (mwc) mwc.onclick = function () { monWrongClear(); monAch("allwrong"); renderGameTab(); };
+  $all("[data-mdir]", view).forEach(function (b) {
+    b.onclick = function () {
+      S.monDir = b.getAttribute("data-mdir");
+      saveJSON(K_SETTINGS, { rate: S.rate, autoSpeak: S.autoSpeak, voiceMode: S.voiceMode, unit: S.unit, monDir: S.monDir });
+      renderGameTab();
+    };
+  });
   $("#gmStart").onclick = function () { gameStart(); };
   $("#gmShuffle").onclick = function () { gameShuffle(); };
   $("#gmQuit").onclick = function () { gameQuit(); };
@@ -6291,9 +6307,24 @@ function monSpawnBatch() {
   mo.items = opts.map(function (w, i) {
     return { word: w, lane: i, lanes: opts.length, xp: (i + 0.5) / opts.length * 100, y: -20 - Math.random() * 30, dead: false };
   });
+  /* 出题方向：中→英 / 英→中 / 混合 */
+  const dir = (S.monDir === "mix") ? (Math.random() < 0.5 ? "zh2en" : "en2zh") : (S.monDir || "zh2en");
+  mo.dir = dir;
   const pr = $("#gmPrompt");
-  if (pr) pr.innerHTML = '<span class="mon-ask">消灭它：</span><b>' + esc(target.zh) + '</b>' +
-                         '<span class="mon-coin" id="gmCoin">🪙 ' + mo.coins + '</span>';
+  if (pr) {
+    if (dir === "en2zh") {
+      pr.innerHTML = '<span class="mon-ask">听单词，选中文：</span>' +
+                     '<button class="mon-speak" id="gmMonSpeak" title="再听一遍">🔊</button> ' +
+                     '<b class="mon-en">' + esc(target.en) + '</b>' +
+                     '<span class="mon-coin" id="gmCoin">🪙 ' + mo.coins + '</span>';
+      const sp = $("#gmMonSpeak");
+      if (sp) sp.onclick = function () { speakWordOrPlay(target.en); };
+      setTimeout(function () { if (GAME.mo === mo && !mo.finished) speakWordOrPlay(target.en); }, 120);
+    } else {
+      pr.innerHTML = '<span class="mon-ask">消灭它：</span><b>' + esc(target.zh) + '</b>' +
+                     '<span class="mon-coin" id="gmCoin">🪙 ' + mo.coins + '</span>';
+    }
+  }
   monRenderField();
   monLoopStart();
 }
@@ -6315,8 +6346,9 @@ function monRenderField() {
     d.style.left = "calc(" + it.xp + "% - 60px)";
     if (it.sprite == null) it.sprite = idx % MON_SPRITES.length;
     /* 小怪兽图标 + 单词分开排：图标在上、很小，绝不压住单词 */
+    const label = (mo.dir === "en2zh") ? (it.word.zh || it.word.en) : it.word.en;
     d.innerHTML = '<img class="mon-sprite" alt="" src="' + MON_SPRITES[it.sprite % MON_SPRITES.length] + '">' +
-                  '<span class="mon-word">' + esc(it.word.en) + '</span>';
+                  '<span class="mon-word' + (mo.dir === "en2zh" ? " mon-word-zh" : "") + '">' + esc(label) + '</span>';
     d.onclick = function () { monHit(it); };
     it.el = d;
     field.appendChild(d);
