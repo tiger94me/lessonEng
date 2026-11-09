@@ -5261,6 +5261,62 @@ const gameSfx = {
   tick: function () { gameBeep([880], 0.06, "square", 0.06); }
 };
 
+/* ---- 怪兽音效：频率滑音的通用发声 ---- */
+function gameRamp(f0, f1, dur, type, vol) {
+  if (!GAME.sound) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    gameBeep.ctx = gameBeep.ctx || new AC();
+    const ctx = gameBeep.ctx;
+    if (ctx.state === "suspended") ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine";
+    const t0 = ctx.currentTime;
+    o.frequency.setValueAtTime(f0, t0);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.14, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  } catch (e) {}
+}
+/* 怪兽被打爆：低沉嚎叫（两声下滑） */
+gameSfx.monsterDie = function () {
+  gameRamp(360, 70, 0.5, "sawtooth", 0.18);
+  setTimeout(function () { gameRamp(200, 55, 0.32, "square", 0.12); }, 130);
+};
+/* 点错：怪兽得意的坏笑（上扬的短促音阶） */
+gameSfx.taunt = function () {
+  [0, 130, 260, 400].forEach(function (d, i) {
+    setTimeout(function () { gameBeep([i % 2 ? 300 : 440], 0.1, "square", 0.12); }, d);
+  });
+};
+/* 炮弹爆炸 */
+gameSfx.boom = function () { gameRamp(150, 40, 0.3, "triangle", 0.2); };
+
+/* ---- 怪兽形象：6 只小怪（内联 SVG，离线可用，图标很小不挡单词）---- */
+function monSpriteSvg(i) {
+  const P = [["#8b5cf6", "#c4b5fd", "#3b0764"], ["#ef4444", "#fca5a5", "#7f1d1d"],
+             ["#22c55e", "#86efac", "#14532d"], ["#f59e0b", "#fcd34d", "#78350f"],
+             ["#06b6d4", "#67e8f9", "#164e63"], ["#ec4899", "#f9a8d4", "#831843"]];
+  const c = P[i % P.length];
+  const horn = (i % 3 === 0) ? "" :
+    '<path d="M18 20 l-5 -10 l10 4 z" fill="' + c[1] + '"/><path d="M46 20 l5 -10 l-10 4 z" fill="' + c[1] + '"/>';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + horn +
+    '<ellipse cx="32" cy="40" rx="22" ry="19" fill="' + c[0] + '"/>' +
+    '<ellipse cx="32" cy="45" rx="15" ry="11" fill="' + c[1] + '" opacity=".55"/>' +
+    '<circle cx="24" cy="33" r="6.5" fill="#fff"/><circle cx="40" cy="33" r="6.5" fill="#fff"/>' +
+    '<circle cx="25" cy="34" r="3" fill="' + c[2] + '"/><circle cx="41" cy="34" r="3" fill="' + c[2] + '"/>' +
+    '<path d="M22 46 q10 8 20 0" stroke="' + c[2] + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+    '<path d="M26 46 l0 6 M31 48 l0 6 M36 48 l0 6 M41 46 l0 6" stroke="#fff" stroke-width="2"/>' +
+    '<ellipse cx="15" cy="55" rx="6" ry="4" fill="' + c[0] + '"/><ellipse cx="49" cy="55" rx="6" ry="4" fill="' + c[0] + '"/>' +
+    '</svg>';
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+const MON_SPRITES = [0, 1, 2, 3, 4, 5].map(monSpriteSvg);
+
 function gameBest() {
   const g = loadJSON(K_GAME, null);
   return (g && g.best) ? g.best : {};
@@ -6153,11 +6209,11 @@ function monWrongClear() { loadMon(); MON.wrong = {}; saveMon(); }
 /* ==================== 单词消灭怪兽 ==================== */
 const MON_DIFF = {
   easy:   { key: "easy",   label: "简单", speed: 42, options: 3, lives: 0, time: 0,  total: 12,
-            tip: "每轮一个中文小怪兽，点它对应的英文泡泡把它消灭。慢慢掉，不计时。" },
+            tip: "每轮一群小怪兽扛着单词掉下来，看清上方中文，点对那个单词，大炮就会轰掉它。慢慢掉，不计时。" },
   normal: { key: "normal", label: "普通", speed: 62, options: 4, lives: 3, time: 0,  total: 16,
-            tip: "掉得更快，有 3 条命：漏掉正确泡泡或点错都会扣命。" },
+            tip: "掉得更快，有 3 条命：漏掉正确那个或点错都会扣命。" },
   hard:   { key: "hard",   label: "困难", speed: 88, options: 5, lives: 2, time: 90, total: 20,
-            tip: "飞快！90 秒限时，只允许错 2 次。看仔细再点。" }
+            tip: "飞快！90 秒限时，只允许错 2 次。看仔细再开炮。" }
 };
 function monPool() {
   const m = currentModel();
@@ -6213,6 +6269,7 @@ function monHud() {
 function monSpawnBatch() {
   const mo = GAME.mo;
   if (!mo || mo.finished) return;
+  GAME.lock = false;
   const cfg = mo.cfg;
   if (mo.batch >= GAME.total) { monsterFinish(true); return; }
   if (cfg.lives && GAME.lives <= 0) { monsterFinish(false); return; }
@@ -6245,18 +6302,71 @@ function monRenderField() {
   const mo = GAME.mo;
   if (!field || !mo) return;
   mo.fieldH = field.clientHeight || 320;
-  field.innerHTML = "";
-  mo.items.forEach(function (it) {
+  /* 底部大炮（每个批次重画一次，位置固定在正下方中央） */
+  field.innerHTML =
+    '<div class="mon-cannon" id="monCannon">' +
+      '<i class="mon-base"></i><i class="mon-barrel" id="monBarrel"></i><i class="mon-wheel"></i>' +
+    '</div>';
+  mo.items.forEach(function (it, idx) {
+    if (it.dead) return;
     const d = document.createElement("div");
-    d.className = "mon-bubble";
-    d.setAttribute("data-idx", String(mo.items.indexOf(it)));
+    d.className = "mon-item";
+    d.setAttribute("data-idx", String(idx));
     d.style.left = "calc(" + it.xp + "% - 60px)";
-    d.innerHTML = '<span>' + esc(it.word.en) + '</span>';
+    if (it.sprite == null) it.sprite = idx % MON_SPRITES.length;
+    /* 小怪兽图标 + 单词分开排：图标在上、很小，绝不压住单词 */
+    d.innerHTML = '<img class="mon-sprite" alt="" src="' + MON_SPRITES[it.sprite % MON_SPRITES.length] + '">' +
+                  '<span class="mon-word">' + esc(it.word.en) + '</span>';
     d.onclick = function () { monHit(it); };
     it.el = d;
     field.appendChild(d);
   });
   monPaint();
+}
+/* 开炮：把炮弹从炮口射向目标，命中处爆炸 */
+function monFireAt(it) {
+  return new Promise(function (resolve) {
+    const field = $("#gmField"), cannon = $("#monCannon"), barrel = $("#monBarrel");
+    if (!field || !cannon || !it.el) { resolve(); return; }
+    const fr = field.getBoundingClientRect();
+    const cr = cannon.getBoundingClientRect();
+    const tr = it.el.getBoundingClientRect();
+    const mx = cr.left + cr.width / 2 - fr.left;
+    const my = cr.top + 16 - fr.top;                 /* 炮口位置 */
+    const tx = tr.left + tr.width / 2 - fr.left;
+    const ty = tr.top + tr.height * 0.45 - fr.top;   /* 瞄向气泡中部 */
+    const ang = Math.atan2(tx - mx, my - ty) * 180 / Math.PI;  /* 0=向上 */
+    if (barrel) barrel.style.transform = "translateX(-50%) rotate(" + Math.max(-72, Math.min(72, ang)) + "deg)";
+    const shell = document.createElement("i");
+    shell.className = "mon-shell";
+    shell.style.left = mx + "px"; shell.style.top = my + "px";
+    field.appendChild(shell);
+    void shell.offsetWidth;                           /* 触发一次回流，让过渡生效 */
+    shell.style.transform = "translate(" + (tx - mx) + "px," + (ty - my) + "px)";
+    setTimeout(function () {
+      if (shell.parentNode) shell.parentNode.removeChild(shell);
+      monBoom(tx, ty);
+      gameSfx.boom();
+      resolve();
+    }, 280);
+  });
+}
+function monBoom(x, y, label) {
+  const field = $("#gmField");
+  if (!field) return;
+  const b = document.createElement("i");
+  b.className = "mon-boom";
+  b.style.left = x + "px"; b.style.top = y + "px";
+  field.appendChild(b);
+  setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 520);
+  if (label) {
+    const f = document.createElement("i");
+    f.className = "mon-float";
+    f.textContent = label;
+    f.style.left = (x + 10) + "px"; f.style.top = y + "px";
+    field.appendChild(f);
+    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 760);
+  }
 }
 function monPaint() {
   const mo = GAME.mo;
@@ -6300,35 +6410,49 @@ function monLoopStart() {
 }
 function monHit(it) {
   const mo = GAME.mo;
-  if (!mo || mo.finished || it.dead) return;
+  if (!mo || mo.finished || it.dead || GAME.lock) return;
   if (it.word.en === mo.correct.en) {
-    it.dead = true;
-    mo.hits++;
-    GAME.combo++;
-    if (GAME.combo > GAME.bestCombo) GAME.bestCombo = GAME.combo;
-    if (GAME.combo > MON.bestCombo) { MON.bestCombo = GAME.combo; saveMon(); }
-    const gain = 10 + Math.min(10, GAME.combo) * 2;
-    GAME.score += gain;
-    mo.coins += 10;
-    MON.kills++;
-    monAddCoins(10);
-    monAddExp(6);
-    if (MON.kills >= 50) monAch("kill50");
-    if (GAME.combo >= 10) monAch("combo10");
-    gameSfx.good();
-    if (it.el) { it.el.classList.add("pop"); }
-    if (it.el) { it.el.textContent = "+" + gain; }
-    monHud();
-    if (mo.batch >= GAME.total) { setTimeout(function () { monsterFinish(true); }, 320); return; }
-    setTimeout(function () { if (GAME.mo === mo && !mo.finished) monSpawnBatch(); }, 320);
+    /* 命中正确：先开炮→炮弹飞到怪兽处爆炸→死亡嚎叫，再记分/下一批 */
+    GAME.lock = true;
+    monFireAt(it).then(function () {
+      if (GAME.mo !== mo || mo.finished) { GAME.lock = false; return; }
+      it.dead = true;
+      mo.hits++;
+      GAME.combo++;
+      if (GAME.combo > GAME.bestCombo) GAME.bestCombo = GAME.combo;
+      if (GAME.combo > MON.bestCombo) { MON.bestCombo = GAME.combo; saveMon(); }
+      const gain = 10 + Math.min(10, GAME.combo) * 2;
+      GAME.score += gain;
+      mo.coins += 10;
+      MON.kills++;
+      monAddCoins(10);
+      monAddExp(6);
+      if (MON.kills >= 50) monAch("kill50");
+      if (GAME.combo >= 10) monAch("combo10");
+      gameSfx.monsterDie();
+      if (it.el) {
+        const r = it.el.getBoundingClientRect(), fr = $("#gmField").getBoundingClientRect();
+        monBoom(r.left + r.width / 2 - fr.left, r.top + r.height * 0.45 - fr.top, "+" + gain);
+        it.el.classList.add("dead");
+        setTimeout(function () { if (it.el && it.el.parentNode) it.el.parentNode.removeChild(it.el); }, 200);
+      }
+      monHud();
+      GAME.lock = false;
+      if (mo.batch >= GAME.total) { setTimeout(function () { monsterFinish(true); }, 420); return; }
+      setTimeout(function () { if (GAME.mo === mo && !mo.finished) monSpawnBatch(); }, 460);
+    });
   } else {
+    /* 点错：怪兽得意坏笑 */
     mo.wrongs++;
     GAME.combo = 0;
     monWrongAdd(it.word);
     monAddCoins(-5);
     mo.coins = Math.max(0, mo.coins - 5);
-    gameSfx.lose();
-    if (it.el) { it.el.classList.add("bad"); setTimeout(function () { if (it.el) it.el.classList.remove("bad"); }, 320); }
+    gameSfx.taunt();
+    if (it.el) {
+      it.el.classList.add("bad");
+      setTimeout(function () { if (it.el) it.el.classList.remove("bad"); }, 380);
+    }
     if (mo.cfg.lives) GAME.lives = Math.max(0, GAME.lives - 1);
     monHud();
     if (mo.cfg.lives && GAME.lives <= 0) { monsterFinish(false); }

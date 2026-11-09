@@ -722,13 +722,37 @@
 .mon-field { position: relative; height: 320px; overflow: hidden; border-radius: 16px;
   background: linear-gradient(180deg, #eaf3ff 0%, #dfeaff 60%, #d7e4fb 100%);
   border: 1px solid #cbd9f5; }
-.mon-bubble { position: absolute; top: 0; width: 120px; padding: 12px 6px; text-align: center;
-  border-radius: 16px; background: #fff; border: 2px solid #b9cdf3; color: #24324f;
-  font-size: 16px; font-weight: 700; cursor: pointer; user-select: none;
-  box-shadow: 0 4px 12px rgba(40,70,140,.14); will-change: transform; transition: background .12s, border-color .12s; }
-.mon-bubble:active { transform-origin: center; }
-.mon-bubble.pop { background: #d9f7d0; border-color: #56b74a; color: #2f7d22; }
-.mon-bubble.bad { background: #ffe0dd; border-color: #e0604f; color: #b03024; animation: monShake .3s; }
+.mon-item { position: absolute; top: 0; width: 120px; text-align: center; cursor: pointer;
+  user-select: none; will-change: transform; z-index: 3; transition: opacity .18s; }
+.mon-item .mon-sprite { width: 42px; height: 42px; display: block; margin: 0 auto 2px; pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(40,70,140,.18)); }
+.mon-item .mon-word { display: inline-block; max-width: 118px; padding: 5px 10px; border-radius: 12px;
+  background: #fff; border: 2px solid #b9cdf3; color: #24324f; font-size: 15px; font-weight: 700;
+  box-shadow: 0 3px 10px rgba(40,70,140,.12); word-break: break-word; }
+.mon-item.dead { opacity: 0; }
+.mon-item.bad { animation: monShake .34s; }
+.mon-item.bad .mon-word { background: #ffe0dd; border-color: #e0604f; color: #b03024; }
+.mon-item.bad .mon-sprite { animation: monTaunt .42s; }
+@keyframes monTaunt { 0%,100%{transform:rotate(0)} 30%{transform:rotate(-13deg) scale(1.12)} 70%{transform:rotate(13deg) scale(1.12)} }
+.mon-cannon { position: absolute; left: 50%; bottom: 2px; width: 78px; height: 66px;
+  transform: translateX(-50%); z-index: 2; pointer-events: none; }
+.mon-cannon .mon-base { position: absolute; left: 50%; bottom: 0; width: 54px; height: 30px; transform: translateX(-50%);
+  background: radial-gradient(circle at 50% 25%, #6b7ba0, #2c3557); border-radius: 14px; }
+.mon-cannon .mon-barrel { position: absolute; left: 50%; bottom: 22px; width: 14px; height: 38px;
+  background: linear-gradient(#7d8db0, #3a4763); border-radius: 7px; transform-origin: 50% 100%;
+  transform: translateX(-50%) rotate(0deg); transition: transform .14s ease; }
+.mon-cannon .mon-wheel { position: absolute; left: 50%; bottom: -3px; width: 16px; height: 16px; transform: translateX(-50%);
+  background: #20283d; border-radius: 50%; box-shadow: -17px 0 0 #20283d, 17px 0 0 #20283d; }
+.mon-shell { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; z-index: 6;
+  background: radial-gradient(circle at 35% 30%, #fff2b0, #f59e0b 60%, #b45309); box-shadow: 0 0 8px #fbbf24;
+  transition: transform .28s cubic-bezier(.2,.7,.2,1); pointer-events: none; }
+.mon-boom { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; z-index: 6;
+  background: radial-gradient(circle, #fff6c2, #fb923c 55%, rgba(239,68,68,0) 72%); pointer-events: none;
+  animation: monBoom .5s ease-out forwards; }
+@keyframes monBoom { 0%{transform:scale(.4); opacity:1} 70%{transform:scale(3.2); opacity:.9} 100%{transform:scale(4.2); opacity:0} }
+.mon-float { position: absolute; z-index: 7; font-weight: 800; color: #1e7d45; font-size: 15px;
+  pointer-events: none; animation: monFloat .72s ease-out forwards; }
+@keyframes monFloat { 0%{opacity:0; transform:translateY(0)} 20%{opacity:1} 100%{opacity:0; transform:translateY(-34px)} }
 @keyframes monShake { 0%,100%{margin-left:0} 25%{margin-left:-6px} 75%{margin-left:6px} }
 .gm-pet-line { text-align: center; font-size: 13px; color: #6a5acd; margin-top: 6px; }
 
@@ -899,10 +923,10 @@ For Duoduo, Tutu is his best and only friend. He wants to play with Tutu, but Tu
     if (e && e.message) window.__bootFails.push(String(e.message));
   }, true);
 </script>
-<script src="audio/manifest.js?v=20261108b"></script>
-<script src="data.js?v=20261108b"></script>
-<script src="units.js?v=20261108b"></script>
-<script src="app.js?v=20261108b"></script>
+<script src="audio/manifest.js?v=20261109a"></script>
+<script src="data.js?v=20261109a"></script>
+<script src="units.js?v=20261109a"></script>
+<script src="app.js?v=20261109a"></script>
 <script>
   /* 兜底：script 出错或初始化失败时，页面不能只剩一个头 */
   function __bootFail(msg) {
