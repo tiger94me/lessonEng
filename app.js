@@ -6512,13 +6512,15 @@ function gameEscapeStart() {
   const cfg = ESC_DIFF[GAME.diff] || ESC_DIFF.normal;
   const pool = escPool();
   if (pool.length < 3) { toast("词汇太少，先去管理页上传课文吧"); return; }
+  escCleanup();                 /* 清掉上一局残留的密室/进度条，避免叠加 */
   loadMon();
   GAME.bg = gameNextBg();
   GAME.score = 0; GAME.combo = 0; GAME.bestCombo = 0;
   GAME.lives = cfg.lives || 0; GAME.timeLeft = cfg.time || 0;
   GAME.total = cfg.rooms; GAME.startedAt = Date.now();
   GAME.running = true; GAME.lock = false;
-  GAME.esc = { cfg: cfg, room: 0, target: null, done: false, doorOpen: false, playedOnce: false };
+  GAME.esc = { cfg: cfg, room: 0, target: null, done: false, doorOpen: false, playedOnce: false,
+               solved: 0, onRope: true };
   $("#gmSetup").classList.add("hidden");
   $("#gmBoardWrap").classList.remove("hidden");
   $("#gmResult").classList.add("hidden");
@@ -6533,9 +6535,16 @@ function gameEscapeStart() {
     stage.insertAdjacentHTML("afterbegin",
       '<div class="esc-head" id="gmEscHead"><button class="esc-play" id="gmEscPlay">🔊</button>' +
       '<span class="esc-hint">听听是哪句英文，点开对应的门</span></div>' +
+      '<div class="esc-prog" id="gmEscProg">' +
+        '<span class="esc-start">🏠</span><span class="esc-goal">🏁</span>' +
+        '<div class="esc-rope"></div><span class="esc-post l"></span><span class="esc-post r"></span>' +
+        '<div class="esc-monkey ride" id="gmMonkey"><span>🐵</span><span class="esc-bike">🚲</span></div>' +
+        '<div class="esc-label" id="gmEscLabel">0 / ' + cfg.rooms + '</div>' +
+      '</div>' +
       '<div class="esc-doors" id="gmDoors"></div>');
   }
   escHud();
+  escProgUpdate();
   const pb = $("#gmEscPlay");
   if (pb) pb.onclick = function () { escPlay(); };
   escNextRoom();
@@ -6546,6 +6555,39 @@ function escHud() {
   if (gs) gs.textContent = GAME.score;
   if (gl) gl.textContent = Math.max(0, GAME.total - (GAME.esc ? GAME.esc.room : 0));
   if (gl2) gl2.textContent = GAME.lives > 0 ? "❤".repeat(GAME.lives) : "∞";
+}
+/* 小猴骑单车走钢丝：进度 = 已答对题数 / 总题数 */
+function escProgUpdate() {
+  const e = GAME.esc, mk = $("#gmMonkey"), lb = $("#gmEscLabel");
+  if (!e) return;
+  const total = GAME.total || 1;
+  const pct = Math.max(0, Math.min(1, (e.solved || 0) / total));
+  const left = 2 + pct * 94;                 /* 2% → 96% */
+  if (mk) {
+    mk.style.left = left + "%";
+    mk.classList.toggle("ride", !!e.onRope && pct < 1);
+  }
+  if (lb) lb.textContent = (e.solved || 0) + " / " + total;
+}
+/* 答错：小猴从钢丝上掉下去 */
+function escMonkeyFall() {
+  const mk = $("#gmMonkey");
+  if (!mk) return;
+  mk.classList.remove("ride", "climb");
+  mk.classList.add("fall");
+  setTimeout(function () { if (mk && GAME.esc && !GAME.esc.onRope) mk.classList.add("gone"); }, 600);
+}
+/* 答对后：小猴从下面爬回钢丝，继续前进 */
+function escMonkeyBack() {
+  const e = GAME.esc, mk = $("#gmMonkey");
+  if (!e || !mk) return;
+  e.onRope = true;
+  mk.classList.remove("gone", "fall");
+  mk.classList.add("climb");
+  setTimeout(function () {
+    if (mk) mk.classList.remove("climb");
+    escProgUpdate();
+  }, 500);
 }
 function escNextRoom() {
   const e = GAME.esc;
@@ -6601,9 +6643,20 @@ function escPick(w, el) {
     el.classList.add("open");
     el.innerHTML = '<span class="esc-door-open">🚪</span><span class="esc-door-w">' + esc(w.en) + '</span>';
     gameSfx.good();
+    /* 进度：答对 +1，小猴前进；若刚掉下去就先爬回钢丝 */
+    e.solved = (e.solved || 0) + 1;
+    if (!e.onRope) escMonkeyBack(); else escProgUpdate();
     escHud();
-    if (e.room >= GAME.total) { setTimeout(function () { escapeFinish(true); }, 420); return; }
-    setTimeout(function () { if (GAME.esc === e && !e.done) escNextRoom(); }, 520);
+    if (e.room >= GAME.total) {
+      /* 最后一题：确保小猴骑到终点，再结算 */
+      setTimeout(function () {
+        if (!e.onRope) { e.onRope = true; const mk = $("#gmMonkey"); if (mk) mk.classList.remove("gone", "fall", "climb"); }
+        escProgUpdate();
+        setTimeout(function () { escapeFinish(true); }, 520);
+      }, 420);
+      return;
+    }
+    setTimeout(function () { if (GAME.esc === e && !e.done) escNextRoom(); }, 560);
   } else {
     GAME.combo = 0;
     monWrongAdd(w);
@@ -6611,6 +6664,8 @@ function escPick(w, el) {
     gameSfx.lose();
     el.classList.add("bad");
     setTimeout(function () { el.classList.remove("bad"); }, 350);
+    /* 答错：小猴掉下钢丝 */
+    if (e.onRope) { e.onRope = false; escMonkeyFall(); }
     if (e.cfg.lives) GAME.lives = Math.max(0, GAME.lives - 1);
     escHud();
     if (e.cfg.lives && GAME.lives <= 0) escapeFinish(false);
@@ -6652,6 +6707,7 @@ function escCleanup() {
   if (stage) {
     stage.classList.remove("escape");
     const hd = $("#gmEscHead"); if (hd) hd.remove();
+    const pg = $("#gmEscProg"); if (pg) pg.remove();
     const dd = $("#gmDoors"); if (dd) dd.remove();
   }
   GAME.esc = null;
