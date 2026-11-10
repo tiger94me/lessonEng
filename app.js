@@ -6540,6 +6540,11 @@ function escPool() {
   const m = currentModel();
   return (m.words || []).filter(function (w) { return w.en; });
 }
+/* 听力密室的门上显示「中文释义（带词性）」，没有释义才退回英文单词 */
+function escLabelOf(w) {
+  if (w && w.zh) return (w.pos ? w.pos + " " : "") + w.zh;
+  return (w && w.en) || "";
+}
 function gameEscapeStart() {
   const cfg = ESC_DIFF[GAME.diff] || ESC_DIFF.normal;
   const pool = escPool();
@@ -6566,7 +6571,7 @@ function gameEscapeStart() {
     stage.classList.add("escape");
     stage.insertAdjacentHTML("afterbegin",
       '<div class="esc-head" id="gmEscHead"><button class="esc-play" id="gmEscPlay">🔊</button>' +
-      '<span class="esc-hint">听听是哪句英文，点开对应的门</span></div>' +
+      '<span class="esc-hint">听一听，点开写着它意思的那扇门</span></div>' +
       '<div class="esc-prog" id="gmEscProg">' +
         '<div class="esc-prog-tent"></div>' +
         '<span class="esc-start">🏠</span><span class="esc-goal">🏁</span>' +
@@ -6652,7 +6657,7 @@ function escNextRoom() {
     const d = document.createElement("button");
     d.className = "esc-door";
     d.setAttribute("data-idx", String(i));
-    d.innerHTML = '<span class="esc-door-n">' + (i + 1) + '</span><span class="esc-door-w">' + esc(w.en) + '</span>';
+    d.innerHTML = '<span class="esc-door-n">' + (i + 1) + '</span><span class="esc-door-w' + (w.zh ? ' esc-door-zh' : '') + '">' + esc(escLabelOf(w)) + '</span>';
     d.onclick = function () { escPick(w, d); };
     doors.appendChild(d);
   });
@@ -6679,7 +6684,7 @@ function escPick(w, el) {
     GAME.score += gain;
     monAddCoins(8); monAddExp(5);
     el.classList.add("open");
-    el.innerHTML = '<span class="esc-door-open">🚪</span><span class="esc-door-w">' + esc(w.en) + '</span>';
+    el.innerHTML = '<span class="esc-door-open">🚪</span><span class="esc-door-w' + (w.zh ? ' esc-door-zh' : '') + '">' + esc(escLabelOf(w)) + '</span>';
     gameSfx.good();
     /* 进度：答对 +1，小猴前进；若刚掉下去就先爬回钢丝 */
     e.solved = (e.solved || 0) + 1;
