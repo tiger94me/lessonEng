@@ -3082,6 +3082,12 @@ function scenePageUrl(sc) {
 }
 /* 小图变体：t = 缩略图（导轨/气泡，约 33KB），h = 中图（舞台主图）；
    大页面图只在取景器/全页/大屏时才加载，避免 iPad 一次性解码十几张 1100×1545 图 */
+/* 是否支持 WebP（现代浏览器都支持；老 Safari 回退到 jpg） */
+const SUPPORTS_WEBP = (function () {
+  try { var c = document.createElement("canvas"); c.width = c.height = 1;
+        return c.toDataURL("image/webp").indexOf("data:image/webp") === 0; }
+  catch (e) { return false; }
+})();
 function pageVariant(url, v) {
   if (!v) return url;
   /* 内置课本页面图都有 h/ t/ 两档小图（iPad 一次解码十几张大图会卡）：
@@ -3089,8 +3095,13 @@ function pageVariant(url, v) {
      scenes/unit4/Unit4_p01.jpg → scenes/unit4/h/Unit4_p01.jpg
      家长上传的图片没有小图，原样返回。 */
   const u3 = url.replace(/^(.*\/)unit3_(p\d+)\.jpg$/, "$1" + v + "/unit3_$2.jpg");
-  if (u3 !== url) return u3;
-  return url.replace(/^(.*\/)(Unit\d+_p\d+\.jpg)$/, "$1" + v + "/$2");
+  if (u3 !== url) return webpIf(u3);
+  return webpIf(url.replace(/^(.*\/)(Unit\d+_p\d+\.jpg)$/, "$1" + v + "/$2"));
+}
+/* 有 WebP 版本就优先用（内置小图都有 .webp 同源文件），省 40%~50% 流量 */
+function webpIf(u) {
+  if (SUPPORTS_WEBP && /\.jpg$/.test(u)) return u.replace(/\.jpg$/, ".webp");
+  return u;
 }
 function sceneUrl(sc, v) { return pageVariant(scenePageUrl(sc), v); }
 function bigScreen() {
