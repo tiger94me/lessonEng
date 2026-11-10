@@ -3082,6 +3082,28 @@ function scenePageUrl(sc) {
 }
 /* 小图变体：t = 缩略图（导轨/气泡，约 33KB），h = 中图（舞台主图）；
    大页面图只在取景器/全页/大屏时才加载，避免 iPad 一次性解码十几张 1100×1545 图 */
+/* ===== 单元数据按需加载：units.js 约 46KB，默认 Unit3 用不到 ===== */
+let _unitsState = 0;   /* 0 未加载 / 1 加载中 / 2 就绪 */
+let _unitsQ = [];
+function unitsReady() { return typeof UNIT4_TEXT !== "undefined"; }
+function ensureUnits(cb) {
+  if (unitsReady()) { if (cb) { try { cb(); } catch (e) { console.error(e); } } return; }
+  if (cb) _unitsQ.push(cb);
+  if (_unitsState === 1) return;
+  _unitsState = 1;
+  var ref = document.querySelector('script[src*="app.min.js"]') || document.querySelector('script[src*="app.js"]');
+  var url = (ref && ref.src) ? ref.src.replace(/app(\.min)?\.js(\?.*)?$/, function (m, a, q) { return "units.min.js" + (q || ""); }) : "units.min.js";
+  var el = document.createElement("script");
+  el.src = url;
+  el.onload = function () {
+    _unitsState = 2;
+    var q = _unitsQ; _unitsQ = [];
+    q.forEach(function (f) { try { f(); } catch (e) { console.error(e); } });
+  };
+  el.onerror = function () { _unitsState = 0; _unitsQ = []; try { toast("单元数据加载失败，请检查网络后重试"); } catch (e) {} };
+  document.head.appendChild(el);
+}
+
 /* 是否支持 WebP（现代浏览器都支持；老 Safari 回退到 jpg） */
 const SUPPORTS_WEBP = (function () {
   try { var c = document.createElement("canvas"); c.width = c.height = 1;
@@ -3940,6 +3962,11 @@ function refreshLessonSel() {
 }
 const UNIT_TITLES = { unit1: "Unit 1 · What's on your plate?", unit2: "Unit 2 · A green life", unit3: "Unit 3 · Happy together", unit4: "Unit 4 · A better me" };
 function switchLesson(which) {
+  if ((which === "unit1" || which === "unit2" || which === "unit4") && !unitsReady()) {
+    try { toast("正在载入 " + (UNIT_TITLES[which] || which) + " …"); } catch (e) {}
+    ensureUnits(function () { switchLesson(which); });
+    return;
+  }
   stopSpeak();
   if (which === "unit1" || which === "unit2" || which === "unit3" || which === "unit4") {
     if (S.custom) S.customCache = S.custom;   /* 暂存自定义课文，便于再切回 */
@@ -6132,6 +6159,10 @@ function initApp() {
   $("#lessonSel").onchange = function (e) {
     switchLesson(e.target.value);
   };
+  /* 手指一碰下拉框就预取单元数据，等真的切换时通常已就绪 */
+  ["pointerdown", "focus"].forEach(function (evt) {
+    $("#lessonSel").addEventListener(evt, function () { ensureUnits(); }, { once: true });
+  });
   $("#fileInput").onchange = function (e) {
     const f = e.target.files[0];
     if (!f) return;
@@ -6184,12 +6215,16 @@ function initApp() {
     setTab("admin");
     return;
   }
-  const h = (typeof location !== "undefined" ? location.hash || "" : "").replace("#", "");
-  if (TABS.some(function (t) { return t[0] === h; })) {
-    setTimeout(function () { setTab(h); }, 0);
-  } else {
-    setTab("lesson");
+  function bootFirstTab() {
+    const h = (typeof location !== "undefined" ? location.hash || "" : "").replace("#", "");
+    if (TABS.some(function (t) { return t[0] === h; })) {
+      setTimeout(function () { setTab(h); }, 0);
+    } else {
+      setTab("lesson");
+    }
   }
+  if (!S.custom && S.unit !== "unit3" && !unitsReady()) ensureUnits(bootFirstTab);
+  else bootFirstTab();
 }
 function openPasteModal() {
   $("#pasteModal").classList.remove("hidden");
