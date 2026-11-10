@@ -133,6 +133,19 @@ Unit 4 走的是和「上传课文」完全相同的解析管线，所以 Unit 3
 - 实测（Chrome 模拟 4G）：首屏 DCL 从 **2841ms 降到 1980ms（快约 0.86s，−30%）**，
   首屏字节 **447KB→272KB（−39%）**；首屏 JS 仅 272KB。
 
+## 🚀 本地启动（推荐 serve.py）
+
+不要再用 `python3 -m http.server`（单线程、不压缩）。用自带的零依赖 `serve.py`：
+
+```sh
+python3 serve.py 8080          # 起在 8080
+python3 serve.py 8080 0.0.0.0  # 指定绑定地址
+```
+
+它提供：**gzip**（JS/HTML/CSS 传输降到约 1/3；首屏 272KB→约 105KB）、**多线程**（图片/脚本并行）、
+**HTTP/1.1 keep-alive**、**带 ?v= 的资源一年 immutable 缓存**、Range（音频拖动）。
+实测头部：`Content-Encoding: gzip`、`Content-Length: 62960`（app.min.js 195KB 压缩后）。
+
 ## 文件结构
 
 - `index.html` — 页面与样式（手机/电脑自适应）
