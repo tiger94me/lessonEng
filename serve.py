@@ -120,6 +120,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_response(HTTPStatus.OK)
 
         self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
         self.send_header("ETag", etag)
         self.send_header("Last-Modified", last_mod)
         if can_gzip:

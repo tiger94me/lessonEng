@@ -117,6 +117,28 @@ const TTS = {
   _ctx: null,
   _fails: 0,
   _lastErr: "",
+  /* 预取音频到 blob 缓存：域名隧道 TTFB 1s+ 时，边点边下会超时；提前下好则点即响 */
+  _blobs: {},
+  prefetch: function (paths, capBytes) {
+    if (!window.fetch || !paths || !paths.length) return;
+    const self = this, cap = capBytes || 3 * 1024 * 1024;
+    let used = 0, i = 0, active = 0;
+    const next = function () {
+      while (active < 2 && i < paths.length) {
+        const p = paths[i++];
+        if (!p || /^blob:/i.test(p) || self._blobs[p]) continue;
+        active++;
+        fetch(p, { cache: "force-cache" }).then(function (r) {
+          if (!r.ok) throw new Error("http " + r.status);
+          return r.blob();
+        }).then(function (b) {
+          if (used + b.size > cap) return;
+          used += b.size; self._blobs[p] = URL.createObjectURL(b);
+        }).catch(function () {}).then(function () { active--; next(); });
+      }
+    };
+    next();
+  },
   SILENCE: "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=",
   /* iOS：必须复用"同一个已被用户手势解锁过的 <audio>"，程序化播放才不会被拦 */
   _ensureEl: function () {
@@ -353,6 +375,7 @@ const TTS = {
   },
   playFile: function (path, opts) {
     opts = opts || {};
+    if (this._blobs && this._blobs[path]) path = this._blobs[path];
     this.stop();
     const self = this;
     const seq = this._seq;
@@ -2560,6 +2583,7 @@ function startQuiz(title, questions, opts) {
   opts = opts || {};
   if (!questions.length) { toast("题目不足，先去学习一下吧！"); return; }
   S.lastTab = S.tab;
+  try { TTS.prefetch(questions.map(function (q) { return q.audioFile; }).filter(Boolean), 6 * 1024 * 1024); } catch (e) {}
   S.quiz = {
     title: title, qs: questions, i: 0, correct: 0, wrong: [],
     regen: opts.regen || null, requeue: opts.requeue || false,
@@ -3551,6 +3575,8 @@ function renderWordsTab() {
   h += '</div>';
   view.innerHTML = h;
   bindSpeakBtns(view);
+  /* 预取本页词音频到内存，点击即响（隧道慢时尤其重要） */
+  try { TTS.prefetch(usable.map(function (w) { return w.audio && w.audio.word; }).filter(Boolean), 4 * 1024 * 1024); } catch (e) {}
   const atBtn = $("#btnAudioTest"), atOut = $("#audioTestOut");
   if (atBtn) atBtn.onclick = function () {
     const m = currentModel();
@@ -3578,7 +3604,7 @@ function renderWordsTab() {
       if (settled) return; settled = true;
       done(["③ 被浏览器拦截（play 被拒），readyState=" + a.readyState + "　④ 累计失败 " + TTS._fails + " 次，最近: " + (TTS._lastErr || "无")]);
     });
-    setTimeout(function () { if (!settled) { settled = true; done(["③ 超时无响应，readyState=" + a.readyState + " networkState=" + a.networkState + "　④ 累计失败 " + TTS._fails + " 次，最近: " + (TTS._lastErr || "无")]); } }, 3000);
+    setTimeout(function () { if (!settled) { settled = true; done(["③ 超时无响应（8s），readyState=" + a.readyState + " networkState=" + a.networkState + "　④ 累计失败 " + TTS._fails + " 次，最近: " + (TTS._lastErr || "无")]); } }, 8000);
   };
   $all(".srs-add").forEach(function (b) {
     b.onclick = function () {
