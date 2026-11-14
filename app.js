@@ -157,13 +157,23 @@ const TTS = {
       if (C) { this._ctx = this._ctx || new C(); if (this._ctx.state === "suspended" && this._ctx.resume) this._ctx.resume(); }
     } catch (e) {}
     const a = this._ensureEl();
-    if (!a || a.__unlocked) return;
-    a.__unlocked = 1;
+    if (a && !a.__unlocked) {
+      a.__unlocked = 1;
+      try {
+        a.src = this.SILENCE; a.volume = 0;
+        const p = a.play();
+        if (p && p.catch) p.catch(function () {});
+        setTimeout(function () { try { a.volume = 1; } catch (e) {} }, 150);
+      } catch (e) {}
+    }
+    /* 同一手势内把系统语音也解锁：播一个空 utterance（不 cancel，避免吞后续语音） */
     try {
-      a.src = this.SILENCE; a.volume = 0;
-      const p = a.play();
-      if (p && p.catch) p.catch(function () {});
-      setTimeout(function () { try { a.volume = 1; } catch (e) {} }, 150);
+      if (typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined" && !this._voiceUnlocked) {
+        this._voiceUnlocked = 1;
+        const u = new SpeechSynthesisUtterance(" ");
+        u.volume = 0; u.rate = 1;
+        speechSynthesis.speak(u);
+      }
     } catch (e) {}
   },
   mode: "auto",            // auto | browser | offline | online
@@ -201,14 +211,29 @@ const TTS = {
       /* 注意：不要 removeAttribute('src')——iOS 上清掉会丢失"手势解锁"状态，
          之后程序化播放又会被拦。单例元素保持解锁即可。 */
     }
-    if (typeof speechSynthesis !== "undefined") { try { speechSynthesis.cancel(); } catch (e) {} }
+    try {
+      if (typeof speechSynthesis !== "undefined" && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+    } catch (e) {}
   },
   speak: function (text, opts) {
     text = String(text == null ? "" : text).trim();
     if (!text) return;
     this.stop();
     const seq = this._seq;
-    this._try(text, opts || {}, this.chain(), 0, seq);
+    let modes = this.chain();
+    /* iPadOS Safari 的系统语音可能"onstart 照常但实际无声"（静音键/webview），
+       若离线音频包能覆盖这段文本，iOS 上优先走离线包，保证真出声。 */
+    if (isIOS() && modes.indexOf("browser") >= 0 && this._offlineCovers(text)) {
+      modes = ["offline", "browser", "online"];
+    }
+    this._try(text, opts || {}, modes, 0, seq);
+  },
+  _offlineCovers: function (text) {
+    try {
+      const man = (typeof OFFLINE_AUDIO !== "undefined") ? OFFLINE_AUDIO : null;
+      if (!man) return false;
+      return !!(this._exactChunkFiles(text, man) || this._greedyFiles(text, man));
+    } catch (e) { return false; }
   },
   _try: function (text, opts, modes, i, seq) {
     if (seq !== this._seq) return;
@@ -276,8 +301,9 @@ const TTS = {
       u.onstart = function () { started = true; if (self._watchdog) { clearTimeout(self._watchdog); self._watchdog = null; } };
       u.onerror = function () { if (!started) next(false); };
       if (opts.onend) u.onend = opts.onend;
+      try { if (speechSynthesis.paused && speechSynthesis.resume) speechSynthesis.resume(); } catch (e) {}
       speechSynthesis.speak(u);
-      self._watchdog = setTimeout(function () { if (!started) next(false); }, 1800);
+      self._watchdog = setTimeout(function () { if (!started) next(false); }, isIOS() ? 2800 : 1800);
     } catch (e) { next(false); }
   },
   /* 贪心匹配：把文本按清单里的键逐段消费（支持多句拼接，如全文连读）；
@@ -1686,7 +1712,7 @@ function analyseBuffer(buf, sentences) {
 function playAudioRange(src, start, end, fail) {
   TTS.stop();
   let a;
-  try { a = new Audio(src); } catch (e) { if (fail) fail(); return false; }
+  try { a = (TTS._ensureEl ? TTS._ensureEl() : new Audio()); if (!a) throw 0; a.src = src; } catch (e) { if (fail) fail(); return false; }
   let failed = false;
   const onFail = function () {
     if (failed) return;
@@ -1704,7 +1730,7 @@ function playAudioRange(src, start, end, fail) {
     if (fail) fail();
   };
   a.onerror = onFail;
-  a.playbackRate = Math.min(2, Math.max(0.5, S.rate));
+  try { a.playbackRate = Math.min(2, Math.max(0.5, S.rate)); } catch (e) {}
   TTS._audio = a;
   const seek = function () {
     try { a.currentTime = start || 0; } catch (e) { }
