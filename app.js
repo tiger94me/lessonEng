@@ -340,6 +340,18 @@ const TTS = {
     const self = this;
     const r = this._safeRate(a, rate);
     let retried = false;
+    let started = false;
+    const onPlaying = function () { started = true; if (self._watchdog) { clearTimeout(self._watchdog); self._watchdog = null; } };
+    a.addEventListener("playing", onPlaying, { once: true });
+    /* 隧道很慢时 play() 可能既不报错也不开始 → 3 秒还没出声就判失败，触发回退 */
+    if (self._watchdog) { clearTimeout(self._watchdog); }
+    self._watchdog = setTimeout(function () {
+      self._watchdog = null;
+      if (!started && a.readyState === 0 && self._seq) {
+        self._fails++; self._lastErr = "stalled(3s) readyState=0 @ " + String(a.currentSrc || a.src).split("/").pop();
+        if (onFail) onFail();
+      }
+    }, 3000);
     const fixRate = function () { try { a.playbackRate = r; } catch (e) {} };
     a.addEventListener("canplay", fixRate, { once: true });
     const attempt = function () {
