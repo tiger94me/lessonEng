@@ -16,3 +16,9 @@ tools/tts_texts.json
 .shot-*.png
 # Unit 4 素材（体积较大，单独管理）
 # scenes/unit4/ 与 audio/unit4/ 需要随仓库发布，故不忽略
+
+# 习题页软链（指向 ../unit1-exercise，本机专用，勿提交）
+/unit.html
+/unit2.html
+/unit3.html
+/unit4.html

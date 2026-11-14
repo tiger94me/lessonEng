@@ -57,6 +57,8 @@ function hashId(s) {
 
 /* ---------- 全局状态 ---------- */
 const K_SETTINGS = "eclass.settings.v1";
+/* 内置/上传音频的缓存版本号：音频文件有改动就改这里，强制浏览器重新拉取 */
+const AUDIO_VER = "20261114a";
 const K_SRS = "eclass.srs.v1";
 const K_WRONG = "eclass.wrong.v1";
 const K_CUSTOM = "eclass.custom.v1";
@@ -575,14 +577,14 @@ function attachBundledMedia(m, meta) {
   const d = meta.audioDir || "";
   /* 1) 整段原声 */
   const segs = (meta.segments || []).map(function (name, i) {
-    return { name: name, size: 0, url: d + name, key: "" };
+    return { name: name, size: 0, url: d + name + "?v=" + AUDIO_VER, key: "" };
   });
   /* 2) 单词音频：<词>_朗读.mp3 等 */
   const words = meta.words || {};
   const wordItems = [];
   Object.keys(words).forEach(function (w) {
     (words[w] || []).forEach(function (kind) {
-      wordItems.push({ name: w + "_" + kind + ".mp3", size: 0, url: d + w + "_" + kind + ".mp3", key: "" });
+      wordItems.push({ name: w + "_" + kind + ".mp3", size: 0, url: d + w + "_" + kind + ".mp3?v=" + AUDIO_VER, key: "" });
     });
   });
   applyMediaToModel(m, [], segs.concat(wordItems));
