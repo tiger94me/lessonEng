@@ -58,7 +58,7 @@ function hashId(s) {
 /* ---------- 全局状态 ---------- */
 const K_SETTINGS = "eclass.settings.v1";
 /* 内置/上传音频的缓存版本号：音频文件有改动就改这里，强制浏览器重新拉取 */
-const AUDIO_VER = "20261114a";
+const AUDIO_VER = "20261114b";
 const K_SRS = "eclass.srs.v1";
 const K_WRONG = "eclass.wrong.v1";
 const K_CUSTOM = "eclass.custom.v1";
