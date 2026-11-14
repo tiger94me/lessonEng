@@ -124,7 +124,7 @@ const TTS = {
     const self = this, cap = capBytes || 3 * 1024 * 1024;
     let used = 0, i = 0, active = 0;
     const next = function () {
-      while (active < 2 && i < paths.length) {
+      while (active < 4 && i < paths.length) {
         const p = paths[i++];
         if (!p || /^blob:/i.test(p) || self._blobs[p]) continue;
         active++;
@@ -6393,6 +6393,13 @@ function initApp() {
   }
   if (!S.custom && S.unit !== "unit3" && !unitsReady()) ensureUnits(bootFirstTab);
   else bootFirstTab();
+  /* 启动后后台预取当前单元词音频（隧道慢时也能点即响） */
+  setTimeout(function () {
+    try {
+      const m = currentModel();
+      TTS.prefetch(((m && m.words) || []).map(function (w) { return w.audio && w.audio.word; }).filter(Boolean), 5 * 1024 * 1024);
+    } catch (e) {}
+  }, 1200);
 }
 function openPasteModal() {
   $("#pasteModal").classList.remove("hidden");
