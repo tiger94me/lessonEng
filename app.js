@@ -124,7 +124,7 @@ const TTS = {
     const self = this, cap = capBytes || 3 * 1024 * 1024;
     let used = 0, i = 0, active = 0;
     const next = function () {
-      while (active < 4 && i < paths.length) {
+      while (active < 6 && i < paths.length) {
         const p = paths[i++];
         if (!p || /^blob:/i.test(p) || self._blobs[p]) continue;
         active++;
@@ -2064,6 +2064,13 @@ function mkQ(obj) {
 /* 题目发音：优先课本/真人音频文件，失败回退合成语音 */
 function playQuestionAudio(q) {
   if (q.audioFile) {
+    /* 已预取 → 放真人音频 */
+    if (TTS._blobs && TTS._blobs[q.audioFile]) {
+      TTS.playFile(q.audioFile, { fallback: q.audio ? function () { speak(q.audio); } : null });
+      return;
+    }
+    /* iOS 且未预取：直接合成音（手势内可靠），避免慢隧道干等又被拦 */
+    if (isIOS() && q.audio) { speak(q.audio); return; }
     TTS.playFile(q.audioFile, { fallback: q.audio ? function () { speak(q.audio); } : null });
     return;
   }
@@ -3101,7 +3108,15 @@ function speakOrPlay(text, opts) {
   speak(ttsTextOf(text), opts);
   return false;
 }
-/* 单词卡专用：优先教材真人朗读，其次合成音 */
+/* 是否 iOS/iPadOS（Safari 对"手势外"的媒体/语音更严格） */
+function isIOS() {
+  const ua = navigator.userAgent || "";
+  if (/iPad|iPhone|iPod/.test(ua)) return true;
+  if (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1) return true;  /* iPadOS 桌面模式 */
+  return false;
+}
+/* 单词卡专用：优先真人朗读；iOS 且真人音频尚未缓存时，直接在手势内用合成音，
+   避免"先等文件超时、再回退 TTS 却已被挡"的双重静音。 */
 function speakWordOrPlay(text) {
   const m = currentModel();
   const low = String(text || "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -3118,6 +3133,13 @@ function speakWordOrPlay(text) {
   }
   const file = w && w.audio && (w.audio.word || w.audio.alt);
   if (file) {
+    /* 已预取到内存（blob）→ 直接放，音质最好且不依赖网络 */
+    if (TTS._blobs && TTS._blobs[file]) {
+      TTS.playFile(file, { fallback: function () { speakOrPlay(text); } });
+      return true;
+    }
+    /* iOS：未经预取的文件走慢隧道常加载不出；手势内直接合成音保证"点了就响" */
+    if (isIOS()) { speakOrPlay(text); return true; }
     TTS.playFile(file, { fallback: function () { speakOrPlay(text); } });
     return true;
   }
