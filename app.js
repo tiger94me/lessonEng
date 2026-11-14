@@ -113,6 +113,37 @@ function textbookAudioManifest() {
 }
 
 const TTS = {
+  _el: null,
+  _ctx: null,
+  _fails: 0,
+  _lastErr: "",
+  SILENCE: "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=",
+  /* iOS：必须复用"同一个已被用户手势解锁过的 <audio>"，程序化播放才不会被拦 */
+  _ensureEl: function () {
+    if (this._el) return this._el;
+    let a;
+    try { a = new Audio(); } catch (e) { return null; }
+    try { a.preload = "auto"; a.setAttribute("playsinline", ""); a.setAttribute("webkit-playsinline", ""); } catch (e) {}
+    try { a.style.display = "none"; document.body.appendChild(a); } catch (e) {}
+    this._el = a;
+    return a;
+  },
+  /* 首次用户触摸时调用：resume AudioContext + 用单例播放静音来"解锁"该元素 */
+  unlock: function () {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (C) { this._ctx = this._ctx || new C(); if (this._ctx.state === "suspended" && this._ctx.resume) this._ctx.resume(); }
+    } catch (e) {}
+    const a = this._ensureEl();
+    if (!a || a.__unlocked) return;
+    a.__unlocked = 1;
+    try {
+      a.src = this.SILENCE; a.volume = 0;
+      const p = a.play();
+      if (p && p.catch) p.catch(function () {});
+      setTimeout(function () { try { a.volume = 1; } catch (e) {} }, 150);
+    } catch (e) {}
+  },
   mode: "auto",            // auto | browser | offline | online
   browserBroken: false,
   probeDone: false,
@@ -145,7 +176,8 @@ const TTS = {
       const old = this._audio; this._audio = null;
       try { old.onerror = null; old.onended = null; } catch (e) {}
       try { old.pause(); } catch (e) {}
-      try { old.removeAttribute("src"); old.load(); } catch (e) {}   /* 释放 iOS 音频通道 */
+      /* 注意：不要 removeAttribute('src')——iOS 上清掉会丢失"手势解锁"状态，
+         之后程序化播放又会被拦。单例元素保持解锁即可。 */
     }
     if (typeof speechSynthesis !== "undefined") { try { speechSynthesis.cancel(); } catch (e) {} }
   },
@@ -283,6 +315,7 @@ const TTS = {
   },
   /* 播放：失败等 350ms/canplaythrough 再重试一次，仍失败才回调 onFail（iOS 未解锁手势时常见） */
   _startPlay: function (a, rate, onFail) {
+    const self = this;
     const r = this._safeRate(a, rate);
     let retried = false;
     const fixRate = function () { try { a.playbackRate = r; } catch (e) {} };
@@ -291,7 +324,7 @@ const TTS = {
       let pr;
       try { pr = a.play(); } catch (e) { if (onFail) onFail(); return; }
       if (pr && pr.catch) pr.catch(function () {
-        if (retried) { if (onFail) onFail(); return; }
+        if (retried) { self._fails++; self._lastErr = "play rejected/blocked @ " + String(a.currentSrc || a.src).split("/").pop(); if (onFail) onFail(); return; }
         retried = true;
         let fired = false;
         const retry = function () { if (fired) return; fired = true; fixRate(); attempt(); };
@@ -308,8 +341,10 @@ const TTS = {
     (function playNext() {
       if (seq !== self._seq) return;
       if (idx >= files.length) { if (opts.onend) opts.onend(); return; }
-      let a;
-      try { a = self._mkAudio(files[idx++]); } catch (e) { return next(false); }
+      const a = self._ensureEl();
+      if (!a) return next(false);
+      const file = files[idx++];
+      try { a.pause(); a.src = file; a.currentTime = 0; } catch (e) { return next(false); }
       self._audio = a;
       a.onerror = function () { next(false); };
       a.onended = function () { if (seq === self._seq) { if (idx < files.length) playNext(); else if (opts.onend) opts.onend(); } };
@@ -332,16 +367,20 @@ const TTS = {
         return;
       }
     }
-    let a;
-    try { a = this._mkAudio(path); } catch (e) {
+    const a = this._ensureEl();
+    if (!a) {
       reviveBlobUrl(path).then(function (fresh) {
         if (fresh && fresh !== path) self.playFile(fresh, opts);
         else if (opts.fallback) opts.fallback();
       });
       return;
     }
+    try { a.pause(); } catch (e) {}
+    try { a.src = path; a.currentTime = 0; } catch (e) {}
     this._audio = a;
     a.onerror = function () {
+      const e = a.error || {};
+      self._fails++; self._lastErr = "error " + (e.code != null ? e.code : "?") + " " + (e.message || "") + " @ " + String(path).split("/").pop();
       if (self._playByBlobKey(path, opts, seq)) return;
       reviveBlobUrl(path).then(function (fresh) {
         if (fresh && fresh !== path) self.playFile(fresh, opts);
@@ -3520,6 +3559,7 @@ function renderWordsTab() {
     const lines = [];
     lines.push("① speechSynthesis: " + (window.speechSynthesis ? ("voices=" + (speechSynthesis.getVoices() || []).length) : "不可用"));
     lines.push("② 测试音频: " + (f || "（本单元无真人音频）"));
+    lines.push("④ 累计失败: " + TTS._fails + " 次" + (TTS._lastErr ? ("（最近：" + TTS._lastErr + "）") : ""));
     if (atOut) atOut.textContent = lines.join("　");
     const done = function (extra) { if (atOut) atOut.textContent = lines.concat(extra).join("　"); };
     if (!f) {
@@ -3536,9 +3576,9 @@ function renderWordsTab() {
     });
     TTS._startPlay(a, S.rate, function () {
       if (settled) return; settled = true;
-      done(["③ 被浏览器拦截（play 被拒），readyState=" + a.readyState]);
+      done(["③ 被浏览器拦截（play 被拒），readyState=" + a.readyState + "　④ 累计失败 " + TTS._fails + " 次，最近: " + (TTS._lastErr || "无")]);
     });
-    setTimeout(function () { if (!settled) { settled = true; done(["③ 超时无响应，readyState=" + a.readyState + " networkState=" + a.networkState]); } }, 3000);
+    setTimeout(function () { if (!settled) { settled = true; done(["③ 超时无响应，readyState=" + a.readyState + " networkState=" + a.networkState + "　④ 累计失败 " + TTS._fails + " 次，最近: " + (TTS._lastErr || "无")]); } }, 3000);
   };
   $all(".srs-add").forEach(function (b) {
     b.onclick = function () {
@@ -6329,8 +6369,7 @@ function closePasteModal() { $("#pasteModal").classList.add("hidden"); }
   const silence = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=";
   function unlock() {
     if (on) return; on = true;
-    try { const C = window.AudioContext || window.webkitAudioContext; if (C) { const c = new C(); if (c.state === "suspended" && c.resume) c.resume(); } } catch (e) {}
-    try { const a = new Audio(silence); a.volume = 0; const p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    try { if (window.TTS && TTS.unlock) TTS.unlock(); } catch (e) {}
   }
   ["touchstart", "touchend", "pointerdown", "mousedown", "keydown"].forEach(function (ev) {
     document.addEventListener(ev, unlock, { once: true, passive: true });
