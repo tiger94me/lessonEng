@@ -25,6 +25,11 @@ GZIP_MIN = 1024          # 小于 1KB 不压（不值得）
 CACHE_IMMUTABLE = "public, max-age=31536000, immutable"
 
 
+def _parse_http_date(s):
+    from email.utils import parsedate_to_datetime
+    return int(parsedate_to_datetime(s).timestamp())
+
+
 class Handler(SimpleHTTPRequestHandler):
     server_version = "LessonEng/1.0"
     protocol_version = "HTTP/1.1"      # 开启 keep-alive，复用连接
@@ -55,11 +60,33 @@ class Handler(SimpleHTTPRequestHandler):
 
         ctype = self.guess_type(path)
         try:
+            st = os.stat(path)
             f = open(path, "rb")
             data = f.read()
             f.close()
         except OSError:
             self.send_error(HTTPStatus.NOT_FOUND, "File not found")
+            return
+
+        # 协商缓存：ETag + Last-Modified，命中返回 304（图片/音频等无 ?v= 的资源就不用重复下载）
+        etag = '"%x-%x"' % (int(st.st_mtime), st.st_size)
+        last_mod = self.date_time_string(st.st_mtime)
+        inm = self.headers.get("If-None-Match")
+        ims = self.headers.get("If-Modified-Since")
+        not_modified = False
+        if inm:
+            not_modified = (inm.strip() == etag)
+        elif ims:
+            try:
+                not_modified = (_parse_http_date(ims) >= int(st.st_mtime))
+            except Exception:
+                not_modified = False
+        if not_modified:
+            self.send_response(HTTPStatus.NOT_MODIFIED)
+            self.send_header("ETag", etag)
+            self.send_header("Last-Modified", last_mod)
+            self.send_header("Cache-Control", CACHE_IMMUTABLE if "v=" in (self.path or "") else "no-cache")
+            self.end_headers()
             return
 
         accepts_gzip = "gzip" in (self.headers.get("Accept-Encoding") or "")
@@ -92,6 +119,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_response(HTTPStatus.OK)
 
         self.send_header("Content-Type", ctype)
+        self.send_header("ETag", etag)
+        self.send_header("Last-Modified", last_mod)
         if can_gzip:
             self.send_header("Content-Encoding", "gzip")
             self.send_header("Vary", "Accept-Encoding")
