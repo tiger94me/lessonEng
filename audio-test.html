@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>音频诊断</title>
+<style>
+ body{font-family:-apple-system,"PingFang SC",sans-serif;margin:0;background:#f4f6fb;color:#22314e;padding:16px}
+ h1{font-size:18px;margin:0 0 6px}
+ .sub{color:#7b8798;font-size:13px;margin-bottom:12px}
+ .case{background:#fff;border:1px solid #e3e9f6;border-radius:14px;padding:14px;margin-bottom:12px}
+ .case h2{font-size:15px;margin:0 0 8px}
+ button{font-size:16px;padding:12px 16px;border-radius:12px;border:1px solid #4f6ef7;background:#4f6ef7;color:#fff;font-weight:700}
+ button.sec{background:#fff;color:#3554c9}
+ .out{margin-top:10px;font-size:13.5px;white-space:pre-wrap;background:#f7f9ff;border:1px dashed #c9d7f5;border-radius:10px;padding:10px;min-height:22px}
+ .bad{color:#b03024;font-weight:700}.ok{color:#1f7a44;font-weight:700}
+ textarea{width:100%;height:120px;font-size:12px;margin-top:10px}
+</style></head><body>
+<h1>🔊 音频诊断（把每项结果告诉我或截图）</h1>
+<div class="sub" id="ua"></div>
+
+<div class="case"><h2>① 系统出声测试（WebAudio 蜂鸣）</h2>
+<button id="b1">播放短蜂鸣</button><div class="out" id="o1">未测试</div></div>
+
+<div class="case"><h2>② 播放单词音频文件（mp3）</h2>
+<button id="b2">播放 afraid_朗读.mp3</button><div class="out" id="o2">未测试</div></div>
+
+<div class="case"><h2>③ 播放另一路径音频（unit2）</h2>
+<button id="b3">播放 waste_朗读.mp3</button><div class="out" id="o3">未测试</div></div>
+
+<div class="case"><h2>④ 浏览器合成语音 TTS</h2>
+<button id="b4">朗读 "Hello, this is a test"</button><div class="out" id="o4">未测试</div></div>
+
+<div class="case"><h2>⑤ 单例元素解锁后程序化播放（App 用的方式）</h2>
+<button id="b5">先手势解锁并播放</button><div class="out" id="o5">未测试</div></div>
+
+<div class="case"><h2>汇总（复制这段发我）</h2>
+<button class="sec" id="bcopy">生成汇总文本</button>
+<textarea id="sum" readonly placeholder="点上面按钮生成"></textarea></div>
+
+<script>
+var RES = {};
+function log(id, txt, ok){ var el=document.getElementById(id); el.innerHTML = (ok===true?'<span class="ok">':ok===false?'<span class="bad">':'')+txt+(ok==null?'':'</span>'); RES[id]=txt; }
+document.getElementById('ua').textContent = 'UA: ' + navigator.userAgent + ' | platform=' + (navigator.platform||'') + ' | 屏幕=' + screen.width + 'x' + screen.height;
+
+/* ① WebAudio 蜂鸣 */
+document.getElementById('b1').onclick = function(){
+  try{
+    var C = window.AudioContext || window.webkitAudioContext;
+    if(!C) return log('o1','无 AudioContext',false);
+    var c = new C(); if(c.state==='suspended' && c.resume) c.resume();
+    var o=c.createOscillator(), g=c.createGain(); o.connect(g); g.connect(c.destination);
+    o.frequency.value=880; o.type='sine'; g.gain.value=0.15; o.start();
+    setTimeout(function(){ try{o.stop();c.close();}catch(e){} }, 400);
+    log('o1','已触发（听到"嘀"=系统出声正常；若没听到可能是设备静音/音量0）ctx.state='+c.state, true);
+  }catch(e){ log('o1','异常: '+e.name+' '+e.message, false); }
+};
+
+function playFile(url, outId){
+  var t0=Date.now(); var a=new Audio(); a.preload='auto';
+  try{ a.setAttribute('playsinline',''); }catch(e){}
+  var done=false;
+  function fin(txt,ok){ if(done)return; done=true; log(outId, txt+'（'+((Date.now()-t0)/1000).toFixed(2)+'s）', ok); }
+  a.addEventListener('playing', function(){ fin('播放中 duration='+(a.duration||'?'), true); });
+  a.addEventListener('error', function(){ var e=a.error||{}; fin('错误 code='+(e.code!=null?e.code:'?')+' '+(e.message||''), false); });
+  try{ a.src=url; }catch(e){ return fin('设置 src 异常: '+e.name, false); }
+  var p=a.play();
+  if(p && p.catch) p.catch(function(e){ fin('play() 被拒绝: '+e.name+' '+e.message+' readyState='+a.readyState, false); });
+  setTimeout(function(){ if(!done) fin('超时无响应 readyState='+a.readyState+' networkState='+a.networkState, false); }, 4000);
+}
+document.getElementById('b2').onclick=function(){ playFile('audio/unit4/afraid_%E6%9C%97%E8%AF%BB.mp3', 'o2'); };
+document.getElementById('b3').onclick=function(){ playFile('audio/unit2/waste_%E6%9C%97%E8%AF%BB.mp3', 'o3'); };
+
+/* ④ TTS */
+document.getElementById('b4').onclick=function(){
+  if(!window.speechSynthesis) return log('o4','无 speechSynthesis',false);
+  var vs=speechSynthesis.getVoices()||[];
+  var en=vs.filter(function(v){return /en/i.test(v.lang)});
+  var u=new SpeechSynthesisUtterance('Hello, this is a test'); u.lang='en-US'; u.rate=0.9;
+  if(en[0]) u.voice=en[0];
+  var done=false; var t0=Date.now();
+  function fin(t,ok){ if(done)return; done=true; log('o4', t+'  voices='+vs.length+'(en '+en.length+')', ok); }
+  u.onstart=function(){ fin('TTS 已开始朗读', true); };
+  u.onerror=function(e){ fin('TTS 错误 '+e.error, false); };
+  try{ speechSynthesis.speak(u); }catch(e){ return fin('speak 异常 '+e.name, false); }
+  setTimeout(function(){ if(!done) fin('TTS 4 秒未开始（可能被拦截或无语音）', false); }, 4000);
+};
+
+/* ⑤ 单例解锁 + 程序化播放（模拟 App） */
+var SINGLE=null, UNLOCKED=false;
+document.getElementById('b5').onclick=function(){
+  try{
+    if(!SINGLE){ SINGLE=new Audio(); SINGLE.preload='auto'; try{SINGLE.setAttribute('playsinline','');}catch(e){} document.body.appendChild(SINGLE); }
+    var silent='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
+    SINGLE.muted=true; SINGLE.src=silent; var p0=SINGLE.play();
+    var after=function(){
+      SINGLE.muted=false; UNLOCKED=true;
+      playOnSingle('audio/unit4/afraid_%E6%9C%97%E8%AF%BB.mp3','o5');
+    };
+    if(p0&&p0.then) p0.then(after).catch(function(e){ log('o5','解锁静音播放被拒: '+e.name+'（仍尝试正式播放）',false); SINGLE.muted=false; playOnSingle('audio/unit4/afraid_%E6%9C%97%E8%AF%BB.mp3','o5'); });
+    else setTimeout(after,200);
+  }catch(e){ log('o5','异常 '+e.name,false); }
+};
+function playOnSingle(url,outId){
+  var done=false,t0=Date.now();
+  function fin(t,ok){ if(done)return; done=true; log(outId,t+'（'+((Date.now()-t0)/1000).toFixed(2)+'s）',ok); }
+  SINGLE.onplaying=function(){ fin('单例播放中',true); };
+  SINGLE.onerror=function(){ var e=SINGLE.error||{}; fin('单例错误 code='+(e.code!=null?e.code:'?'),false); };
+  try{ SINGLE.src=url; SINGLE.currentTime=0; }catch(e){ return fin('src 异常',false); }
+  var p=SINGLE.play();
+  if(p&&p.catch) p.catch(function(e){ fin('单例 play 被拒: '+e.name+' readyState='+SINGLE.readyState,false); });
+  setTimeout(function(){ if(!done) fin('单例超时 readyState='+SINGLE.readyState,false); }, 4000);
+}
+
+document.getElementById('bcopy').onclick=function(){
+  var t='UA: '+navigator.userAgent+'\n';
+  ['o1','o2','o3','o4','o5'].forEach(function(k){ t+=k+': '+(RES[k]||'未测试')+'\n'; });
+  document.getElementById('sum').value=t;
+};
+</script></body></html>
