@@ -22,3 +22,7 @@ tools/tts_texts.json
 /unit2.html
 /unit3.html
 /unit4.html
+
+# Python 缓存
+__pycache__/
+*.pyc

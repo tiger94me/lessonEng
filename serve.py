@@ -53,7 +53,8 @@ class Handler(SimpleHTTPRequestHandler):
     def _serve(self, write_body):
         path = self.translate_path(self.path)
         if os.path.isdir(path):
-            return super().do_GET() if gzip_ok else super().do_HEAD()
+            # 目录请求（如访问 /）交给父类生成目录列表
+            return super().do_GET() if write_body else super().do_HEAD()
         if not os.path.isfile(path):
             self.send_error(HTTPStatus.NOT_FOUND, "File not found")
             return
