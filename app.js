@@ -5246,7 +5246,7 @@ function lvlGet() {
   return all[k];
 }
 function lvlPut(st) { const all = lvlAll(); all[lvlUnitId()] = st; saveJSON(K_LVL, all); }
-function lvlBuild(kind) {
+function lvlBuild(kind, forPlay) {
   const m = currentModel();
   const base = (kind === "phrase") ? gamePhrasePoolAll()
              : ((m.words || []).filter(function (w) { return w.en && w.zh; }));
@@ -5261,7 +5261,18 @@ function lvlBuild(kind) {
     const k = lvlKeyOf(x);
     if (k && !seen[k]) { seen[k] = 1; out.push(x); }
   });
-  return { list: out, idx: st.idx, groups: groups, carryN: carry.length, allN: n, done: !!st.done };
+  const result = { list: out, idx: st.idx, groups: groups, carryN: carry.length, allN: n, done: !!st.done };
+  /* 取词开局时的兜底：本组为空/太少（通常是闯关已全部通过，或全通关后只剩空），
+     自动回到第 1 组重新开始，避免"没有足够的词"卡住玩不了。只影响玩法取词，
+     设置页展示仍走非 forPlay 分支、保留"已全部通过"的提示。 */
+  if (forPlay && out.length < 2) {
+    const restart = (st.done || st.idx > 3 || !out.length);
+    if (restart) lvlReset();
+    const first = base.slice(0, Math.max(2, Math.max(1, Math.ceil(n / 3))));
+    return { list: (first.length >= 2 ? first : base), idx: 1, groups: groups,
+             carryN: 0, allN: n, done: false, restarted: true };
+  }
+  return result;
 }
 function lvlMark(item) {
   if (!GAME.roundWrong) GAME.roundWrong = {};
@@ -5279,8 +5290,8 @@ function lvlFinishRound(win) {
 }
 function lvlReset() { const all = lvlAll(); all[lvlUnitId()] = { idx: 1, carry: [], done: 0 }; saveJSON(K_LVL, all); }
 /* 供四个玩法取词：当前组的单词 / 短语 */
-function gameWordPool() { return lvlBuild("word").list.map(function (w) { return { en: w.en, zh: w.zh, pos: w.pos || "" }; }); }
-function gamePhrasePool() { return lvlBuild("phrase").list; }
+function gameWordPool() { const b = lvlBuild("word", true); if (b.restarted) toast("本单元已练完，已从第 1 组重新开始"); return b.list.map(function (w) { return { en: w.en, zh: w.zh, pos: w.pos || "" }; }); }
+function gamePhrasePool() { const b = lvlBuild("phrase", true); if (b.restarted) toast("本单元已练完，已从第 1 组重新开始"); return b.list; }
 
 function gamePhrasePoolAll() {
   const m = currentModel();
@@ -6354,7 +6365,9 @@ const MON_DIFF = {
             tip: "飞快！90 秒限时，只允许错 2 次。看仔细再开炮。" }
 };
 function monPool() {
-  return lvlBuild("word").list.filter(function (w) { return w.en && w.zh; });
+  const b = lvlBuild("word", true);
+  if (b.restarted) toast("本单元已练完，已从第 1 组重新开始");
+  return b.list.filter(function (w) { return w.en && w.zh; });
 }
 function gameMonsterStart() {
   const cfg = MON_DIFF[GAME.diff] || MON_DIFF.normal;
@@ -6660,7 +6673,9 @@ const ESC_DIFF = {
             tip: "6 扇门只播一次，90 秒限时，只允许错 2 次。" }
 };
 function escPool() {
-  return lvlBuild("word").list.filter(function (w) { return w.en && w.zh; });
+  const b = lvlBuild("word", true);
+  if (b.restarted) toast("本单元已练完，已从第 1 组重新开始");
+  return b.list.filter(function (w) { return w.en && w.zh; });
 }
 /* 听力密室的门上显示「中文释义（带词性）」，没有释义才退回英文单词 */
 function escLabelOf(w) {
