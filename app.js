@@ -2117,8 +2117,16 @@ function sampleListenWords(model, n) {
   const rest = sample(noAudio, want - picked.length);
   return shuffle(picked.concat(rest)).slice(0, want);
 }
+/* 听力题专用：只挑有真人音频的词；不够 n 个时才用无音频词补齐 */
+function sampleAudibleWords(model, n) {
+  const all = (model && model.words) || [];
+  const withA = all.filter(function (w) { return w.audio && w.audio.word; });
+  if (withA.length >= n) return sample(withA, n);
+  const noA = all.filter(function (w) { return !(w.audio && w.audio.word); });
+  return shuffle(withA.concat(sample(noA, Math.max(0, n - withA.length)))).slice(0, n);
+}
 function genListenWord(model, n) {
-  return sampleListenWords(model, n).map(function (w) {
+  return sampleAudibleWords(model, n).map(function (w) {
     const others = pickDistinct(model.words, 3, function (x) { return x.en; }, [w.en]);
     const af = w.audio ? (Math.random() < 0.5 ? w.audio.word : (w.audio.alt || w.audio.word)) : null;
     return mkQ({
@@ -2129,7 +2137,8 @@ function genListenWord(model, n) {
   });
 }
 function genListenWordZh(model, n) {
-  return sample(model.words, n).map(function (w) {
+  /* 与"听音选词"一致：只挑有真人音频的词，避免抽到只能靠 TTS 的词导致设备无声 */
+  return sampleAudibleWords(model, n).map(function (w) {
     const others = pickDistinct(model.words, 3, function (x) { return x.zh; }, [w.zh]);
     const af = w.audio ? w.audio.word : null;
     return mkQ({
