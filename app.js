@@ -141,7 +141,12 @@ const TTS = {
   stop: function () {
     this._seq++;
     if (this._watchdog) { clearTimeout(this._watchdog); this._watchdog = null; }
-    if (this._audio) { try { this._audio.pause(); } catch (e) {} this._audio = null; }
+    if (this._audio) {
+      const old = this._audio; this._audio = null;
+      try { old.onerror = null; old.onended = null; } catch (e) {}
+      try { old.pause(); } catch (e) {}
+      try { old.removeAttribute("src"); old.load(); } catch (e) {}   /* 释放 iOS 音频通道 */
+    }
     if (typeof speechSynthesis !== "undefined") { try { speechSynthesis.cancel(); } catch (e) {} }
   },
   speak: function (text, opts) {
@@ -261,6 +266,42 @@ const TTS = {
     }
     return files;
   },
+  /* iOS/WebKit 友好地创建 Audio：显式 preload + playsinline */
+  _mkAudio: function (path) {
+    const a = new Audio();
+    try { a.preload = "auto"; } catch (e) {}
+    try { a.setAttribute("playsinline", ""); a.setAttribute("webkit-playsinline", ""); } catch (e) {}
+    a.src = path;
+    return a;
+  },
+  /* Safari 在 readyState=0 时设置 playbackRate 可能抛异常 → 必须 try 包裹、并在 canplay 后重设 */
+  _safeRate: function (a, rate) {
+    const r = Math.min(2, Math.max(0.5, rate || S.rate || 1));
+    try { a.defaultPlaybackRate = r; } catch (e) {}
+    try { a.playbackRate = r; } catch (e) {}
+    return r;
+  },
+  /* 播放：失败等 350ms/canplaythrough 再重试一次，仍失败才回调 onFail（iOS 未解锁手势时常见） */
+  _startPlay: function (a, rate, onFail) {
+    const r = this._safeRate(a, rate);
+    let retried = false;
+    const fixRate = function () { try { a.playbackRate = r; } catch (e) {} };
+    a.addEventListener("canplay", fixRate, { once: true });
+    const attempt = function () {
+      let pr;
+      try { pr = a.play(); } catch (e) { if (onFail) onFail(); return; }
+      if (pr && pr.catch) pr.catch(function () {
+        if (retried) { if (onFail) onFail(); return; }
+        retried = true;
+        let fired = false;
+        const retry = function () { if (fired) return; fired = true; fixRate(); attempt(); };
+        a.addEventListener("canplaythrough", retry, { once: true });
+        setTimeout(retry, 350);
+      });
+    };
+    attempt();
+    return a;
+  },
   _playFiles: function (files, opts, seq, next) {
     const self = this;
     let idx = 0;
@@ -268,13 +309,11 @@ const TTS = {
       if (seq !== self._seq) return;
       if (idx >= files.length) { if (opts.onend) opts.onend(); return; }
       let a;
-      try { a = new Audio(files[idx++]); } catch (e) { return next(false); }
-      a.playbackRate = Math.min(2, Math.max(0.5, opts.rate || S.rate));
+      try { a = self._mkAudio(files[idx++]); } catch (e) { return next(false); }
       self._audio = a;
       a.onerror = function () { next(false); };
       a.onended = function () { if (seq === self._seq) { if (idx < files.length) playNext(); else if (opts.onend) opts.onend(); } };
-      const pr = a.play();
-      if (pr && pr.catch) pr.catch(function () { next(false); });
+      self._startPlay(a, opts.rate, function () { if (seq === self._seq) next(false); });
     })();
   },
   playFile: function (path, opts) {
@@ -294,14 +333,13 @@ const TTS = {
       }
     }
     let a;
-    try { a = new Audio(path); } catch (e) {
+    try { a = this._mkAudio(path); } catch (e) {
       reviveBlobUrl(path).then(function (fresh) {
         if (fresh && fresh !== path) self.playFile(fresh, opts);
         else if (opts.fallback) opts.fallback();
       });
       return;
     }
-    a.playbackRate = Math.min(2, Math.max(0.5, opts.rate || S.rate));
     this._audio = a;
     a.onerror = function () {
       if (self._playByBlobKey(path, opts, seq)) return;
@@ -310,8 +348,8 @@ const TTS = {
         else if (opts.fallback) opts.fallback();
       });
     };
-    const pr = a.play();
-    if (pr && pr.catch) pr.catch(function () {
+    this._startPlay(a, opts.rate, function () {
+      if (self._seq !== seq) return;            /* 已被新的播放打断，忽略 */
       if (self._playByBlobKey(path, opts, seq)) return;
       reviveBlobUrl(path).then(function (fresh) {
         if (fresh && fresh !== path) self.playFile(fresh, opts);
@@ -3451,7 +3489,9 @@ function renderWordsTab() {
   const view = $("#view");
   const usable = m.words.filter(function (w) { return w.zh; });
   let h = '<div class="tab-head card"><div class="tab-title">🔤 词汇学习 <span class="badge">' + usable.length + ' 词</span></div>';
-  h += '<div class="hint">点击 🔊 听发音。带 ★ 的是学习档案里的核心词。</div>';
+  h += '<div class="hint">点击 🔊 听发音。带 ★ 的是学习档案里的核心词。' +
+       '　<button class="btn btn-ghost btn-sm" id="btnAudioTest">🔊 音频自检</button>' +
+       '<div class="q-sub" id="audioTestOut" style="margin-top:6px"></div></div>';
   h += '<div class="btn-row">';
   h += '<button class="btn btn-primary" data-q="e2c">英 → 汉（10题）</button>';
   h += '<button class="btn btn-primary" data-q="c2e">汉 → 英（10题）</button>';
@@ -3472,6 +3512,34 @@ function renderWordsTab() {
   h += '</div>';
   view.innerHTML = h;
   bindSpeakBtns(view);
+  const atBtn = $("#btnAudioTest"), atOut = $("#audioTestOut");
+  if (atBtn) atBtn.onclick = function () {
+    const m = currentModel();
+    const w = ((m && m.words) || []).filter(function (x) { return x.audio && x.audio.word; })[0];
+    const f = w ? w.audio.word : ((m && m.words && m.words[0]) ? null : null);
+    const lines = [];
+    lines.push("① speechSynthesis: " + (window.speechSynthesis ? ("voices=" + (speechSynthesis.getVoices() || []).length) : "不可用"));
+    lines.push("② 测试音频: " + (f || "（本单元无真人音频）"));
+    if (atOut) atOut.textContent = lines.join("　");
+    const done = function (extra) { if (atOut) atOut.textContent = lines.concat(extra).join("　"); };
+    if (!f) {
+      try { speak((w && w.en) || "hello"); done(["③ 已调用合成音（若无声=浏览器无语音）"]); } catch (e) { done(["③ 合成音异常: " + e.name]); }
+      return;
+    }
+    let settled = false;
+    const a = TTS._mkAudio(f);
+    a.addEventListener("playing", function () { if (settled) return; settled = true; done(["③ 播放成功 ▶"]); });
+    a.addEventListener("error", function () {
+      if (settled) return; settled = true;
+      const e = a.error || {};
+      done(["③ 播放失败 code=" + (e.code != null ? e.code : "?") + " " + (e.message || "")]);
+    });
+    TTS._startPlay(a, S.rate, function () {
+      if (settled) return; settled = true;
+      done(["③ 被浏览器拦截（play 被拒），readyState=" + a.readyState]);
+    });
+    setTimeout(function () { if (!settled) { settled = true; done(["③ 超时无响应，readyState=" + a.readyState + " networkState=" + a.networkState]); } }, 3000);
+  };
   $all(".srs-add").forEach(function (b) {
     b.onclick = function () {
       const en = b.getAttribute("data-srs");
@@ -6254,6 +6322,20 @@ function openPasteModal() {
 }
 function closePasteModal() { $("#pasteModal").classList.add("hidden"); }
 
+/* iOS 音频解锁：首次触摸时激活 AudioContext 并预播一个静音音频，后续才允许自动/连续播放 */
+(function () {
+  if (typeof document === "undefined") return;
+  let on = false;
+  const silence = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=";
+  function unlock() {
+    if (on) return; on = true;
+    try { const C = window.AudioContext || window.webkitAudioContext; if (C) { const c = new C(); if (c.state === "suspended" && c.resume) c.resume(); } } catch (e) {}
+    try { const a = new Audio(silence); a.volume = 0; const p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  ["touchstart", "touchend", "pointerdown", "mousedown", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, unlock, { once: true, passive: true });
+  });
+})();
 if (typeof document !== "undefined" && typeof window !== "undefined") {
   window.APP = {
     buildCustom: buildCustom, parseText: parseText, lemma: lemma, genMixed: genMixed,
