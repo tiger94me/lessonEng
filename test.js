@@ -12,9 +12,9 @@ const ctx = {
 };
 ctx.window = ctx; // 让 APP 注册分支可用，但 document 为 undefined，initApp 不会执行
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync('/home/ubun/work/unit3/data.js', 'utf8'), ctx, {filename:'data.js'});
-vm.runInContext(fs.readFileSync('/home/ubun/work/unit3/units.js', 'utf8'), ctx, {filename:'units.js'});
-vm.runInContext(fs.readFileSync('/home/ubun/work/unit3/app.js', 'utf8'), ctx, {filename:'app.js'});
+vm.runInContext(fs.readFileSync(require('path').join(__dirname,'data.js'), 'utf8'), ctx, {filename:'data.js'});
+vm.runInContext(fs.readFileSync(require('path').join(__dirname,'units.js'), 'utf8'), ctx, {filename:'units.js'});
+vm.runInContext(fs.readFileSync(require('path').join(__dirname,'app.js'), 'utf8'), ctx, {filename:'app.js'});
 
 function run(expr){ return vm.runInContext(expr, ctx); }
 function validate(q, where){

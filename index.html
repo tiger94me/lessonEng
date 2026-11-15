@@ -897,6 +897,141 @@
 }
   .w-ipa{font-size:12.5px;color:#7b8798;margin:0 6px 0 5px;font-family:"Times New Roman","Songti SC",serif}
   .econ-frame{width:100%;height:calc(100vh - 170px);min-height:520px;border:0;border-radius:12px;background:#f5f3ee;box-shadow:0 2px 10px rgba(40,60,120,.06)}
+
+/* ---------- 🔤 拼写工坊 ---------- */
+/* 这两种玩法在舞台里自绘面板，标准棋盘和炮台都隐藏 */
+.gm-stage.spell .gm-board, .gm-stage.pos .gm-board { display: none; }
+.gm-spell { padding: 14px 10px 6px; text-align: center; }
+.gm-spell-ask { display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 14px; color: #5a6588; }
+.gm-spell-say { width: 44px; height: 44px; border-radius: 50%; border: none; cursor: pointer;
+  font-size: 19px; color: #fff; background: linear-gradient(180deg, #8fb4ff, #5a86f0);
+  box-shadow: 0 4px 12px rgba(70,110,220,.32); }
+.gm-spell-say:active { transform: scale(.94); }
+.gm-spell-zh { font-size: 21px; font-weight: 800; color: #2c3557; margin: 6px 0 14px; word-break: break-word; }
+.gm-spell-slots, .gm-spell-tiles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.gm-spell-slots { margin-bottom: 18px; }
+.gm-spell-slot { width: 40px; height: 48px; border-radius: 10px; background: #fff;
+  border: 2px dashed #c9d6f2; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 800; color: #1d4ed8; }
+.gm-spell-slot.filled { border-style: solid; border-color: #4c7cf3; background: #f0f5ff;
+  animation: gmPop .2s ease; }
+.gm-spell-slots.ok .gm-spell-slot { border-style: solid; border-color: #1f9d63; background: #e5f7ee; color: #0d5737; }
+.gm-spell-slots.bad { animation: gmShake .5s ease; }
+.gm-spell-slots.bad .gm-spell-slot { border-style: solid; border-color: #e0483c; background: #fdecea; color: #b03024; }
+.gm-spell-tile { width: 48px; height: 48px; border-radius: 12px; border: 2px solid #b9c9ee; cursor: pointer;
+  background: #fff; color: #24324f; font-size: 22px; font-weight: 800;
+  box-shadow: 0 3px 8px rgba(40,70,140,.12); -webkit-tap-highlight-color: transparent;
+  transition: transform .08s, opacity .2s, background .15s; }
+.gm-spell-tile:active { transform: scale(.92); }
+.gm-spell-tile.used { opacity: .35; pointer-events: none; }
+.gm-spell-tools { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.gm-spell-tool { min-height: 44px; }
+.gm-spell-hint { min-height: 22px; margin-top: 10px; font-size: 14px; font-weight: 700; color: #b03024; }
+.gm-spell-hint.show { animation: gmPop .3s ease; }
+
+/* ---------- 🧺 词性分拣 ---------- */
+.gm-pos { padding: 10px 8px 4px; text-align: center; }
+.gm-pos-q { font-size: 13px; color: #5a6588; margin-bottom: 8px; }
+.gm-pos-card { min-height: 96px; margin-bottom: 16px; padding: 16px 18px; background: #fff;
+  border: 2px solid #b9c9ee; border-radius: 18px; box-shadow: 0 6px 18px rgba(40,70,140,.12);
+  display: flex; align-items: center; justify-content: center; gap: 12px; animation: gmPop .3s ease; }
+.gm-pos-card b { font-size: 34px; font-weight: 800; color: #10386b; word-break: break-word;
+  font-family: ui-rounded, "Segoe UI", system-ui, sans-serif; }
+.gm-pos-say { width: 46px; height: 46px; flex: none; border-radius: 50%; border: none; cursor: pointer;
+  font-size: 20px; color: #fff; background: linear-gradient(180deg, #8fb4ff, #5a86f0);
+  box-shadow: 0 4px 12px rgba(70,110,220,.32); }
+.gm-pos-say:active { transform: scale(.94); }
+.gm-pos-baskets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.gm-pos-basket { position: relative; min-height: 72px; border-radius: 14px; border: 2px solid #d7e0f4;
+  background: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2px; -webkit-tap-highlight-color: transparent;
+  transition: transform .1s, background .15s, border-color .15s; }
+.gm-pos-basket:active { transform: scale(.96); }
+.gm-pos-emoji { font-size: 22px; line-height: 1.1; }
+.gm-pos-label { font-size: 14.5px; font-weight: 700; color: #2c3557; }
+.gm-pos-count { position: absolute; top: 6px; right: 9px; padding: 0 7px; border-radius: 8px;
+  background: #eef1f7; color: #8a97b5; font-size: 12px; font-weight: 700; }
+.gm-pos-basket.ok { animation: gmPop .35s ease; border-color: #1f9d63; background: #e5f7ee; }
+.gm-pos-basket.right { border-color: #1f9d63; background: #e5f7ee; box-shadow: 0 0 0 3px rgba(31,157,99,.22); }
+.gm-pos-basket.bad { border-color: #e0483c; background: #fdecea; animation: gmShake .4s ease; }
+.gm-pos-hint { min-height: 24px; margin-top: 12px; font-size: 14px; font-weight: 700; color: #b03024; }
+.gm-pos-hint.show { animation: gmPop .3s ease; }
+
+@keyframes gmPop {
+  0% { transform: scale(.82); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@media (max-width: 480px) {
+  .gm-spell-slot { width: 32px; height: 40px; font-size: 18px; }
+  .gm-spell-tile { width: 42px; height: 42px; font-size: 19px; }
+  .gm-pos-card { min-height: 84px; padding: 12px; }
+  .gm-pos-card b { font-size: 26px; }
+  .gm-pos-basket { min-height: 66px; }
+}
+
+/* ---------- 🔧 语法修理工 ---------- */
+/* 这两种玩法在舞台里自绘面板，标准棋盘隐藏 */
+.gm-stage.grammar .gm-board, .gm-stage.build .gm-board { display: none; }
+.gm-quiz { padding: 12px 8px 4px; }
+.gm-quiz-top { font-size: 13px; color: #5a6588; margin-bottom: 10px; }
+.gm-quiz-q { font-size: 22px; line-height: 1.6; font-weight: 700; color: #2c3557;
+  margin-bottom: 16px; word-break: break-word; }
+.gm-blank { color: #4f6ef7; }
+.gm-quiz-opts { display: flex; flex-direction: column; gap: 10px; }
+.gm-quiz-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px;
+  padding: 10px 14px; border: 2px solid #d7e0f4; border-radius: 14px; background: #fff; cursor: pointer;
+  text-align: left; font-size: 17px; color: #2c3557; -webkit-tap-highlight-color: transparent;
+  transition: transform .1s, background .15s, border-color .15s; }
+.gm-quiz-opt:active { transform: scale(.98); }
+.gm-quiz-letter { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #eef3ff;
+  color: #3b5bdb; font-size: 14px; font-weight: 800; display: inline-flex;
+  align-items: center; justify-content: center; }
+.gm-quiz-text { flex: 1; word-break: break-word; }
+.gm-quiz-opt.ok { background: #e8f7ee; border-color: #3aa76d; }
+.gm-quiz-opt.no { background: #fdeaea; border-color: #d9534f; animation: gmShake .3s; }
+.gm-quiz-hint { min-height: 24px; margin-top: 12px; font-size: 14px; font-weight: 700;
+  color: #b03024; white-space: pre-line; }
+.gm-quiz-hint.show { animation: gmPop .3s ease; }
+
+/* ---------- 🧱 句子拼装 ---------- */
+.gm-build { padding: 12px 8px 4px; }
+.gm-build-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.gm-build-zh { flex: 1; font-size: 20px; font-weight: 800; color: #2c3557; line-height: 1.4;
+  word-break: break-word; }
+.gm-build-say { width: 46px; height: 46px; flex: none; border-radius: 50%; border: none; cursor: pointer;
+  font-size: 20px; color: #fff; background: linear-gradient(180deg, #8fb4ff, #5a86f0);
+  box-shadow: 0 4px 12px rgba(70,110,220,.32); }
+.gm-build-say:active { transform: scale(.94); }
+.gm-build-slots { display: flex; flex-wrap: wrap; gap: 8px; min-height: 56px; padding: 8px;
+  background: #f6f8fe; border: 2px dashed #c9d6f2; border-radius: 14px; margin-bottom: 14px; }
+.gm-build-slot { min-width: 64px; min-height: 48px; padding: 0 12px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+.gm-build-slot.filled { border: 2px solid #4c7cf3; background: #fff; color: #10386b; font-weight: 700;
+  cursor: pointer; animation: gmPop .2s ease;
+  font-family: ui-rounded, "Segoe UI", system-ui, sans-serif; }
+.gm-build-slots.ok .gm-build-slot.filled { border-color: #1f9d63; background: #e5f7ee; color: #0d5737; }
+.gm-build-slots.bad { animation: gmShake .5s ease; }
+.gm-build-slots.bad .gm-build-slot.filled { border-color: #e0483c; background: #fdecea; color: #b03024; }
+.gm-build-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+.gm-build-tile { min-height: 44px; padding: 0 14px; font-size: 18px; border-radius: 12px;
+  border: 2px solid #b9c9ee; background: #fff; color: #2c3557; cursor: pointer; font-weight: 700;
+  font-family: ui-rounded, "Segoe UI", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
+  transition: transform .1s; }
+.gm-build-tile:active { transform: scale(.92); }
+.gm-build-tile.used { opacity: .35; pointer-events: none; }
+.gm-build-tools { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.gm-build-tool { min-height: 44px; }
+.gm-build-hint { min-height: 24px; margin-top: 10px; font-size: 14px; font-weight: 700;
+  color: #b03024; white-space: pre-line; }
+.gm-build-hint.show { animation: gmPop .3s ease; }
+@media (max-width: 480px) {
+  .gm-quiz-q { font-size: 19px; }
+  .gm-build-zh { font-size: 18px; }
+  .gm-build-slot { min-width: 52px; min-height: 44px; font-size: 16px; padding: 0 9px; }
+  .gm-build-tile { min-height: 42px; font-size: 16px; padding: 0 11px; }
+}
 </style>
 </head>
 <body>
@@ -977,9 +1112,9 @@ For Duoduo, Tutu is his best and only friend. He wants to play with Tutu, but Tu
     if (e && e.message) window.__bootFails.push(String(e.message));
   }, true);
 </script>
-<script defer src="audio/manifest.min.js?v=20261115m"></script>
-<script defer src="data.min.js?v=20261115m"></script>
-<script defer src="app.min.js?v=20261115m"></script>
+<script defer src="audio/manifest.min.js?v=20261115n"></script>
+<script defer src="data.min.js?v=20261115n"></script>
+<script defer src="app.min.js?v=20261115n"></script>
 <script>
   /* 兜底：script 出错或初始化失败时，页面不能只剩一个头 */
   function __bootFail(msg) {

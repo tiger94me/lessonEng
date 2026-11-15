@@ -523,7 +523,7 @@ const TTS = {
       if (srcIdx >= SOURCES.length) { next(false); return; }
       let a;
       try { a = new Audio(SOURCES[srcIdx](c)); } catch (e) { playChunk(ci, srcIdx + 1); return; }
-      a.playbackRate = Math.min(2, Math.max(0.5, opts.rate || S.rate));
+      self._safeRate(a, opts.rate || S.rate);
       self._audio = a;
       a.onerror = function () { playChunk(ci, srcIdx + 1); };
       a.onended = function () { if (seq === self._seq) playChunk(ci + 1, 0); };
@@ -1730,18 +1730,19 @@ function playAudioRange(src, start, end, fail) {
     if (fail) fail();
   };
   a.onerror = onFail;
-  try { a.playbackRate = Math.min(2, Math.max(0.5, S.rate)); } catch (e) {}
+TTS._safeRate(a, S.rate);
   TTS._audio = a;
-  const seek = function () {
+  /* iOS：readyState=0 时同步设置 currentTime 只是记录默认起播位置，
+     必须在用户手势内立刻 play()，不能等 loadedmetadata，否则手势上下文丢失会被拒播。 */
+  try { a.currentTime = start || 0; } catch (e) { }
+  const pr = a.play();
+  if (pr && pr.catch) pr.catch(onFail);
+  /* 元数据到位后再校准一次起播位置 */
+  a.addEventListener("loadedmetadata", function () {
     try { a.currentTime = start || 0; } catch (e) { }
-    const pr = a.play();
-    if (pr && pr.catch) pr.catch(onFail);
-  };
-  if (a.readyState >= 1) seek(); else {
-    a.onloadedmetadata = seek;
-    /* 迟迟拿不到元数据（URL 已失效）也算失败 */
-    setTimeout(function () { if (a.readyState < 1 && !failed) onFail(); }, 2500);
-  }
+  }, { once: true });
+  /* 迟迟拿不到元数据（URL 已失效）也算失败 */
+  setTimeout(function () { if (a.readyState < 1 && !failed) onFail(); }, 2500);
   if (end != null) {
     a.ontimeupdate = function () {
       if (a.currentTime >= end) { a.ontimeupdate = null; try { a.pause(); } catch (e) { } }
@@ -3120,10 +3121,13 @@ function ttsTextOf(text) {
 function speakOrPlay(text, opts) {
   const la = lineAudioOf(text);
   if (la) {
-    const started = playAudioRange(la.src, la.start, la.end, function () {
-      /* 原声坏了（比如 blob 已失效）→ 立刻用合成音顶上 */
-      speak(ttsTextOf(text), opts);
-    });
+    let started = false;
+    try {
+      started = playAudioRange(la.src, la.start, la.end, function () {
+        /* 原声坏了（比如 blob 已失效）→ 立刻用合成音顶上 */
+        speak(ttsTextOf(text), opts);
+      });
+    } catch (e) { started = false; }   /* 原声播放抛异常（iOS 常见）→ 落到下面的合成音兜底 */
     if (started) {
       if (opts && opts.onend) {
         const dur = Math.max(0.4, (la.end || 0) - (la.start || 0));
@@ -5399,6 +5403,30 @@ const PHRASE_DIFF = {
   normal: { key: "normal", label: "普通", rounds: 6, lives: 3, time: 0,  drift: false, tip: "6 个短语，打错 3 次要重来。" },
   hard:   { key: "hard",   label: "困难", rounds: 8, lives: 2, time: 120, drift: true,  tip: "8 个短语，120 秒限时，只允许错 2 次。" }
 };
+/* 拼写工坊的难度：words = 本局拼几个单词 */
+const SPELL_DIFF = {
+  easy:   { words: 6,  time: 0,  lives: 5, label: "轻松", tip: "6 个单词，慢慢拼" },
+  normal: { words: 8,  time: 90, lives: 3, label: "标准", tip: "8 个单词，90 秒" },
+  hard:   { words: 10, time: 60, lives: 2, label: "挑战", tip: "10 个单词，60 秒" }
+};
+/* 词性分拣的难度：qs = 本局分几个词 */
+const POS_DIFF = {
+  easy:   { qs: 8,  time: 0,  lives: 5, label: "轻松", tip: "8 个词，慢慢分" },
+  normal: { qs: 12, time: 75, lives: 3, label: "标准", tip: "12 个词，75 秒" },
+  hard:   { qs: 16, time: 50, lives: 2, label: "挑战", tip: "16 个词，50 秒" }
+};
+/* 语法修理工的难度：qs = 本局做几道题 */
+const GRAM_DIFF = {
+  easy:   { qs: 6,  time: 0,   lives: 5, label: "轻松", tip: "6 道题，慢慢想" },
+  normal: { qs: 10, time: 100, lives: 3, label: "标准", tip: "10 道题，100 秒" },
+  hard:   { qs: 14, time: 70,  lives: 2, label: "挑战", tip: "14 道题，70 秒" }
+};
+/* 句子拼装的难度：qs = 本局拼几个句子 */
+const BUILD_DIFF = {
+  easy:   { qs: 4, time: 0,   lives: 5, label: "轻松", tip: "4 个句子，慢慢拼" },
+  normal: { qs: 6, time: 120, lives: 3, label: "标准", tip: "6 个句子，120 秒" },
+  hard:   { qs: 8, time: 90,  lives: 2, label: "挑战", tip: "8 个句子，90 秒" }
+};
 /* 底图池：消除卡片后露出完整动物图。每次开局随机换一张。 */
 const GAME_BG = [];
 (function () {
@@ -5526,6 +5554,116 @@ function gamePhrasePoolAll() {
     if (!ws.every(function (w) { return /^[A-Za-z'-]+$/.test(w); })) return;
     seen[en.toLowerCase()] = 1;
     out.push({ en: en, words: ws, zh: zh });
+  });
+  return out;
+}
+
+/* ==================== 拼写工坊 / 词性分拣：题库（纯函数，可用 vm 在 Node 里测） ==================== */
+/* 词性中文名：posPool 只收这里列出的词性，其他（如 "int."）一律丢弃 */
+const POS_LABELS = { "n.": "名词", "v.": "动词", "adj.": "形容词", "adv.": "副词",
+                     "pron.": "代词", "prep.": "介词", "num.": "数词",
+                     "conj.": "连词", "art.": "冠词", "modal": "情态动词" };
+
+/* 拼写题库：只取能逐字母拼的单词（纯字母、3~12 个字母） */
+function spellPool(model) {
+  const out = [], seen = {};
+  ((model && model.words) || []).forEach(function (w) {
+    const en = String((w && w.en) || "").trim();
+    const zh = String((w && w.zh) || "").trim();
+    if (!en || !zh) return;
+    if (!/^[A-Za-z]+$/.test(en)) return;
+    if (en.length < 3 || en.length > 12) return;
+    const k = en.toLowerCase();
+    if (seen[k]) return;
+    seen[k] = 1;
+    out.push({ en: en, zh: zh, pos: (w && w.pos) || "", audio: (w && w.audio) || null });
+  });
+  return out;
+}
+
+/* 词性题库：按 pos 分桶，最多的 4 个桶作为篮子；items 只保留能落进篮子的词 */
+function posPool(model) {
+  const items = [], seen = {};
+  const counts = {}, order = {};
+  let orderSeq = 0;
+  ((model && model.words) || []).forEach(function (w) {
+    const en = String((w && w.en) || "").trim();
+    const zh = String((w && w.zh) || "").trim();
+    const pos = String((w && w.pos) || "").trim();
+    if (!en || !zh || !POS_LABELS[pos]) return;
+    const k = en.toLowerCase();
+    if (seen[k]) return;
+    seen[k] = 1;
+    if (counts[pos] === undefined) { counts[pos] = 0; order[pos] = orderSeq++; }
+    counts[pos]++;
+    items.push({ en: en, zh: zh, pos: pos, label: POS_LABELS[pos] });
+  });
+  const buckets = Object.keys(counts).map(function (p) {
+    return { pos: p, label: POS_LABELS[p], count: counts[p] };
+  }).sort(function (a, b) {
+    if (b.count !== a.count) return b.count - a.count;
+    return order[a.pos] - order[b.pos];
+  }).slice(0, 4);
+  const keep = {};
+  buckets.forEach(function (b) { keep[b.pos] = 1; });
+  return {
+    items: items.filter(function (it) { return !!keep[it.pos]; }),
+    buckets: buckets
+  };
+}
+
+/* 语法题库：语法选择题 + 选词填空 混合，打上 kind 标记 */
+function grammarPool(model, n) {
+  const want = Math.max(1, Math.floor(n || 10));
+  const out = [], seen = {};
+  const add = function (q) {
+    if (!q || !q.prompt) return;
+    if (!q.options || !q.options.length) return;
+    if (typeof q.answer !== "number" || q.answer < 0 || q.answer >= q.options.length) return;
+    const k = String(q.prompt).replace(/\s+/g, " ").trim().toLowerCase();
+    if (!k || seen[k]) return;
+    seen[k] = 1;
+    let exp = q.explain || "";
+    if (q.reveal) exp = exp ? exp + "\n" + q.reveal : q.reveal;
+    out.push({
+      kind: q.kind === "cloze" ? "cloze" : "grammar",
+      prompt: q.prompt,
+      sub: q.sub || "",
+      options: q.options.slice(),
+      answer: q.answer,
+      explain: exp
+    });
+  };
+  /* 两边各多取一点，去重之后仍然够数 */
+  if (model && model.grammarQs && model.grammarQs.length) genGrammar(model, want * 2).forEach(add);
+  if (model && (model.sentencePool || model.sentences) && (model.sentencePool || model.sentences).length) {
+    genCloze(model, want * 2).forEach(add);
+  }
+  return shuffle(out).slice(0, want);
+}
+
+/* 句式题库：4~9 个词的完整句（tokens 保持正确语序，游戏里再打乱） */
+function buildPool(model) {
+  const src = (model && (model.reorderSents || model.sentencePool || model.sentences)) || [];
+  const out = [], seen = {};
+  src.forEach(function (s) {
+    const raw = String(s || "").trim();
+    if (!raw) return;
+    const sent = raw.replace(/\s+/g, " ");
+    /* 只保留单句：句末标点后面还有内容的是两句粘在一起（"We help each other. We share things."），
+       拼装时会让孩子莫名其妙多出一截，直接跳过。 */
+    if (/[.!?]\s+\S/.test(sent)) return;
+    const k = sent.toLowerCase();
+    if (seen[k]) return;
+    const tokens = wordTokens(sent);
+    if (tokens.length < 4 || tokens.length > 9) return;
+    /* wordTokens 会丢掉数字、符号这类 token（"30 July" 里的 30），
+       这样拼出来的句子会缺词、判定却照样算对。两边对不上就不要这句。 */
+    const bare = sent.replace(/[.,!?;:]+/g, " ").replace(/\s+/g, " ").trim();
+    if (tokens.join(" ") !== bare) return;
+    seen[k] = 1;
+    const zh = (model.zhMap && (model.zhMap[raw] || model.zhMap[sent])) || "";
+    out.push({ sentence: sent, zh: String(zh || ""), tokens: tokens });
   });
   return out;
 }
@@ -5666,6 +5804,10 @@ function gameSaveBest(diff, lost) {
 function gameCfg() {
   if (GAME.mode === "monster") return MON_DIFF[GAME.diff] || MON_DIFF.normal;
   if (GAME.mode === "escape") return ESC_DIFF[GAME.diff] || ESC_DIFF.normal;
+  if (GAME.mode === "spell") return SPELL_DIFF[GAME.diff] || SPELL_DIFF.normal;
+  if (GAME.mode === "pos") return POS_DIFF[GAME.diff] || POS_DIFF.normal;
+  if (GAME.mode === "grammar") return GRAM_DIFF[GAME.diff] || GRAM_DIFF.normal;
+  if (GAME.mode === "build") return BUILD_DIFF[GAME.diff] || BUILD_DIFF.normal;
   return GAME.mode === "phrase" ? (PHRASE_DIFF[GAME.diff] || PHRASE_DIFF.normal)
                                 : (GAME_DIFF[GAME.diff] || GAME_DIFF.normal);
 }
@@ -5685,7 +5827,16 @@ function gameStartTimer() {
       el.classList.toggle("urgent", GAME.timeLeft <= 10);
     }
     if (GAME.timeLeft <= 5 && GAME.timeLeft > 0) gameSfx.tick();
-    if (GAME.timeLeft <= 0) { gameStopTimer(); if (GAME.mode === "monster") monsterFinish(false); else if (GAME.mode === "escape") escapeFinish(false); else gameOver(false); }
+    if (GAME.timeLeft <= 0) {
+      gameStopTimer();
+      if (GAME.mode === "monster") monsterFinish(false);
+      else if (GAME.mode === "escape") escapeFinish(false);
+      else if (GAME.mode === "spell") spellFinish(false);
+      else if (GAME.mode === "pos") posFinish(false);
+      else if (GAME.mode === "grammar") grammarFinish(false);
+      else if (GAME.mode === "build") buildFinish(false);
+      else gameOver(false);
+    }
   }, 250);
 }
 
@@ -5695,13 +5846,19 @@ function renderGameTab() {
   const isPhrase = GAME.mode === "phrase";
   const isMonster = GAME.mode === "monster";
   const isEscape = GAME.mode === "escape";
-  const DIFFSET = isEscape ? ESC_DIFF : (isMonster ? MON_DIFF : (isPhrase ? PHRASE_DIFF : GAME_DIFF));
+  const isSpell = GAME.mode === "spell";
+  const isPos = GAME.mode === "pos";
+  const isGrammar = GAME.mode === "grammar";
+  const isBuild = GAME.mode === "build";
+  const DIFFSET = isEscape ? ESC_DIFF : (isMonster ? MON_DIFF : (isPhrase ? PHRASE_DIFF :
+                   (isSpell ? SPELL_DIFF : (isPos ? POS_DIFF : (isGrammar ? GRAM_DIFF :
+                   (isBuild ? BUILD_DIFF : GAME_DIFF))))));
   const diff = DIFFSET[GAME.diff] || DIFFSET.normal;
   const best = gameBest()[GAME.mode + ":" + GAME.diff];
   loadMon();
   const pet = monPet(), petNext = monPetNext();
   let h = '<div class="tab-head card"><div class="tab-title">🎮 单词游戏乐园</div>';
-  h += '<div class="hint">三种玩法都练本课单词：配对消消练英汉对应，短语大炮练短语搭配，消灭怪兽练快速认词。答对赚金币、喂宠物、解锁成就。</div></div>';
+  h += '<div class="hint">八种玩法都练本课内容：配对消消练英汉对应，短语大炮练短语搭配，消灭怪兽练快速认词，听力密室练听音辨词，拼写工坊练逐字母拼写，词性分拣练词性判断，语法修理工练语法选择，句子拼装练语序。答对赚金币、喂宠物、解锁成就。</div></div>';
 
   /* 分组闯关进度条 */
   const lv = lvlBuild(isPhrase ? "phrase" : "word");
@@ -5746,7 +5903,11 @@ function renderGameTab() {
   [{ k: "match", b: "🧩 配对消消", s: "英文卡 + 中文卡，点两张配一对" },
    { k: "phrase", b: "💥 短语大炮", s: "把单词块打回托盘，拼出短语" },
    { k: "monster", b: "👾 消灭怪兽", s: "看着中文，点掉对应的英文泡泡" },
-   { k: "escape", b: "🚪 听力密室", s: "听英文，点开写着它的那扇门" }].forEach(function (mo) {
+   { k: "escape", b: "🚪 听力密室", s: "听英文，点开写着它的那扇门" },
+   { k: "spell", b: "🔤 拼写工坊", s: "听音看义，把单词一个字母一个字母拼出来" },
+   { k: "pos",   b: "🧺 词性分拣", s: "名词？动词？形容词？把单词丢进正确的篮子" },
+   { k: "grammar", b: "🔧 语法修理工", s: "选出正确的语法形式，把句子修好" },
+   { k: "build",   b: "🧱 句子拼装", s: "听句子，把打乱的单词排回正确顺序" }].forEach(function (mo) {
     h += '<button class="gm-mode' + (GAME.mode === mo.k ? " on" : "") + '" data-mode="' + mo.k + '">' +
          '<b>' + mo.b + '</b><span>' + mo.s + '</span></button>';
   });
@@ -5758,6 +5919,10 @@ function renderGameTab() {
     if (isEscape) sub = c.rooms + " 间密室" + (c.time ? " · " + c.time + "秒" : " · 不限时");
     else if (isMonster) sub = c.total + " 只" + (c.time ? " · " + c.time + "秒" : " · 不限时");
     else if (isPhrase) sub = c.rounds + " 个短语" + (c.time ? " · " + c.time + "秒" : " · 不限时");
+    else if (isSpell) sub = c.words + " 个单词" + (c.time ? " · " + c.time + "秒" : " · 不限时");
+    else if (isPos) sub = c.qs + " 个词" + (c.time ? " · " + c.time + "秒" : " · 不限时");
+    else if (isGrammar) sub = c.qs + " 道题" + (c.time ? " · " + c.time + "秒" : " · 不限时");
+    else if (isBuild) sub = c.qs + " 个句子" + (c.time ? " · " + c.time + "秒" : " · 不限时");
     else sub = c.pairs * 2 + " 张卡" + (c.time ? " · " + c.time + "秒" : " · 不限时");
     h += '<button class="gm-diff' + (k === GAME.diff ? " on" : "") + '" data-diff="' + k + '">' +
          '<b>' + c.label + '</b><span>' + sub + '</span></button>';
@@ -5926,6 +6091,10 @@ function gameStart() {
   if (GAME.mode === "monster") { gameMonsterStart(); return; }
   if (GAME.mode === "escape") { gameEscapeStart(); return; }
   if (GAME.mode === "phrase") { gameStartPhrase(); return; }
+  if (GAME.mode === "spell") { spellStart(); return; }
+  if (GAME.mode === "pos") { posStart(); return; }
+  if (GAME.mode === "grammar") { grammarStart(); return; }
+  if (GAME.mode === "build") { buildStart(); return; }
   const cfg = GAME_DIFF[GAME.diff];
   const cards = gameBuildCards(GAME.diff);
   if (!cards) {
@@ -6270,6 +6439,10 @@ function gameQuit() {
   gameStopTimer();
   monStop();
   escCleanup();
+  spellCleanup();
+  posCleanup();
+  grammarCleanup();
+  buildCleanup();
   GAME.mo = null;
   GAME.picked = [];
   const stage = $("#gmStage");
@@ -6487,6 +6660,7 @@ function closePasteModal() { $("#pasteModal").classList.add("hidden"); }
   const silence = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=";
   function unlock() {
     if (on) return; on = true;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
     try { if (window.TTS && TTS.unlock) TTS.unlock(); } catch (e) {}
   }
   ["touchstart", "touchend", "pointerdown", "mousedown", "keydown"].forEach(function (ev) {
@@ -7132,4 +7306,841 @@ function escCleanup() {
     const dd = $("#gmDoors"); if (dd) dd.remove();
   }
   GAME.esc = null;
+}
+
+/* ==================== 新增玩法：🔤 拼写工坊 / 🧺 词性分拣 ==================== */
+/* 两个玩法共用的结算面板：不再复制 gameOver 的那 40 行 */
+function gmFinishGame(opts) {
+  const used = typeof opts.used === "number" ? opts.used : 0;
+  const left = Math.max(0, opts.left || 0);
+  GAME.running = false;
+  GAME.phReady = false;
+  gameStopTimer();
+  GAME.lock = true;
+  lvlFinishRound(!!opts.win);
+  if (opts.win) gameSfx.win();
+  else gameSfx.lose();
+  const best = gameSaveBest(opts.mode + ":" + GAME.diff, { score: opts.score, time: used });
+  const box = $("#gmResult");
+  if (!box) return;
+  const stars = opts.win ? (GAME.bestCombo >= 5 ? 3 : (GAME.bestCombo >= 2 ? 2 : 1)) : 0;
+  let h = '<div class="card gm-over ' + (opts.win ? "win" : "lose") + '">';
+  h += '<div class="gm-over-ico">' + (opts.win ? "🎉" : "😢") + '</div>';
+  h += '<div class="gm-over-t">' + (opts.win ? "恭喜通关！" : esc(opts.title || "再试一次吧")) + '</div>';
+  if (opts.win) h += '<div class="gm-stars">' + "★".repeat(stars) + "☆".repeat(3 - stars) + '</div>';
+  if (opts.extra) h += '<div class="gm-over-s">' + esc(opts.extra) + '</div>';
+  h += '<div class="gm-over-grid">' +
+       '<div><span>得分</span><b>' + opts.score + '</b></div>' +
+       '<div><span>用时</span><b>' + fmtTime(used) + '</b></div>' +
+       '<div><span>剩余</span><b>' + left + ' ' + (opts.leftUnit || "个") + '</b></div>' +
+       '</div>';
+  h += '<div class="gm-over-btns">' +
+       '<button class="btn btn-primary btn-lg" id="gmAgain">🔁 再玩一局</button>' +
+       '<button class="btn btn-ghost" id="gmChange">🎮 换玩法</button>' +
+       '</div></div>';
+  box.innerHTML = h;
+  box.classList.remove("hidden");
+  box.scrollIntoView({ block: "center" });
+  $("#gmAgain").onclick = function () { box.classList.add("hidden"); gameStart(); };
+  $("#gmChange").onclick = function () { renderGameTab(); };
+}
+
+/* ---------- 拼写工坊 ---------- */
+const SPELL_ALPHA = "abcdefghijklmnopqrstuvwxyz";
+
+function spellCleanup() {
+  if (GAME.sp) GAME.sp.finished = true;
+  GAME.sp = null;
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.remove("spell");
+    const p = $("#gmSpell");
+    if (p) p.remove();
+  }
+}
+
+function spellHud() {
+  const sp = GAME.sp;
+  if (!sp) return;
+  if ($("#gScore")) $("#gScore").textContent = GAME.score;
+  if ($("#gLeft")) $("#gLeft").textContent = Math.max(0, sp.words.length - sp.idx) + " 个";
+  if ($("#gTime")) $("#gTime").textContent = GAME.timeLeft + " 秒";
+  const hasLives = !!sp.cfg.lives;
+  if ($("#gLife")) $("#gLife").textContent = hasLives ? "❤".repeat(Math.max(0, GAME.lives)) : "";
+  const lb = $("#gLifeBox");
+  if (lb) lb.classList.toggle("hidden", !hasLives);
+  if ($("#gCombo")) $("#gCombo").textContent = GAME.combo;
+  const cb = $("#gComboBox");
+  if (cb) cb.classList.toggle("hidden", GAME.combo < 2);
+}
+
+function spellRender() {
+  const sp = GAME.sp;
+  if (!sp) return;
+  const slots = $("#gmSpellSlots"), tiles = $("#gmSpellTiles");
+  if (!slots || !tiles) return;
+  let hs = "";
+  sp.answer.forEach(function (ch, i) {
+    const t = sp.entries[i];
+    hs += '<div class="gm-spell-slot' + (t ? " filled" : "") + '" data-slot="' + i + '">' +
+          (t ? esc(t.ch) : "") + '</div>';
+  });
+  slots.innerHTML = hs;
+  let ht = "";
+  sp.tiles.forEach(function (t) {
+    ht += '<button type="button" class="gm-spell-tile' + (t.used ? " used" : "") +
+          '" data-tile="' + t.id + '">' + esc(t.ch) + '</button>';
+  });
+  tiles.innerHTML = ht;
+  $all("[data-tile]", tiles).forEach(function (b) {
+    b.onclick = function () { spellTapTile(b.getAttribute("data-tile")); };
+  });
+}
+
+function spellSpeak() {
+  const sp = GAME.sp;
+  if (!sp || !sp.target) return;
+  speakWordOrPlay(sp.target.en);
+}
+
+function spellNextQuestion() {
+  const sp = GAME.sp;
+  if (!sp || sp.finished) return;
+  if (sp.idx >= sp.words.length) { spellFinish(true); return; }
+  const w = sp.words[sp.idx];
+  sp.target = w;
+  sp.answer = String(w.en).split("");
+  sp.entries = [];
+  sp.locked = false;
+  /* 干扰字母：优先挑单词里没出现过的字母，避免孩子数错 */
+  const used = {};
+  sp.answer.forEach(function (ch) { used[String(ch).toLowerCase()] = 1; });
+  const bag = SPELL_ALPHA.split("").filter(function (c) { return !used[c]; });
+  const ds = sample(bag, 2);
+  const all = [];
+  sp.answer.forEach(function (ch, i) { all.push({ id: "a" + i, ch: ch, used: false }); });
+  ds.forEach(function (ch, i) { all.push({ id: "d" + i, ch: ch, used: false }); });
+  sp.tiles = shuffle(all);
+  if ($("#gmSpellZh")) $("#gmSpellZh").textContent = w.zh;
+  const hint = $("#gmSpellHint");
+  if (hint) { hint.textContent = ""; hint.className = "gm-spell-hint"; }
+  spellHud();
+  spellRender();
+  setTimeout(function () {
+    if (GAME.sp === sp && !sp.finished && sp.target === w) spellSpeak();
+  }, 180);
+}
+
+function spellTapTile(id) {
+  const sp = GAME.sp;
+  if (!sp || sp.finished || sp.locked) return;
+  if (sp.entries.length >= sp.answer.length) return;
+  let tile = null;
+  sp.tiles.forEach(function (t) { if (t.id === id) tile = t; });
+  if (!tile || tile.used) return;
+  tile.used = true;
+  sp.entries.push(tile);
+  gameSfx.pick();
+  spellRender();
+  if (sp.entries.length === sp.answer.length) spellCheck();
+}
+
+function spellBackspace() {
+  const sp = GAME.sp;
+  if (!sp || sp.finished || sp.locked) return;
+  const t = sp.entries.pop();
+  if (!t) return;
+  t.used = false;
+  gameSfx.pick();
+  spellRender();
+}
+
+function spellCheck() {
+  const sp = GAME.sp;
+  if (!sp || !sp.target) return;
+  sp.locked = true;
+  const typed = sp.entries.map(function (t) { return String(t.ch).toLowerCase(); }).join("");
+  const right = String(sp.target.en).toLowerCase();
+  const slots = $("#gmSpellSlots"), hint = $("#gmSpellHint");
+  if (typed === right) {
+    sp.correct++;
+    GAME.combo++;
+    if (GAME.combo > GAME.bestCombo) GAME.bestCombo = GAME.combo;
+    /* 连击每 +1 倍率 +1，最高 ×3（首题 ×1，连击 2 题 ×2，3 题起 ×3） */
+    GAME.score += 10 * Math.min(3, GAME.combo);
+    if (slots) { slots.classList.remove("bad"); slots.classList.add("ok"); }
+    if (GAME.combo >= 3) gameSfx.combo(); else gameSfx.good();
+    spellHud();
+    setTimeout(function () {
+      if (GAME.sp !== sp || sp.finished) return;
+      sp.idx++;
+      spellNextQuestion();
+    }, 400);
+  } else {
+    GAME.combo = 0;
+    if (sp.cfg.lives) GAME.lives = Math.max(0, GAME.lives - 1);
+    if (slots) { slots.classList.remove("ok"); slots.classList.add("bad"); }
+    gameSfx.bad();
+    if (hint) { hint.textContent = "正确拼写：" + sp.target.en; hint.classList.add("show"); }
+    spellHud();
+    setTimeout(function () {
+      if (GAME.sp !== sp || sp.finished) return;
+      if (sp.cfg.lives && GAME.lives <= 0) { spellFinish(false); return; }
+      sp.idx++;
+      spellNextQuestion();
+    }, 900);
+  }
+}
+
+function spellFinish(win) {
+  const sp = GAME.sp;
+  if (!sp || sp.finished) return;
+  sp.finished = true;
+  const left = Math.max(0, sp.words.length - sp.idx);
+  gmFinishGame({
+    win: !!win,
+    mode: "spell",
+    score: GAME.score,
+    used: Math.round((Date.now() - GAME.startedAt) / 1000),
+    left: left,
+    title: (sp.cfg.lives && GAME.lives <= 0) ? "生命用完了" : "时间到啦",
+    extra: "拼对 " + sp.correct + " / " + sp.words.length + " 个 · 最高连击 ×" + GAME.bestCombo
+  });
+}
+
+function spellStart() {
+  const cfg = SPELL_DIFF[GAME.diff] || SPELL_DIFF.normal;
+  const pool = spellPool(currentModel());
+  if (!pool.length) { toast("词表里没有能逐字母拼写的单词，先去管理页上传课文吧"); return; }
+  spellCleanup();
+  const words = sample(pool, Math.min(cfg.words, pool.length));
+  GAME.sp = { cfg: cfg, words: words, idx: 0, target: null, answer: [], tiles: [], entries: [],
+              locked: false, finished: false, correct: 0 };
+  GAME.score = 0;
+  GAME.combo = 0;
+  GAME.bestCombo = 0;
+  GAME.lives = cfg.lives || 0;
+  GAME.timeLeft = cfg.time || 0;
+  GAME.total = words.length;
+  GAME.running = true;
+  GAME.lock = false;
+  GAME.roundWrong = {};
+  GAME.startedAt = Date.now();
+  $("#gmSetup").classList.add("hidden");
+  $("#gmBoardWrap").classList.remove("hidden");
+  $("#gmResult").classList.add("hidden");
+  gameShowChrome(false);
+  const tb = $("#gTimeBox"), lb = $("#gLifeBox"), sh = $("#gmShuffle");
+  if (tb) tb.classList.toggle("hidden", !cfg.time);
+  if (lb) lb.classList.toggle("hidden", !cfg.lives);
+  if (sh) sh.classList.add("hidden");
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.add("spell");
+    stage.insertAdjacentHTML("afterbegin",
+      '<div class="gm-spell" id="gmSpell">' +
+        '<div class="gm-spell-ask">这个词怎么拼？' +
+          '<button class="gm-spell-say" id="gmSpellSay" title="听发音">🔊</button></div>' +
+        '<div class="gm-spell-zh" id="gmSpellZh"></div>' +
+        '<div class="gm-spell-slots" id="gmSpellSlots"></div>' +
+        '<div class="gm-spell-tiles" id="gmSpellTiles"></div>' +
+        '<div class="gm-spell-tools">' +
+          '<button class="btn btn-ghost gm-spell-tool" id="gmSpellBack">⌫ 退格</button>' +
+          '<button class="btn btn-ghost gm-spell-tool" id="gmSpellAgain">🔊 再听一次</button>' +
+        '</div>' +
+        '<div class="gm-spell-hint" id="gmSpellHint"></div>' +
+      '</div>');
+  }
+  const say = $("#gmSpellSay");
+  if (say) say.onclick = function () { spellSpeak(); };
+  const again = $("#gmSpellAgain");
+  if (again) again.onclick = function () { spellSpeak(); };
+  const back = $("#gmSpellBack");
+  if (back) back.onclick = function () { spellBackspace(); };
+  spellNextQuestion();
+  gameStartTimer();
+}
+
+/* ---------- 词性分拣 ---------- */
+const POS_EMOJI = { "n.": "🧸", "v.": "🏃", "adj.": "🌈", "adv.": "🚀", "pron.": "👤",
+                    "prep.": "🧭", "num.": "🔢", "conj.": "🔗", "art.": "🎩", "modal": "💭" };
+function posEmoji(p) { return POS_EMOJI[p] || "🧺"; }
+
+function posCleanup() {
+  if (GAME.pq) GAME.pq.finished = true;
+  GAME.pq = null;
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.remove("pos");
+    const p = $("#gmPos");
+    if (p) p.remove();
+  }
+}
+
+function posHud() {
+  const pq = GAME.pq;
+  if (!pq) return;
+  if ($("#gScore")) $("#gScore").textContent = GAME.score;
+  if ($("#gLeft")) $("#gLeft").textContent = Math.max(0, pq.items.length - pq.idx) + " 个";
+  if ($("#gTime")) $("#gTime").textContent = GAME.timeLeft + " 秒";
+  const hasLives = !!pq.cfg.lives;
+  if ($("#gLife")) $("#gLife").textContent = hasLives ? "❤".repeat(Math.max(0, GAME.lives)) : "";
+  const lb = $("#gLifeBox");
+  if (lb) lb.classList.toggle("hidden", !hasLives);
+  if ($("#gCombo")) $("#gCombo").textContent = GAME.combo;
+  const cb = $("#gComboBox");
+  if (cb) cb.classList.toggle("hidden", GAME.combo < 2);
+}
+
+function posSpeak() {
+  const pq = GAME.pq;
+  if (!pq) return;
+  const it = pq.items[pq.idx];
+  if (it) speakWordOrPlay(it.en);
+}
+
+function posRender() {
+  const pq = GAME.pq;
+  if (!pq) return;
+  const it = pq.items[pq.idx];
+  if (!it) return;
+  const w = $("#gmPosWord");
+  if (w) w.textContent = it.en;
+  const bs = $("#gmPosBaskets");
+  if (!bs) return;
+  let h = "";
+  pq.buckets.forEach(function (b) {
+    h += '<button type="button" class="gm-pos-basket" data-basket="' + esc(b.pos) + '">' +
+         '<span class="gm-pos-emoji">' + posEmoji(b.pos) + '</span>' +
+         '<span class="gm-pos-label">' + esc(b.label) + '</span>' +
+         '<span class="gm-pos-count">' + (pq.counts[b.pos] || 0) + '</span>' +
+         '</button>';
+  });
+  bs.innerHTML = h;
+  $all("[data-basket]", bs).forEach(function (b) {
+    b.onclick = function () { posPick(b, b.getAttribute("data-basket")); };
+  });
+  const hint = $("#gmPosHint");
+  if (hint) { hint.textContent = ""; hint.className = "gm-pos-hint"; }
+  posHud();
+}
+
+function posNextQuestion() {
+  const pq = GAME.pq;
+  if (!pq || pq.finished) return;
+  if (pq.idx >= pq.items.length) { posFinish(true); return; }
+  pq.locked = false;
+  posRender();
+}
+
+function posPick(btn, pos) {
+  const pq = GAME.pq;
+  if (!pq || pq.finished || pq.locked) return;
+  const it = pq.items[pq.idx];
+  if (!it) return;
+  pq.locked = true;
+  const bs = $("#gmPosBaskets");
+  if (pos === it.pos) {
+    btn.classList.add("ok");
+    pq.counts[pos] = (pq.counts[pos] || 0) + 1;
+    pq.correct++;
+    const cnt = btn.querySelector(".gm-pos-count");
+    if (cnt) cnt.textContent = pq.counts[pos];
+    GAME.combo++;
+    if (GAME.combo > GAME.bestCombo) GAME.bestCombo = GAME.combo;
+    GAME.score += 10;
+    if (GAME.combo >= 3) gameSfx.combo(); else gameSfx.good();
+    posHud();
+    setTimeout(function () {
+      if (GAME.pq !== pq || pq.finished) return;
+      pq.idx++;
+      posNextQuestion();
+    }, 340);
+  } else {
+    btn.classList.add("bad");
+    const right = bs ? bs.querySelector('[data-basket="' + it.pos + '"]') : null;
+    if (right) right.classList.add("right");
+    GAME.combo = 0;
+    if (pq.cfg.lives) GAME.lives = Math.max(0, GAME.lives - 1);
+    gameSfx.bad();
+    const hint = $("#gmPosHint");
+    if (hint) { hint.textContent = "「" + it.en + "」是" + it.label; hint.classList.add("show"); }
+    posHud();
+    setTimeout(function () {
+      if (GAME.pq !== pq || pq.finished) return;
+      if (pq.cfg.lives && GAME.lives <= 0) { posFinish(false); return; }
+      pq.idx++;
+      posNextQuestion();
+    }, 700);
+  }
+}
+
+function posFinish(win) {
+  const pq = GAME.pq;
+  if (!pq || pq.finished) return;
+  pq.finished = true;
+  const left = Math.max(0, pq.items.length - pq.idx);
+  gmFinishGame({
+    win: !!win,
+    mode: "pos",
+    score: GAME.score,
+    used: Math.round((Date.now() - GAME.startedAt) / 1000),
+    left: left,
+    title: (pq.cfg.lives && GAME.lives <= 0) ? "生命用完了" : "时间到啦",
+    extra: "分对 " + pq.correct + " / " + pq.items.length + " 个 · 最高连击 ×" + GAME.bestCombo
+  });
+}
+
+function posStart() {
+  const cfg = POS_DIFF[GAME.diff] || POS_DIFF.normal;
+  const res = posPool(currentModel());
+  if (res.buckets.length < 2 || res.items.length < 2) {
+    toast("词表里的词性不够，先去管理页上传课文吧");
+    return;
+  }
+  posCleanup();
+  const qs = sample(res.items, Math.min(cfg.qs, res.items.length));
+  GAME.pq = { cfg: cfg, buckets: res.buckets, items: qs, idx: 0, counts: {},
+              locked: false, finished: false, correct: 0 };
+  res.buckets.forEach(function (b) { GAME.pq.counts[b.pos] = 0; });
+  GAME.score = 0;
+  GAME.combo = 0;
+  GAME.bestCombo = 0;
+  GAME.lives = cfg.lives || 0;
+  GAME.timeLeft = cfg.time || 0;
+  GAME.total = qs.length;
+  GAME.running = true;
+  GAME.lock = false;
+  GAME.roundWrong = {};
+  GAME.startedAt = Date.now();
+  $("#gmSetup").classList.add("hidden");
+  $("#gmBoardWrap").classList.remove("hidden");
+  $("#gmResult").classList.add("hidden");
+  gameShowChrome(false);
+  const tb = $("#gTimeBox"), lb = $("#gLifeBox"), sh = $("#gmShuffle");
+  if (tb) tb.classList.toggle("hidden", !cfg.time);
+  if (lb) lb.classList.toggle("hidden", !cfg.lives);
+  if (sh) sh.classList.add("hidden");
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.add("pos");
+    stage.insertAdjacentHTML("afterbegin",
+      '<div class="gm-pos" id="gmPos">' +
+        '<div class="gm-pos-q">它是什么词？</div>' +
+        '<div class="gm-pos-card"><b id="gmPosWord"></b>' +
+          '<button class="gm-pos-say" id="gmPosSay" title="听发音">🔊</button></div>' +
+        '<div class="gm-pos-baskets" id="gmPosBaskets"></div>' +
+        '<div class="gm-pos-hint" id="gmPosHint"></div>' +
+      '</div>');
+  }
+  const say = $("#gmPosSay");
+  if (say) say.onclick = function () { posSpeak(); };
+  posNextQuestion();
+  gameStartTimer();
+}
+
+/* ==================== 新增玩法：🔧 语法修理工 / 🧱 句子拼装 ==================== */
+/* ---------- 语法修理工 ---------- */
+function grammarCleanup() {
+  if (GAME.gg) GAME.gg.finished = true;
+  GAME.gg = null;
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.remove("grammar");
+    const p = $("#gmQuiz");
+    if (p) p.remove();
+  }
+}
+
+function grammarHud() {
+  const gg = GAME.gg;
+  if (!gg) return;
+  if ($("#gScore")) $("#gScore").textContent = GAME.score;
+  if ($("#gLeft")) $("#gLeft").textContent = Math.max(0, gg.items.length - gg.idx) + " 题";
+  if ($("#gTime")) $("#gTime").textContent = GAME.timeLeft + " 秒";
+  const hasLives = !!gg.cfg.lives;
+  if ($("#gLife")) $("#gLife").textContent = hasLives ? "❤".repeat(Math.max(0, GAME.lives)) : "";
+  const lb = $("#gLifeBox");
+  if (lb) lb.classList.toggle("hidden", !hasLives);
+  if ($("#gCombo")) $("#gCombo").textContent = GAME.combo;
+  const cb = $("#gComboBox");
+  if (cb) cb.classList.toggle("hidden", GAME.combo < 2);
+}
+
+/* 题干里的 ____ 用 <b class="gm-blank"> 高亮 */
+function grammarPromptHtml(text) {
+  return esc(text).replace(/_{2,}/g, '<b class="gm-blank">____</b>');
+}
+
+function grammarRender() {
+  const gg = GAME.gg;
+  if (!gg) return;
+  const q = gg.items[gg.idx];
+  if (!q) return;
+  const top = $("#gmQuizTop");
+  if (top) {
+    top.textContent = "第 " + (gg.idx + 1) + " / " + gg.items.length + " 题 · " +
+      (q.sub || (q.kind === "cloze" ? "选词填空" : "语法"));
+  }
+  const qe = $("#gmQuizQ");
+  if (qe) qe.innerHTML = grammarPromptHtml(q.prompt);
+  const opts = $("#gmQuizOpts");
+  if (!opts) return;
+  let h = "";
+  q.options.forEach(function (o, i) {
+    h += '<button type="button" class="gm-quiz-opt" data-opt="' + i + '">' +
+         '<span class="gm-quiz-letter">' + String.fromCharCode(65 + i) + '</span>' +
+         '<span class="gm-quiz-text">' + esc(o) + '</span></button>';
+  });
+  opts.innerHTML = h;
+  $all("[data-opt]", opts).forEach(function (b) {
+    b.onclick = function () { grammarPick(b, parseInt(b.getAttribute("data-opt"), 10)); };
+  });
+  const hint = $("#gmQuizHint");
+  if (hint) { hint.textContent = ""; hint.className = "gm-quiz-hint"; }
+  grammarHud();
+}
+
+function grammarNextQuestion() {
+  const gg = GAME.gg;
+  if (!gg || gg.finished) return;
+  if (gg.idx >= gg.items.length) { grammarFinish(true); return; }
+  gg.locked = false;
+  grammarRender();
+}
+
+function grammarPick(btn, i) {
+  const gg = GAME.gg;
+  if (!gg || gg.finished || gg.locked) return;
+  const q = gg.items[gg.idx];
+  if (!q) return;
+  gg.locked = true;
+  const opts = $all(".gm-quiz-opt");
+  if (i === q.answer) {
+    if (btn) btn.classList.add("ok");
+    gg.correct++;
+    GAME.combo++;
+    if (GAME.combo > GAME.bestCombo) GAME.bestCombo = GAME.combo;
+    /* 连击加成同拼写工坊：首题 ×1，连击 2 题 ×2，3 题起 ×3 */
+    GAME.score += 10 * Math.min(3, GAME.combo);
+    if (GAME.combo >= 3) gameSfx.combo(); else gameSfx.good();
+    grammarHud();
+    setTimeout(function () {
+      if (GAME.gg !== gg || gg.finished) return;
+      gg.idx++;
+      grammarNextQuestion();
+    }, 600);
+  } else {
+    if (btn) btn.classList.add("no");
+    if (opts[q.answer]) opts[q.answer].classList.add("ok");
+    GAME.combo = 0;
+    if (gg.cfg.lives) GAME.lives = Math.max(0, GAME.lives - 1);
+    gameSfx.bad();
+    const hint = $("#gmQuizHint");
+    if (hint && q.explain) { hint.textContent = q.explain; hint.classList.add("show"); }
+    grammarHud();
+    setTimeout(function () {
+      if (GAME.gg !== gg || gg.finished) return;
+      if (gg.cfg.lives && GAME.lives <= 0) { grammarFinish(false); return; }
+      gg.idx++;
+      grammarNextQuestion();
+    }, 1100);
+  }
+}
+
+function grammarFinish(win) {
+  const gg = GAME.gg;
+  if (!gg || gg.finished) return;
+  gg.finished = true;
+  const left = Math.max(0, gg.items.length - gg.idx);
+  gmFinishGame({
+    win: !!win,
+    mode: "grammar",
+    score: GAME.score,
+    used: Math.round((Date.now() - GAME.startedAt) / 1000),
+    left: left,
+    leftUnit: "题",
+    title: (gg.cfg.lives && GAME.lives <= 0) ? "生命用完了" : "时间到啦",
+    extra: "答对 " + gg.correct + " / " + gg.items.length + " 题 · 最高连击 ×" + GAME.bestCombo
+  });
+}
+
+function grammarStart() {
+  const cfg = GRAM_DIFF[GAME.diff] || GRAM_DIFF.normal;
+  const pool = grammarPool(currentModel(), cfg.qs);
+  if (pool.length < 2) {
+    toast("本课还没有足够的语法题，先去管理页上传课文吧");
+    return;
+  }
+  grammarCleanup();
+  GAME.gg = { cfg: cfg, items: pool, idx: 0, locked: false, finished: false, correct: 0 };
+  GAME.score = 0;
+  GAME.combo = 0;
+  GAME.bestCombo = 0;
+  GAME.lives = cfg.lives || 0;
+  GAME.timeLeft = cfg.time || 0;
+  GAME.total = pool.length;
+  GAME.running = true;
+  GAME.lock = false;
+  GAME.roundWrong = {};
+  GAME.startedAt = Date.now();
+  $("#gmSetup").classList.add("hidden");
+  $("#gmBoardWrap").classList.remove("hidden");
+  $("#gmResult").classList.add("hidden");
+  gameShowChrome(false);
+  const tb = $("#gTimeBox"), lb = $("#gLifeBox"), sh = $("#gmShuffle");
+  if (tb) tb.classList.toggle("hidden", !cfg.time);
+  if (lb) lb.classList.toggle("hidden", !cfg.lives);
+  if (sh) sh.classList.add("hidden");
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.add("grammar");
+    stage.insertAdjacentHTML("afterbegin",
+      '<div class="gm-quiz" id="gmQuiz">' +
+        '<div class="gm-quiz-top" id="gmQuizTop"></div>' +
+        '<div class="gm-quiz-q" id="gmQuizQ"></div>' +
+        '<div class="gm-quiz-opts" id="gmQuizOpts"></div>' +
+        '<div class="gm-quiz-hint" id="gmQuizHint"></div>' +
+      '</div>');
+  }
+  grammarNextQuestion();
+  gameStartTimer();
+}
+
+/* ---------- 句子拼装 ---------- */
+function buildCleanup() {
+  if (GAME.bd) GAME.bd.finished = true;
+  GAME.bd = null;
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.remove("build");
+    const p = $("#gmBuild");
+    if (p) p.remove();
+  }
+}
+
+function buildHud() {
+  const bd = GAME.bd;
+  if (!bd) return;
+  if ($("#gScore")) $("#gScore").textContent = GAME.score;
+  if ($("#gLeft")) $("#gLeft").textContent = Math.max(0, bd.items.length - bd.idx) + " 句";
+  if ($("#gTime")) $("#gTime").textContent = GAME.timeLeft + " 秒";
+  const hasLives = !!bd.cfg.lives;
+  if ($("#gLife")) $("#gLife").textContent = hasLives ? "❤".repeat(Math.max(0, GAME.lives)) : "";
+  const lb = $("#gLifeBox");
+  if (lb) lb.classList.toggle("hidden", !hasLives);
+  if ($("#gCombo")) $("#gCombo").textContent = GAME.combo;
+  const cb = $("#gComboBox");
+  if (cb) cb.classList.toggle("hidden", GAME.combo < 2);
+}
+
+function buildSpeak() {
+  const bd = GAME.bd;
+  if (!bd || !bd.target) return;
+  speakOrPlay(bd.target.sentence);
+}
+
+function buildRender() {
+  const bd = GAME.bd;
+  if (!bd || !bd.target) return;
+  const zh = $("#gmBuildZh");
+  if (zh) zh.textContent = bd.target.zh ? bd.target.zh : "听一听，把句子排好";
+  const slotBox = $("#gmBuildSlots");
+  if (slotBox) {
+    const n = bd.target.tokens.length;
+    let hs = "";
+    for (let i = 0; i < n; i++) {
+      const t = bd.entries[i];
+      if (t) {
+        hs += '<button type="button" class="gm-build-slot filled" data-entry="' + i + '">' +
+              esc(t.word) + '</button>';
+      } else {
+        hs += '<div class="gm-build-slot"></div>';
+      }
+    }
+    slotBox.innerHTML = hs;
+    $all("[data-entry]", slotBox).forEach(function (b) {
+      b.onclick = function () { buildTapSlot(parseInt(b.getAttribute("data-entry"), 10)); };
+    });
+  }
+  const tileBox = $("#gmBuildTiles");
+  if (tileBox) {
+    let ht = "";
+    bd.tiles.forEach(function (t) {
+      ht += '<button type="button" class="gm-build-tile' + (t.used ? " used" : "") +
+            '" data-tile="' + t.id + '">' + esc(t.word) + '</button>';
+    });
+    tileBox.innerHTML = ht;
+    $all("[data-tile]", tileBox).forEach(function (b) {
+      b.onclick = function () { buildTapTile(b.getAttribute("data-tile")); };
+    });
+  }
+  buildHud();
+}
+
+function buildNextQuestion() {
+  const bd = GAME.bd;
+  if (!bd || bd.finished) return;
+  if (bd.idx >= bd.items.length) { buildFinish(true); return; }
+  const it = bd.items[bd.idx];
+  bd.target = it;
+  bd.entries = [];
+  bd.locked = false;
+  /* 单词块按"块"编号去重：同一句里两个 the 也是两块，各点各的 */
+  bd.tiles = shuffle(it.tokens.map(function (w, i) {
+    return { id: "t" + i, word: w, used: false };
+  }));
+  const hint = $("#gmBuildHint");
+  if (hint) { hint.textContent = ""; hint.className = "gm-build-hint"; }
+  const slotBox = $("#gmBuildSlots");
+  if (slotBox) slotBox.className = "gm-build-slots";
+  buildRender();
+  setTimeout(function () {
+    if (GAME.bd === bd && !bd.finished && bd.target === it) buildSpeak();
+  }, 180);
+}
+
+function buildTapTile(id) {
+  const bd = GAME.bd;
+  if (!bd || bd.finished || bd.locked || !bd.target) return;
+  if (bd.entries.length >= bd.target.tokens.length) return;
+  let tile = null;
+  bd.tiles.forEach(function (t) { if (t.id === id) tile = t; });
+  if (!tile || tile.used) return;
+  tile.used = true;
+  bd.entries.push(tile);
+  gameSfx.pick();
+  buildRender();
+  if (bd.entries.length === bd.target.tokens.length) buildCheck();
+}
+
+/* 点已填入的槽：把这块词放回词块区 */
+function buildTapSlot(i) {
+  const bd = GAME.bd;
+  if (!bd || bd.finished || bd.locked) return;
+  const t = bd.entries[i];
+  if (!t) return;
+  bd.entries.splice(i, 1);
+  t.used = false;
+  gameSfx.pick();
+  buildRender();
+}
+
+function buildClear() {
+  const bd = GAME.bd;
+  if (!bd || bd.finished || bd.locked) return;
+  bd.entries.forEach(function (t) { t.used = false; });
+  bd.entries = [];
+  gameSfx.pick();
+  buildRender();
+}
+
+function buildCheck() {
+  const bd = GAME.bd;
+  if (!bd || !bd.target) return;
+  bd.locked = true;
+  const got = bd.entries.map(function (t) { return t.word; }).join(" ");
+  const want = bd.target.tokens.join(" ");
+  const slotBox = $("#gmBuildSlots"), hint = $("#gmBuildHint");
+  if (got === want) {
+    bd.correct++;
+    GAME.combo++;
+    if (GAME.combo > GAME.bestCombo) GAME.bestCombo = GAME.combo;
+    GAME.score += 15;
+    if (slotBox) { slotBox.classList.remove("bad"); slotBox.classList.add("ok"); }
+    if (GAME.combo >= 3) gameSfx.combo(); else gameSfx.good();
+    buildHud();
+    setTimeout(function () {
+      if (GAME.bd !== bd || bd.finished) return;
+      bd.idx++;
+      buildNextQuestion();
+    }, 600);
+  } else {
+    GAME.combo = 0;
+    if (bd.cfg.lives) GAME.lives = Math.max(0, GAME.lives - 1);
+    if (slotBox) { slotBox.classList.remove("ok"); slotBox.classList.add("bad"); }
+    gameSfx.bad();
+    if (hint) { hint.textContent = "正确句子：" + bd.target.sentence; hint.classList.add("show"); }
+    buildHud();
+    setTimeout(function () {
+      if (GAME.bd !== bd || bd.finished) return;
+      if (bd.cfg.lives && GAME.lives <= 0) { buildFinish(false); return; }
+      bd.idx++;
+      buildNextQuestion();
+    }, 1400);
+  }
+}
+
+function buildFinish(win) {
+  const bd = GAME.bd;
+  if (!bd || bd.finished) return;
+  bd.finished = true;
+  const left = Math.max(0, bd.items.length - bd.idx);
+  gmFinishGame({
+    win: !!win,
+    mode: "build",
+    score: GAME.score,
+    used: Math.round((Date.now() - GAME.startedAt) / 1000),
+    left: left,
+    leftUnit: "句",
+    title: (bd.cfg.lives && GAME.lives <= 0) ? "生命用完了" : "时间到啦",
+    extra: "拼对 " + bd.correct + " / " + bd.items.length + " 句 · 最高连击 ×" + GAME.bestCombo
+  });
+}
+
+function buildStart() {
+  const cfg = BUILD_DIFF[GAME.diff] || BUILD_DIFF.normal;
+  const pool = buildPool(currentModel());
+  if (!pool.length) {
+    toast("课文里没有 4~9 个词的句子，先去管理页上传课文吧");
+    return;
+  }
+  buildCleanup();
+  const sents = sample(pool, Math.min(cfg.qs, pool.length));
+  GAME.bd = { cfg: cfg, items: sents, idx: 0, target: null, tiles: [], entries: [],
+              locked: false, finished: false, correct: 0 };
+  GAME.score = 0;
+  GAME.combo = 0;
+  GAME.bestCombo = 0;
+  GAME.lives = cfg.lives || 0;
+  GAME.timeLeft = cfg.time || 0;
+  GAME.total = sents.length;
+  GAME.running = true;
+  GAME.lock = false;
+  GAME.roundWrong = {};
+  GAME.startedAt = Date.now();
+  $("#gmSetup").classList.add("hidden");
+  $("#gmBoardWrap").classList.remove("hidden");
+  $("#gmResult").classList.add("hidden");
+  gameShowChrome(false);
+  const tb = $("#gTimeBox"), lb = $("#gLifeBox"), sh = $("#gmShuffle");
+  if (tb) tb.classList.toggle("hidden", !cfg.time);
+  if (lb) lb.classList.toggle("hidden", !cfg.lives);
+  if (sh) sh.classList.add("hidden");
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.add("build");
+    stage.insertAdjacentHTML("afterbegin",
+      '<div class="gm-build" id="gmBuild">' +
+        '<div class="gm-build-head">' +
+          '<span class="gm-build-zh" id="gmBuildZh"></span>' +
+          '<button class="gm-build-say" id="gmBuildSay" title="听一听">🔊</button>' +
+        '</div>' +
+        '<div class="gm-build-slots" id="gmBuildSlots"></div>' +
+        '<div class="gm-build-tiles" id="gmBuildTiles"></div>' +
+        '<div class="gm-build-tools">' +
+          '<button class="btn btn-ghost gm-build-tool" id="gmBuildAgain">🔊 再听一遍</button>' +
+          '<button class="btn btn-ghost gm-build-tool" id="gmBuildClear">↩ 全部清空</button>' +
+        '</div>' +
+        '<div class="gm-build-hint" id="gmBuildHint"></div>' +
+      '</div>');
+  }
+  const say = $("#gmBuildSay");
+  if (say) say.onclick = function () { buildSpeak(); };
+  const again = $("#gmBuildAgain");
+  if (again) again.onclick = function () { buildSpeak(); };
+  const clear = $("#gmBuildClear");
+  if (clear) clear.onclick = function () { buildClear(); };
+  buildNextQuestion();
+  gameStartTimer();
 }
