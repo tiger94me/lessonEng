@@ -3134,6 +3134,19 @@ function speakOrPlay(text, opts) {
   speak(ttsTextOf(text), opts);
   return false;
 }
+/* 单词的美式音标（来自 data.js 的 IPA_US） */
+function ipaOf(en) {
+  try {
+    const k = String(en || "").trim();
+    if (typeof IPA_US === "undefined" || !IPA_US) return "";
+    if (IPA_US[k]) return IPA_US[k];
+    const low = k.toLowerCase();
+    const keys = Object.keys(IPA_US);
+    for (let i = 0; i < keys.length; i++) if (keys[i].toLowerCase() === low) return IPA_US[keys[i]];
+    return "";
+  } catch (e) { return ""; }
+}
+
 /* 是否 iOS/iPadOS（Safari 对"手势外"的媒体/语音更严格） */
 function isIOS() {
   const ua = navigator.userAgent || "";
@@ -3624,7 +3637,9 @@ function renderWordsTab() {
   usable.forEach(function (w, i) {
     const inSrs = !!SRS.items[w.en];
     h += '<div class="card word-card">';
-    h += '<div class="w-top"><span class="w-en">' + (w.core ? '★ ' : '') + esc(w.en) + '</span>' + speakBtn(w.en, true) + '</div>';
+    const _ipa = ipaOf(w.en);
+    h += '<div class="w-top"><span class="w-en">' + (w.core ? '★ ' : '') + esc(w.en) + '</span>' +
+         (_ipa ? '<span class="w-ipa">' + esc(_ipa) + '</span>' : '') + speakBtn(w.en, true) + '</div>';
     h += '<div class="w-pos">' + esc(w.pos || "") + (w.audio ? ' <span class="badge human">真人</span>' : '') + '</div>';
     h += '<div class="w-zh">' + esc(w.zh) + (w.audio && w.audio.zh ? ' ' + playFileBtn(w.audio.zh, "🔈") : '') + '</div>';
     if (w.ex) h += '<div class="w-ex">' + speakBtn(w.ex) + '<span>' + esc(w.ex) + (w.exZh ? '<br><i>' + esc(w.exZh) + '</i>' : '') + '</span></div>';
