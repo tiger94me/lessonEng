@@ -3052,7 +3052,7 @@ function awardRiddle() {
 const TABS = [
   ["lesson", "📖 课文"], ["words", "🔤 词汇"], ["phrases", "🔗 短语"], ["patterns", "✨ 句式"],
   ["grammar", "📐 语法"], ["listen", "🎧 听力"], ["srs", "🗂 生词本"], ["test", "📝 综合测验"],
-  ["game", "🎮 游戏"], ["wrong", "⭐ 错题本"]
+  ["game", "🎮 游戏"], ["wrong", "⭐ 错题本"], ["econ", "📰 经济学人"]
 ];
 /* 管理页不在标签栏：家长入口 = 连点页脚 5 次，或地址栏加 ?admin=1 */
 const ADMIN_TAB = ["admin", "⚙️ 管理"];
@@ -3077,6 +3077,7 @@ function setTab(t) {
     else if (t === "test") renderTestTab();
     else if (t === "game") renderGameTab();
     else if (t === "wrong") renderWrongTab();
+    else if (t === "econ") renderEconTab();
     else if (t === "admin") renderAdminTab();
     if (typeof window !== "undefined") window.__appStarted = true;
   } catch (e) {
@@ -4160,6 +4161,15 @@ function renderTabs() {
   const cur = $('.tab[data-tab="' + S.tab + '"]');
   $all(".tab").forEach(function (x) { x.classList.remove("active"); });
   if (cur) cur.classList.add("active");
+}
+
+/* 经济学人·中文语音版：独立页面，用 iframe 内嵌，样式互不干扰 */
+function renderEconTab() {
+  const view = $("#view");
+  view.innerHTML = '<div class="card" style="padding:10px">' +
+    '<div class="tab-title" style="margin-bottom:8px">📰 经济学人 · 中文语音版</div>' +
+    '<div class="hint">每周板块语音（中文播报），可在框内播放；打开较大时建议横屏或全屏。</div></div>' +
+    '<iframe class="econ-frame" src="econ/index.html" title="经济学人中文语音版"></iframe>';
 }
 
 function refreshLessonSel() {
