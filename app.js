@@ -707,6 +707,14 @@ function applyUnitLists(m) {
       if (hit) ph.ex = hit;
     });
   }
+  /* 短语朗读音频（若有）挂到短语上，供「听短语」与短语页播放 */
+  if (typeof PHRASE_AUDIO !== "undefined" && PHRASE_AUDIO[m.id]) {
+    const pam = PHRASE_AUDIO[m.id];
+    (m.phrases || []).forEach(function (ph) {
+      const url = pam[ph.en];
+      if (url) { ph.audio = ph.audio || {}; if (!ph.audio.word) ph.audio.word = url; ph.hasRealAudio = true; }
+    });
+  }
   return m;
 }
 /* 把"随程序发布"的图片/音频按文件名挂到模型上 */
@@ -2315,11 +2323,23 @@ function genPhraseC2E(model, n) {
     });
   });
 }
+/* 「听短语选短语」：优先用有真人/合成短语音频或离线包的短语，避免没声音 */
+function phraseHasAudio(p) {
+  if (!p) return false;
+  if (p.audio && (p.audio.word || p.audio.alt)) return true;
+  try { return !!(typeof TTS !== "undefined" && TTS._offlineCovers && TTS._offlineCovers(p.en)); } catch (e) { return false; }
+}
 function genListenPhrase(model, n) {
-  return sample(model.phrases, n).map(function (p) {
-    const others = pickDistinct(model.phrases, 3, function (x) { return x.en; }, [p.en]);
+  const all = (model.phrases || []).filter(function (p) { return p && p.en; });
+  if (!all.length) return [];
+  const strong = all.filter(phraseHasAudio), weak = all.filter(function (p) { return !phraseHasAudio(p); });
+  let pool = strong.slice();
+  if (pool.length < n) pool = pool.concat(weak);
+  return sample(pool, n).map(function (p) {
+    const others = pickDistinct(all, 3, function (x) { return x.en; }, [p.en]);
+    const af = (p.audio && (p.audio.word || p.audio.alt)) || null;
     return mkQ({
-      kind: "listen-phrase", prompt: "🔊 听发音，选出你听到的短语", audio: p.en,
+      kind: "listen-phrase", prompt: "🔊 听发音，选出你听到的短语", audio: p.en, audioFile: af,
       options: [p.en].concat(others.map(function (o) { return o.en; })),
       answer: 0, explain: p.en + " " + p.zh, srsKey: p.en, srsZh: p.zh
     });
