@@ -2457,26 +2457,67 @@ function genQuoteU4() {
   });
 }
 /* 听句选句 */
+/* 「听句选句」只挑真的能出声的句子：
+   - 去说话人前缀（Mum: / Amy: …），去掉板块标题（Start up · Let's read / Class survey…）
+   - 优先用有真人原声(lineAudio)或离线语音包覆盖的句子，避免"有的句子没声音、没法选" */
+function listenSentenceClean(s) {
+  let t = String(s == null ? "" : s);
+  try { t = ttsTextOf(t); } catch (e) {}
+  t = t.replace(/\s+/g, " ").trim();
+  /* 去掉残留的成对/单边引号（课本原文里有 "Wow! …" 这类） */
+  t = t.replace(/^[\s"'\u201c\u201d\u2018\u2019]+/, "").replace(/[\s"'\u201c\u201d\u2018\u2019]+$/, "").trim();
+  /* 省略号结尾说明是残句，直接不要 */
+  if (/(\.\.\.|\u2026)$/.test(t)) return "";
+  return t;
+}
+function isSectionHeadingLine(s) {
+  const t = String(s || "").trim();
+  if (!t || t.length > 46) return false;
+  return /^(start\s*up|speed\s*up|fuel\s*up|hit\s*it\s*big|wrap\s*up|in\s+focus|get\s+ready|let'?s\s+explore|class\s+survey|activity|unit\s*\d|read\s+(and|again)|listen\s+(and|again)|look\s+and|work\s+in|think\s+(and|about))/i.test(t);
+}
+function listenSentenceHasAudio(s) {
+  try { const la = lineAudioOf(s); if (la && la.src) return true; } catch (e) {}
+  try { return !!(typeof TTS !== "undefined" && TTS._offlineCovers && TTS._offlineCovers(s)); } catch (e) { return false; }
+}
 function genListenSent(model, n) {
-  const pool = (model.listenSents && model.listenSents.length ? model.listenSents : model.sentences || [])
-    .filter(function (s) { const wc = wordTokens(s).length; return wc >= 4 && wc <= 16; });
+  const raw = (model.listenSents && model.listenSents.length ? model.listenSents : model.sentences || []);
+  const seen = {}, strong = [], weak = [];
+  raw.forEach(function (s0) {
+    if (!s0) return;
+    const clean = listenSentenceClean(s0);
+    if (!clean || isSectionHeadingLine(clean)) return;
+    const wc = wordTokens(clean).length;
+    if (wc < 4 || wc > 16) return;
+    const k = clean.toLowerCase();
+    if (seen[k]) return;
+    seen[k] = 1;
+    const item = { text: clean, src: s0 };
+    if (listenSentenceHasAudio(s0) || listenSentenceHasAudio(clean)) strong.push(item);
+    else weak.push(item);
+  });
+  let pool = strong.slice();
+  if (pool.length < n) pool = pool.concat(weak);
+  if (!pool.length) return [];
   const out = [];
-  sample(pool, n).forEach(function (s) {
-    const opts = [s];
-    for (let k = 0; k < 12 && opts.length < 4; k++) {
-      const mu = mutateSentence(s, model);
+  sample(pool, n).forEach(function (item) {
+    const audioText = item.text;
+    let audioFile = null;
+    try { const la = lineAudioOf(item.src) || lineAudioOf(audioText); if (la && la.src) audioFile = la.src; } catch (e) {}
+    const opts = [audioText];
+    for (let k = 0; k < 14 && opts.length < 4; k++) {
+      const mu = mutateSentence(audioText, model);
       if (mu && opts.indexOf(mu) < 0) opts.push(mu);
     }
     let j = 0;
     while (opts.length < 4 && j < pool.length) {
-      const other = pool[j++];
-      if (other !== s && opts.indexOf(other) < 0) opts.push(other);
+      const other = pool[j++].text;
+      if (other !== audioText && opts.indexOf(other) < 0) opts.push(other);
     }
     if (opts.length >= 3) {
       out.push(mkQ({
-        kind: "listen-sent", prompt: "🔊 听句子，选出你听到的句子", audio: s,
-        options: opts, answer: 0,
-        explain: "原句：" + s + (model.zhMap && model.zhMap[s] ? "\n" + model.zhMap[s] : "")
+        kind: "listen-sent", prompt: "🔊 听句子，选出你听到的句子",
+        audio: audioText, audioFile: audioFile || null, options: opts, answer: 0,
+        explain: "原句：" + audioText + (model.zhMap && model.zhMap[item.src] ? "\n" + model.zhMap[item.src] : "")
       }));
     }
   });
