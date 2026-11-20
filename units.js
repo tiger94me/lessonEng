@@ -724,3 +724,605 @@ const PHRASE_AUDIO = {
     "keep going": "audio/unit4/phrases/keep_going.mp3",
   },
 };
+
+
+/* ================= 内置单元 5：外研社五上 Unit 5 Look into the future =================
+   课文、页面图、配套音频都内置：
+   图片来源：scenes/unit5/Unit5_p01..p12.jpg（课本 P50–P61）
+   整段原声：audio/unit5/Unit5_Start_up… / Speed_up… / Fuel_up…
+   单词音频：audio/unit5/<词>_朗读.mp3 等。 */
+
+const UNIT5_TEXT = "# 外研社五年级上册 Unit 5 Look into the future\n\n> 本文档由扫描版 PDF 转录，忠实转录课本全部文字内容（原文件：`外研社五上_Unit_5_Look_into_the_future.pdf`，共 12 页，对应课本 P50–P61）。插图以 `[图片：…]` 标注；题目中的空格以下划线 `______` 表示。\n\n---\n\n## Unit 5 Look into the future（课本 P50）\n\n**In this unit, we will learn to...**\n- use words and expressions about the future;\n- share ideas about future life;\n- talk about how to make a better future.\n\n**1 Think and answer.**\n1 Do you know the book *Xiaolingtong Travels in the Future*?\n2 Who wrote it and what is it about?\n\n**2 Look and choose.**\nWhat will the future be like?\n\n[图片：未来生活场景插画——穿航天服的孩子、太空舱里的科学家、3-D 食品打印机等]\n- a live on Mars\n- b make 3-D printed food\n- c go to the moon in an hour\n- d drive a flying car\n- e have a pet robot dog\n- f grow food in space\n\n## Get ready / Warm up（课本 P51）\n\n[图片：未来生活相册式插画——火箭飞向月球、飞行汽车、机器狗、太空种植舱]\n- c go to the moon in an hour\n- d drive a flying car\n- e have a pet robot dog\n- f grow food in space\n\n## Start up · Let's read（课本 P52）\n\n**1 Read and answer.**\nWhat is Daming's dad making?\n\n**What will this robot do?**\n\n[图片：四格漫画——①大明和爸爸看机器人 ②机器人遛狗 ③机器人和男孩踢球 ④爸爸给大明看机器人]\n\n**①**\nDaming: This robot is so cool!\nDad: I still need some time to get it to work. It will help people a lot.\nDaming: What will it do for people?\nDad: A lot of things.\nDaming: Will it do our chores?\nDad: Yes. We will have more free time.\n\n**②**\nDaming: Great. Will it take care of pets?\nDad: Yes, it will keep an eye on the pets all day.\n\n**③**\nDaming: Will it play with us?\nDad: Yes, it will know all kinds of games and sports.\n\n**④**\nDaming: Then we'll have a lot of fun. Well... will it do my homework?\nDad: No, it won't!\n\n**2 Read again and choose.**\nWhat will the robot do?\n- a It will do the chores.\n- b It will take care of pets.\n- c It will play games and do sport with us.\n- d It will do our homework.\n\n## In focus（课本 P53）\n\n[图片：三个机器人示意图]\n- What will it do for people?\n- It will help people a lot.\n- —Will it play with us?\n- —Yes, it will. / No, it won't.\n\n**3 Read and write.**\n\n**Happy Home Henry** is the best robot to help you out at home. It ¹______ (help) you clean your room and wash your clothes. It ²______ (cook) your favourite food and do the dishes. It ³______ (walk) your dog, too! It's a good helper. ⁴______ you ⁵______ (take) it home?\n\n**Great Grace** ⁶______ (help) people in need.\nIt ⁷______ (fly) in the sky and bring medicine to people's homes. It ⁸______ also ⁹______ (go) under the water to find people in danger.\n\n**Fun Frank** makes you happy. You ¹⁰______ (like) it a lot. It ¹¹______ (talk) with you. It ¹²______ (play) games with you, too.\n\n**4 Work in pairs. Draw and write.**\nWhat will your robot do?\n\n## Speed up · Story time（课本 P54）\n\n**1 Read and answer.**\nWhich city do you like?\n\n**Cities of the future**\n\n**Glass balls**\nThis city will be under the sea. People will live in glass balls. Sea animals will be all around the houses. There will be special farms under the sea. A special glass box will take people up to the land. It will go very fast! Life under the sea will be clean, beautiful and interesting!\n\n**Moon garden**\nThis city will be on the moon. It will be a very different place then. Plants there will grow very big. People will make houses under them. They won't need to worry about food at all. People will put on special shoes to fly around. They will celebrate the Mid-Autumn Festival right on the moon!\n\n## Speed up · Story time（续）（课本 P55）\n**2 Read again and write.**\n\n| | Glass balls | Moon garden |\n|---|---|---|\n| 1 Where will the city be? | | |\n| 2 Where will people live? | | |\n| 3 What will the city look like? | | |\n| 4 How will people travel? | | |\n\n**3 Draw and write.**\nWhat will your city of the future look like?\n\n[图片：未来城市画——飞碟与螺旋形高楼]\nMy city will be in / on...\nPeople will live...\nThe plants / animals will...\nPeople will eat...\nThere will be lots of...\nPeople will travel by...\n\n## Fuel up · Hear it, say it（课本 P56）\n\n**1 Listen and chant.**\n\n**Food of the future**\n\nIn one hundred years,\nWhat will we eat?\nCakes, pies and fries,\nOr eggs and meat?\n\nIt's time to think big,\nMy dear friends.\nThe world will have foods\nOf all kinds!\n\nLet's give them a try.\nThe future of food is bright!\nHealthy and yummy?!\nThat's right!\n\n**2 Read the chant and write.**\nWhich words have the same sound?\n- igh — right\n- y — my\n- ie — pie\n\n## Fuel up · Hear it, say it（续）（课本 P57）\n**3 Listen and choose.**\nWhat's the talk about?\n- a Food for everyone\n- b Food of the future\n- c Healthy food\n\n**4 Listen again and write \"✓\" or \"✗\".**\n1 We will use 3-D printing to make food. ______\n2 3-D printing can make the food into only one shape. ______\n3 We won't need food in the future. ______\n4 We may only need to eat a pill to get what our body needs in the future. ______\n\n[图片：3-D 食品打印机传送带与讲解者插画]\n\n**5 Work in groups. Think and share.**\nWhat will food be like in the future?\n\n[图片：3-D 打印机打印奇异果、蔬菜与药丸照片]\n\n## Hit it big · We can do it（课本 P58）\n\n**Make a poster about the year 2080**\n\n**1 Think.** It's the year 2080. What will your life be like?\n- What will you do?\n- What will you wear?\n- What will you eat?\n- Where will you go?\n- Where will you live?\n- ...\n\n**2 Work in groups.** Each group chooses one or two parts of future life and takes notes.\n\n[图片：思维笔记——Where will people go in the year 2080? the moon / Mars / under the sea / ...]\n\n## Hit it big · We can do it（续）（课本 P59）\n**3 Make a poster.**\n\n**Our life in the year 2080**\n\n[图片：海报模板（空白待填）]\n\n**4 Show your poster to the class. Tell them about it.**\nIn the year 2080, people will... There will be...\n\n## Wrap up（课本 P60）\n\n**Fly to Mars**（棋盘闯关游戏）\n1 Will cars fly?\n2 Will we travel to the moon?\n3 Will we use 3-D printing to make our food?\n4 Will we have robots at home?\n5 Will we live under the sea in the future?\n6 Will there be robot pets in the future?\n7 Will we have farms under the sea?\n8 Will we travel to Mars?\n9 Will people change the weather?\n10 Will we just take a pill for food?\n\n**Check it.**\n1. I can talk about the future with words and expressions like ______;\n2. I can talk about my ideas about future life: ______;\n3. I can say what I can do for a better future: ______.\n\n## Let's explore（课本 P61）\n\n**SCIENCE: 3-D PRINTING PENS**\n\n**1 Read and answer.**\nHow does a 3-D printing pen work?\n\n[图片：网页截图——3-D printing pens 宣传页]\n3-D printing is becoming very useful. One day, people will use it to make cars and houses. We will print clothes and make food.\n\nKids can start by learning to use a 3-D printing pen. It can help us make many cool things. Let's make a dog together.\n\n[图片：六步图示]\n1 Draw a dog.\n2 Circle over the body with the 3-D printing pen.\n3 Go over again and again. This will make the body of the dog.\n4 Make other parts of the dog.\n5 Stick them together.\n6 You'll get a cute dog!\n\n**2 Work in pairs. Think and share.**\nIs 3-D printing a good thing? Tell the class about your ideas.\n";
+
+/* 章节 → 课本页号（1-based，对应 Unit5_pXX.jpg） */
+const UNIT5_SECTION_PAGES = {
+ "课文": 1,
+ "Get ready · 热身": 2,
+ "Start up · 故事": 3,
+ "In focus · 重点句式": 4,
+ "Speed up · 短文": 5,
+ "Fuel up · 韵诗/听力": 7,
+ "Hit it big · 拓展": 9,
+ "Wrap up · 复习": 11,
+ "Let's explore · 拓展阅读": 12
+};
+
+/* Unit 5 生词表（13 个，与课本单词音频一一对应） */
+const UNIT5_WORDS = [
+  { "en": "bright", "pos": "adj.", "zh": "明亮的；聪明的", "core": true },
+  { "en": "celebrate", "pos": "v.", "zh": "庆祝", "core": true },
+  { "en": "danger", "pos": "n.", "zh": "危险", "core": true },
+  { "en": "drive", "pos": "v.", "zh": "驾驶；开车", "core": true },
+  { "en": "fries", "pos": "n.", "zh": "薯条", "core": true },
+  { "en": "future", "pos": "n.", "zh": "未来；将来", "core": true },
+  { "en": "glass", "pos": "n.", "zh": "玻璃；玻璃杯", "core": true },
+  { "en": "hundred", "pos": "num.", "zh": "一百", "core": true },
+  { "en": "pet", "pos": "n.", "zh": "宠物", "core": true },
+  { "en": "pie", "pos": "n.", "zh": "馅饼；派", "core": true },
+  { "en": "pill", "pos": "n.", "zh": "药丸", "core": true },
+  { "en": "shape", "pos": "n.", "zh": "形状", "core": true },
+  { "en": "space", "pos": "n.", "zh": "太空；空间", "core": true }
+];
+
+/* Unit 5 短语表（取自课文实际搭配） */
+const UNIT5_PHRASES = [
+  { "en": "look into the future", "zh": "展望未来", "social": false },
+  { "en": "in the future", "zh": "在未来", "social": false },
+  { "en": "in one hundred years", "zh": "一百年后", "social": false },
+  { "en": "live on Mars", "zh": "住在火星", "social": false },
+  { "en": "flying car", "zh": "飞行汽车", "social": false },
+  { "en": "robot dog", "zh": "机器狗", "social": false },
+  { "en": "grow food in space", "zh": "在太空种植食物", "social": false },
+  { "en": "do chores", "zh": "做家务", "social": false },
+  { "en": "take care of pets", "zh": "照顾宠物", "social": false },
+  { "en": "keep an eye on", "zh": "照看；留意", "social": false },
+  { "en": "all kinds of", "zh": "各种各样的", "social": false },
+  { "en": "have fun", "zh": "玩得开心", "social": false },
+  { "en": "under the sea", "zh": "在海底", "social": false },
+  { "en": "on the moon", "zh": "在月球上", "social": false },
+  { "en": "worry about", "zh": "担心……", "social": false },
+  { "en": "travel to the moon", "zh": "去月球旅行", "social": false },
+  { "en": "celebrate the Mid-Autumn Festival", "zh": "庆祝中秋节", "social": false },
+  { "en": "3-D printing", "zh": "3D 打印", "social": false },
+  { "en": "take a pill", "zh": "吃药丸", "social": false },
+  { "en": "make a poster", "zh": "做海报", "social": false },
+  { "en": "change the weather", "zh": "改变天气", "social": false }
+];
+
+/* Unit 5 教材解读要点：语音 igh / y / ie 与语法 will */
+const UNIT5_KEY = {
+ phonics: {
+  title: "字母组合 igh / y / ie 发 /aɪ/",
+  point: "/aɪ/ 是双元音：先发 /a/ 再滑向 /ɪ/，前重后轻，口形由大到小。",
+  igh: ["right 正确地", "bright 明亮的", "night 夜晚"],
+  y: ["my 我的", "fly 飞", "sky 天空"],
+  ie: ["pie 馅饼", "tie 领带", "lie 躺"]
+ },
+ grammarPoints: [
+  {
+   core: true,
+   title: "will 构成的一般将来时",
+   body: '<p>will 表示<b>将来会发生的动作或状态</b>，后面接<b>动词原形</b>。will 不随主语变化，I / you / he / she / it / we / they 后面都用 will。</p>' +
+         '<p><b>肯定：</b>主语 + will + 动词原形（+其他）<br>' +
+         '<b>否定：</b>主语 + will not（won\'t）+ 动词原形（+其他）<br>' +
+         '<b>一般疑问：</b>Will + 主语 + 动词原形（+其他）？<br>' +
+         '<b>简答：</b>Yes, 主语 + will. / No, 主语 + won\'t.</p>' +
+         '<p class="hint">例：It will help people a lot.（肯定）<br>' +
+         'It won\'t do your homework.（否定）<br>' +
+         'Will it play with us? — Yes, it will.（问答）<br>' +
+         'There will be special farms under the sea.（There will be …）</p>',
+   rules: [
+    "will 后面永远跟动词原形：will help / will go，不能说 will helps。",
+    "否定缩写：will not = won't。",
+    "疑问把 will 提到主语前：Will it play with us?",
+    "「将有……」用 There will be …，不能说 There will have …。"
+   ],
+   tip: "做题顺序：看到将来的时间或意思 → 写 will → 后面接动词原形 → 否定加 not，疑问把 will 提前。"
+  }
+ ],
+ canDo: [
+  "能用 will 谈论未来的生活。",
+  "能正确使用 will / won't，并会用 Will …? 问答。",
+  "能读准 igh / y / ie 发 /aɪ/ 的单词。",
+  "能读懂 Cities of the future，说出两座未来城市的不同。",
+  "能写一段 My life in 2080（至少 5 句）。"
+ ]
+};
+
+/* 每条整段原声里"课文正文"的时间轴：[起秒, 止秒, 这段音频实际念的英文]
+   由 whisper small.en 逐句识别后人工核对生成；运行时用全局序列对齐把它和课文句子配对。 */
+const UNIT5_LINE_TIMELINE = {
+ "start_up": [
+  [
+   0.0,
+   10.0,
+   "Unit 5, look into the future, start-up, activity 1, read and answer."
+  ],
+  [
+   10.0,
+   14.0,
+   "What is Darmings dad making?"
+  ],
+  [
+   14.0,
+   18.0,
+   "What will this robot do?"
+  ],
+  [
+   18.0,
+   23.0,
+   "This robot is so cool!"
+  ],
+  [
+   23.0,
+   28.0,
+   "I still need some time to get it to work."
+  ],
+  [
+   28.0,
+   31.0,
+   "It will help people a lot."
+  ],
+  [
+   31.0,
+   34.0,
+   "What will it do for people?"
+  ],
+  [
+   34.0,
+   37.0,
+   "A lot of things."
+  ],
+  [
+   37.0,
+   40.0,
+   "Will it do our chores?"
+  ],
+  [
+   40.0,
+   40.5,
+   "Yes."
+  ],
+  [
+   40.5,
+   44.0,
+   "We will have more free time."
+  ],
+  [
+   44.0,
+   44.94,
+   "Great!"
+  ],
+  [
+   44.94,
+   49.0,
+   "Will it take care of pets?"
+  ],
+  [
+   49.0,
+   54.4,
+   "Yes, it will keep an eye on the pets all day."
+  ],
+  [
+   54.4,
+   57.4,
+   "Will it play with us?"
+  ],
+  [
+   57.4,
+   62.4,
+   "Yes, it will know all kinds of games and sports."
+  ],
+  [
+   62.4,
+   66.4,
+   "Then we'll have a lot of fun."
+  ],
+  [
+   66.4,
+   72.4,
+   "Well, will it do my homework?"
+  ],
+  [
+   72.4,
+   75.4,
+   "No, it won't."
+  ]
+ ],
+ "speed_up": [
+  [
+   0.0,
+   1.23,
+   "Speed up."
+  ],
+  [
+   1.23,
+   3.01,
+   "Activity one."
+  ],
+  [
+   3.01,
+   5.2,
+   "Read and answer."
+  ],
+  [
+   6.0,
+   8.2,
+   "Which city do you like?"
+  ],
+  [
+   9.8,
+   12.2,
+   "Cities of the future."
+  ],
+  [
+   13.2,
+   15.0,
+   "Glass balls."
+  ],
+  [
+   16.2,
+   19.2,
+   "This city will be under the sea."
+  ],
+  [
+   19.8,
+   23.0,
+   "People will live in glass balls."
+  ],
+  [
+   23.6,
+   27.2,
+   "Sea animals will be all around the houses."
+  ],
+  [
+   27.2,
+   31.2,
+   "There will be special farms under the sea."
+  ],
+  [
+   31.2,
+   36.2,
+   "A special glass box will take people up to the land."
+  ],
+  [
+   36.2,
+   39.2,
+   "It will go very fast."
+  ],
+  [
+   39.2,
+   46.2,
+   "Life under the sea will be clean, beautiful and interesting."
+  ],
+  [
+   47.2,
+   49.2,
+   "Moon Garden"
+  ],
+  [
+   50.2,
+   53.2,
+   "This city will be on the moon."
+  ],
+  [
+   53.2,
+   56.2,
+   "It will be a very different place then."
+  ],
+  [
+   57.2,
+   60.2,
+   "Plants there will grow very big."
+  ],
+  [
+   61.2,
+   64.2,
+   "People will make houses under them."
+  ],
+  [
+   65.2,
+   68.2,
+   "They won't need to worry about food at all."
+  ],
+  [
+   69.2,
+   73.2,
+   "People will put on special shoes to fly around."
+  ],
+  [
+   74.2,
+   79.2,
+   "They will celebrate the Mid-Autumn Festival right on the moon."
+  ]
+ ],
+ "fuel_up_1": [
+  [
+   0.0,
+   1.26,
+   "Fuel up."
+  ],
+  [
+   1.26,
+   3.32,
+   "Activity one."
+  ],
+  [
+   3.32,
+   6.0,
+   "Listen and chant."
+  ],
+  [
+   7.0,
+   9.26,
+   "Food of the future."
+  ],
+  [
+   9.26,
+   13.89,
+   "In one hundred years, what will we eat?"
+  ],
+  [
+   13.89,
+   16.62,
+   "Cakes, pies, and fries."
+  ],
+  [
+   16.62,
+   19.0,
+   "We're eggs and meat."
+  ],
+  [
+   20.0,
+   22.04,
+   "It's time to think big."
+  ],
+  [
+   22.04,
+   27.0,
+   "My dear friends, the world will have foods of all kinds."
+  ],
+  [
+   27.0,
+   30.0,
+   "Let's give them a try."
+  ],
+  [
+   30.0,
+   35.0,
+   "The future of food is bright, healthy and yummy."
+  ],
+  [
+   35.0,
+   37.0,
+   "That's right."
+  ],
+  [
+   43.0,
+   47.0,
+   "In one hungry ears, what will we eat?"
+  ],
+  [
+   47.0,
+   51.0,
+   "Bakes, pies and fries, or eggs and meat?"
+  ],
+  [
+   51.0,
+   57.68,
+   "It's time to think big, my dear friends."
+  ],
+  [
+   57.68,
+   61.92,
+   "The world will have foods of all kinds."
+  ],
+  [
+   61.92,
+   65.96,
+   "Let's give them a try."
+  ],
+  [
+   65.96,
+   70.2,
+   "The future of food is bright, healthy and yummy."
+  ],
+  [
+   70.2,
+   71.2,
+   "That's right!"
+  ],
+  [
+   111.0,
+   113.0,
+   "You"
+  ]
+ ],
+ "fuel_up_3": [
+  [
+   0.0,
+   2.28,
+   "Activity 3."
+  ],
+  [
+   2.28,
+   6.0,
+   "Listen and choose."
+  ],
+  [
+   6.0,
+   10.0,
+   "What's the talk about?"
+  ],
+  [
+   10.0,
+   16.0,
+   "Today we are going to talk about food in the future."
+  ],
+  [
+   16.0,
+   22.0,
+   "Scientists are always trying new ways to make food."
+  ],
+  [
+   22.0,
+   25.0,
+   "I will share two of them with you."
+  ],
+  [
+   25.0,
+   30.0,
+   "One is using 3D printing to make food."
+  ],
+  [
+   31.0,
+   37.0,
+   "People will make biscuits, chocolate, pizza and bread with it."
+  ],
+  [
+   38.0,
+   41.0,
+   "It can make the food into any shape."
+  ],
+  [
+   42.0,
+   45.0,
+   "The other way is making a pill."
+  ],
+  [
+   46.0,
+   51.0,
+   "Some people think we won't need to eat food in the future."
+  ],
+  [
+   51.0,
+   57.5,
+   "The pill can give people all the things the body needs."
+  ],
+  [
+   57.5,
+   63.72,
+   "In this way, they will have more free time for other activities."
+  ],
+  [
+   63.72,
+   65.64,
+   "Do you want to have a try?"
+  ]
+ ]
+};
+
+const UNIT5_META = {
+ "id": "unit5",
+ "title": "外研社五上 · Unit 5 Look into the future",
+ "short": "Unit 5 · Look into the future",
+ "pageDir": "scenes/unit5/",
+ "pagePrefix": "Unit5_p",
+ "audioDir": "audio/unit5/",
+ "pageCount": 12,
+ "segLabels": {
+  "start_up": "Start up · What will this robot do?（对话）",
+  "speed_up": "Speed up · Cities of the future（短文）",
+  "fuel_up_1": "Fuel up · Food of the future（韵诗）",
+  "fuel_up_3": "Fuel up · Listen and choose（听力）"
+ },
+ "segments": [
+  "Unit5_Fuel_up_1.Listen_and_chant..mp3",
+  "Unit5_Fuel_up_3.Listen_and_choose..mp3",
+  "Unit5_Speed_up_1.Read_and_answer..mp3",
+  "Unit5_Start_up_1.Read_and_answer..mp3"
+ ],
+ "words": {
+ "bright": [
+  "朗读",
+  "发音a",
+  "例句",
+  "释义"
+ ],
+ "celebrate": [
+  "朗读",
+  "发音a",
+  "例句",
+  "释义"
+ ],
+ "danger": [
+  "朗读",
+  "发音a",
+  "例句",
+  "释义"
+ ],
+ "drive": [
+  "朗读",
+  "发音a",
+  "例句",
+  "释义"
+ ],
+ "fries": [
+  "朗读",
+  "发音a",
+  "例句"
+ ],
+ "future": [
+  "朗读",
+  "发音a",
+  "例句",
+  "释义"
+ ],
+ "glass": [
+  "朗读",
+  "发音a",
+  "例句",
+  "释义"
+ ],
+ "hundred": [
+  "朗读",
+  "发音a",
+  "例句",
+  "释义"
+ ],
+ "pet": [
+  "朗读",
+  "发音a",
+  "例句",
+  "释义"
+ ],
+ "pie": [
+  "朗读",
+  "发音a",
+  "例句",
+  "释义"
+ ],
+ "pill": [
+  "朗读",
+  "发音a",
+  "例句",
+  "释义"
+ ],
+ "shape": [
+  "朗读",
+  "发音a",
+  "例句",
+  "释义"
+ ],
+ "space": [
+  "朗读",
+  "发音a",
+  "例句",
+  "释义"
+ ]
+},
+ "sectionPages": UNIT5_SECTION_PAGES
+};
+
+/* Unit 5 课文判断（人工整理：句子自然、答案明确） */
+const UNIT5_TF = [
+ { s: "Daming's dad is making a robot.", ok: true, exp: "爸爸正在做一个机器人。" },
+ { s: "The robot will do Daming's homework.", ok: false, exp: "爸爸说 No, it won't! 机器人不会做作业。" },
+ { s: "The robot will take care of pets all day.", ok: true, exp: "它会整天照看宠物。" },
+ { s: "People will live in glass balls under the sea.", ok: true, exp: "未来海底城市里，人们住在玻璃球里。" },
+ { s: "Plants will grow very small on the moon.", ok: false, exp: "月球花园里的植物会长得非常大。" },
+ { s: "People will put on special shoes to fly around on the moon.", ok: true, exp: "在月球上要穿特制的鞋才能飞来飞去。" },
+ { s: "The special glass box will take people up to the land very slowly.", ok: false, exp: "玻璃箱上升得非常快（very fast）。" },
+ { s: "People will celebrate the Mid-Autumn Festival on the moon.", ok: true, exp: "课文说他们会在月球上庆祝中秋节。" }
+];
+

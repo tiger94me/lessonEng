@@ -198,4 +198,25 @@ if (Object.keys(m1.lineAudio||{}).length < 20) throw new Error('Unit1 逐句对�
 ['unit1','unit2'].forEach(id=>{ const q=run('genMixed(builtinUnitModel("'+id+'"),15)'); if(q.length<12) throw new Error(id+' mixed too few'); q.forEach(x=>validate(x,id+'-mixed')); });
 console.log('OK Unit1/Unit2 综合测验可生成；两单元时间轴均生效:', Object.keys(m1.lineAudio||{}).length, '/', Object.keys(m2.lineAudio||{}).length);
 
+/* ===== 内置 Unit 5（Look into the future） ===== */
+const m5 = run('builtinUnitModel("unit5")');
+if (m5.id !== 'unit5') throw new Error('unit5 id wrong: ' + m5.id);
+if (m5.words.length !== 13) throw new Error('unit5 words=' + m5.words.length + ' 期望 13');
+if (!m5.phrases.length) throw new Error('unit5 短语为空');
+if ((m5.unitText||[]).length !== 9) throw new Error('unit5 板块数=' + (m5.unitText||[]).length + ' 期望 9');
+const seg5 = (m5.tracks||[]).filter(t => t.isSegment).length;
+if (seg5 !== 4) throw new Error('unit5 整段原声=' + seg5 + ' 期望 4');
+if ((m5.tracks||[]).length !== 55) throw new Error('unit5 音频文件=' + (m5.tracks||[]).length + ' 期望 55');
+const secImg5 = Object.keys(m5.sectionImages||{}).length;
+if (secImg5 !== 9) throw new Error('unit5 板块配图数=' + secImg5 + ' 期望 9');
+if (!run('typeof UNIT5_KEY') || run('typeof UNIT5_KEY') === 'undefined') throw new Error('UNIT5_KEY 未定义');
+const q5 = run('genMixed(builtinUnitModel("unit5"), 15)');
+if (q5.length < 12) throw new Error('unit5 mixed too few: ' + q5.length);
+q5.forEach(q => validate(q, 'unit5-mixed'));
+const tf5 = run('genStoryTF(builtinUnitModel("unit5"), 4)');
+tf5.forEach(q => { if (!q.prompt) throw new Error('unit5 判断题 prompt 为空'); });
+console.log('OK unit5 板块=%d 词汇=%d 短语=%d 原声段=%d 音频文件=%d 配图=%d 逐句对齐=%d',
+  (m5.unitText||[]).length, m5.words.length, m5.phrases.length, seg5, (m5.tracks||[]).length, secImg5,
+  Object.keys(m5.lineAudio||{}).length);
+
 console.log('\n全部冒烟测试通过 ✅');

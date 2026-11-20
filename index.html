@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#4f6ef7">
 <title>课文随身学 · 英语课文讲解与练习</title>
+<meta name="description" content="外研社五年级上册英语课文讲解与练习，可离线使用。">
+<!-- PWA / 添加到主屏幕 / 离线缓存 -->
+<link rel="manifest" href="manifest.json?v=20261119a">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="课文随身学">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="课文随身学">
 <style>
   :root {
     --primary: #4f6ef7;
@@ -896,7 +907,6 @@
   #qNext .btn { flex: 1 1 30%; font-size: 13.5px; padding: 8px 6px; }
 }
   .w-ipa{font-size:12.5px;color:#7b8798;margin:0 6px 0 5px;font-family:"Times New Roman","Songti SC",serif}
-  .econ-frame{width:100%;height:calc(100vh - 170px);min-height:520px;border:0;border-radius:12px;background:#f5f3ee;box-shadow:0 2px 10px rgba(40,60,120,.06)}
 
 /* ---------- 🔤 拼写工坊 ---------- */
 /* 这两种玩法在舞台里自绘面板，标准棋盘和炮台都隐藏 */
@@ -1096,7 +1106,7 @@ For Duoduo, Tutu is his best and only friend. He wants to play with Tutu, but Tu
   </div>
 </div>
 
-<footer id="siteFoot"><button id="footSecret" type="button" aria-label="学习记录">外研社英语 · 五上 Unit 3</button></footer>
+<footer id="siteFoot"><button id="footSecret" type="button" aria-label="学习记录">外研社英语 · 五年级上册</button></footer>
 
 <div id="toast"></div>
 <script>window.__appStarted = false;</script>
@@ -1112,10 +1122,10 @@ For Duoduo, Tutu is his best and only friend. He wants to play with Tutu, but Tu
     if (e && e.message) window.__bootFails.push(String(e.message));
   }, true);
 </script>
-<script defer src="audio/manifest.min.js?v=20261115q"></script>
-<script defer src="data.min.js?v=20261115q"></script>
-<script defer src="units.min.js?v=20261115q"></script>
-<script defer src="app.min.js?v=20261115q"></script>
+<script defer src="audio/manifest.min.js?v=20261119a"></script>
+<script defer src="data.min.js?v=20261119a"></script>
+<script defer src="units.min.js?v=20261119a"></script>
+<script defer src="app.min.js?v=20261119a"></script>
 <script>
   /* 兜底：script 出错或初始化失败时，页面不能只剩一个头 */
   function __bootFail(msg) {
@@ -1143,6 +1153,119 @@ For Duoduo, Tutu is his best and only friend. He wants to play with Tutu, but Tu
     var f = window.__bootFails || [];
     __bootFail(f.length ? f[f.length - 1] : "初始化超时，可能是网络较慢");
   }, 8000);
+</script>
+<script>
+/* 离线缓存（Service Worker）
+   - 第一次打开会把页面、脚本、图标存到本机；之后断网也能用。
+   - 听过的音频、看过的课本配图会顺带缓存，第二次离线也能放。
+   - 发音源、生词本、错题都还在原来的 localStorage/IndexedDB 里，不受影响。
+   排查“页面不更新”：在地址后加 ?nosw=1 可临时关闭并清空离线缓存。 */
+(function () {
+  /* 改 sw.js 或需要强制刷新离线缓存时，改这里（要和 sw.js 里的逻辑配套） */
+  var SW_VER = "20261118c";
+  var KEY = "eclass.offlineNotice.v1";
+
+  function say(msg) {
+    try {
+      if (typeof window.toast === "function") { window.toast(msg); return; }
+      var t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(function () { t.classList.remove("show"); }, 2600);
+    } catch (e) { }
+  }
+
+  /* "不要再自动离线缓存"的开关，存在 localStorage */
+  var OFF_KEY = ["eclass", "offline", "off", "v1"].join(".");
+
+  function dropAll(done) {
+    var jobs = [];
+    if (navigator.serviceWorker) {
+      jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+        rs.forEach(function (r) { try { r.unregister(); } catch (e) { } });
+      }).catch(function () { }));
+    }
+    if (window.caches && caches.keys) {
+      jobs.push(caches.keys().then(function (ks) {
+        return Promise.all(ks.map(function (k) {
+          return k.indexOf("lessoneng-") === 0 ? caches.delete(k) : null;
+        }));
+      }).catch(function () { }));
+    }
+    Promise.all(jobs).then(function () { if (done) done(); }, function () { if (done) done(); });
+  }
+
+  /* 去掉地址里的 nosw 参数，重载到一个干净地址 */
+  function withoutNoSw(href) {
+    return href.replace(/([?&])nosw=1(?=&|$)/, "$1")
+      .replace(/[?&](?=#|$)/, "")
+      .replace("?&", "?");
+  }
+
+  if (!("serviceWorker" in navigator)) return;
+
+  /* 调试开关：
+     ?nosw=1 → 注销 SW、清空离线缓存，并记住"别再装"，然后回到干净地址；
+     ?nosw=0 → 恢复自动离线缓存。 */
+  if (/[?&]nosw=1(&|$)/.test(location.search)) {
+    try { localStorage.setItem(OFF_KEY, "1"); } catch (e) { }
+    dropAll(function () {
+      try { location.replace(withoutNoSw(location.href)); }
+      catch (e) { location.reload(); }
+    });
+    return;
+  }
+  if (/[?&]nosw=0(&|$)/.test(location.search)) {
+    try { localStorage.removeItem(OFF_KEY); } catch (e) { }
+  }
+  var optedOut = false;
+  try { optedOut = localStorage.getItem(OFF_KEY) === "1"; } catch (e) { }
+  if (optedOut) {
+    /* 已退出离线缓存：每次打开顺手再清一遍。
+       上一步注销时旧 SW 还活着，可能又把 index/音频写回了缓存，
+       所以这里在新页面（已经不受 SW 控制）里补删一次，稍后再补一次。 */
+    dropAll();
+    setTimeout(dropAll, 1500);
+    return;
+  }
+
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js?v=" + SW_VER, {
+      scope: "./",
+      updateViaCache: "none"
+    }).then(function (reg) {
+      try { reg.update(); } catch (e) { }
+      /* 申请持久化存储：iPad/手机空间紧张时，系统不会优先清掉离线包 */
+      try {
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+      } catch (e) { }
+
+      var told = false;
+      function ready() {
+        if (told) return;
+        told = true;
+        var seen = false;
+        try { seen = localStorage.getItem(KEY) === "1"; } catch (e) { }
+        if (seen) return;
+        setTimeout(function () {
+          say("📥 已存到本机，下次断网也能打开学习啦");
+          try { localStorage.setItem(KEY, "1"); } catch (e) { }
+        }, 2600);
+      }
+
+      if (reg.active) { ready(); return; }
+      var w = reg.installing || reg.waiting;
+      if (w) {
+        w.addEventListener("statechange", function () {
+          if (w.state === "installed" || w.state === "activated") ready();
+        });
+      } else {
+        navigator.serviceWorker.ready.then(ready).catch(function () { });
+      }
+    }).catch(function () { });
+  });
+})();
 </script>
 </body>
 </html>
