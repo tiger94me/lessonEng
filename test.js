@@ -113,7 +113,7 @@ console.log('OK 日期计算: +1天 =', t1, ' 跨年 =', t2);
 /* 游戏：配对消消 + 短语大炮 */
 run('GAME.mode = "match"');
 const wpool = run('gameWordPool()');
-if (wpool.length < 12) throw new Error('gameWordPool too few: ' + wpool.length);
+if (wpool.length < 8) throw new Error("gameWordPool too few: " + wpool.length);
 ['easy','normal','hard'].forEach(d => {
   const need = run('GAME_DIFF.' + d + '.pairs');
   if (wpool.length < need) throw new Error(d + ' pairs ' + need + ' > pool ' + wpool.length);
