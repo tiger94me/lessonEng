@@ -4120,6 +4120,11 @@ function renderTestTab() {
   h += '<button class="btn btn-primary" data-n="15">标准 15 题</button>';
   h += '<button class="btn btn-primary" data-n="20">挑战 20 题</button>';
   h += '</div></div>';
+  /* 分组闯关 · 本组测试（每组 8~10 词，和游戏用同一套进度） */
+  const lvT = lvlBuild("word");
+  h += '<div class="card sec"><div class="sec-title">🎯 分组闯关 · 第 ' + Math.min(lvT.idx, lvT.groups) + ' / ' + lvT.groups + ' 组 · 本组 ' + lvT.list.length + ' 词</div>';
+  h += '<div class="btn-row"><button class="btn btn-primary" data-group="1">本组快测（10 题）</button></div>';
+  h += '<div class="hint">上面三个按钮考全单元；「本组快测」只考当前这组（约 8~10 个词），和游戏的闯关进度共用。</div></div>';
   if (isU4) {
     /* 本单元重点专项：直接取自教材解读，练重点、反复练 */
     h += '<div class="card sec"><div class="sec-title">🎯 本单元重点专项（练透再测）</div><div class="btn-row">';
@@ -4158,6 +4163,13 @@ function renderTestTab() {
       const n = +b.getAttribute("data-n");
       const regen = function () { startQuiz("综合测验", genMixed(m, n), { regen: regen }); };
       startQuiz("综合测验", genMixed(m, n), { regen: regen });
+    };
+  });
+  $all("[data-group]").forEach(function (b) {
+    b.onclick = function () {
+      const make = function () { return lvlGroupModel("word"); };
+      const start = function () { const g = make(); startQuiz("本组测试", genMixed(g.model, 10), { regen: start }); };
+      start();
     };
   });
   $all("[data-u4]").forEach(function (b) {
@@ -5659,14 +5671,32 @@ function lvlGet() {
   return all[k];
 }
 function lvlPut(st) { const all = lvlAll(); all[lvlUnitId()] = st; saveJSON(K_LVL, all); }
-function lvlBuild(kind, forPlay) {
+/* 每组固定 8~10 个单词：优先用 ceil(总数/3)，再夹到 [8,10]；词少则整组。
+   组数于是 = ceil(总数/每组)，词组同样套用。 */
+function lvlGroupSize(n) { return Math.min(10, Math.max(8, Math.ceil(n / 3))); }
+function lvlBaseOf(kind) {
   const m = currentModel();
-  const base = (kind === "phrase") ? gamePhrasePoolAll()
-             : ((m.words || []).filter(function (w) { return w.en && w.zh; }));
-  const n = base.length, size = Math.max(1, Math.ceil(n / 3));
+  return (kind === "phrase") ? gamePhrasePoolAll()
+       : ((m.words || []).filter(function (w) { return w.en && w.zh; }));
+}
+function lvlGroupCount(kind) {
+  const n = lvlBaseOf(kind).length;
+  return Math.max(1, Math.ceil(n / lvlGroupSize(n)));
+}
+/* 需要一个"只含当前组单词"的模型副本，供综合测验按组出题 */
+function lvlGroupModel(kind) {
+  const m = currentModel();
+  const b = lvlBuild(kind || "word", true);
+  const copy = Object.assign({}, m);
+  copy.words = (b.list || []).filter(function (w) { return w.en && w.zh; });
+  return { model: copy, info: b };
+}
+function lvlBuild(kind, forPlay) {
+  const base = lvlBaseOf(kind);
+  const n = base.length, size = lvlGroupSize(n);
+  const groups = Math.max(1, Math.ceil(n / size));
   const st = lvlGet();
-  const groups = Math.min(3, Math.max(1, Math.ceil(n / size)));
-  const inBase = (st.idx <= 3) ? base.slice((st.idx - 1) * size, st.idx * size) : [];
+  const inBase = (st.idx <= groups) ? base.slice((st.idx - 1) * size, st.idx * size) : [];
   const carrySet = {}; (st.carry || []).forEach(function (k) { carrySet[k] = 1; });
   const carry = base.filter(function (x) { return carrySet[lvlKeyOf(x)]; });
   const out = [], seen = {};
@@ -5674,16 +5704,13 @@ function lvlBuild(kind, forPlay) {
     const k = lvlKeyOf(x);
     if (k && !seen[k]) { seen[k] = 1; out.push(x); }
   });
-  const result = { list: out, idx: st.idx, groups: groups, carryN: carry.length, allN: n, done: !!st.done };
-  /* 取词开局时的兜底：本组为空/太少（通常是闯关已全部通过，或全通关后只剩空），
-     自动回到第 1 组重新开始，避免"没有足够的词"卡住玩不了。只影响玩法取词，
-     设置页展示仍走非 forPlay 分支、保留"已全部通过"的提示。 */
+  const result = { list: out, idx: st.idx, groups: groups, carryN: carry.length, allN: n, done: !!st.done, size: size };
+  /* 取词开局兜底：本组为空（整轮过完 / idx 越界）就自动回到第 1 组继续，不需要手动重置 */
   if (forPlay && out.length < 2) {
-    const restart = (st.done || st.idx > 3 || !out.length);
-    if (restart) lvlReset();
-    const first = base.slice(0, Math.max(2, Math.max(1, Math.ceil(n / 3))));
+    lvlReset();
+    const first = base.slice(0, Math.max(2, size));
     return { list: (first.length >= 2 ? first : base), idx: 1, groups: groups,
-             carryN: 0, allN: n, done: false, restarted: true };
+             carryN: 0, allN: n, done: false, restarted: true, size: size };
   }
   return result;
 }
@@ -5697,14 +5724,15 @@ function lvlFinishRound(win) {
   const st = lvlGet();
   st.carry = Object.keys(GAME.roundWrong || {});
   st.idx = st.idx + 1;
-  if (st.idx > 3 && st.carry.length === 0) st.done = 1;
+  const kind = (GAME.mode === "phrase") ? "phrase" : "word";
+  if (st.idx > lvlGroupCount(kind) && st.carry.length === 0) st.done = 1;  /* 过完所有组且无错词 = 完成一轮 */
   lvlPut(st);
   GAME.roundWrong = {};
 }
 function lvlReset() { const all = lvlAll(); all[lvlUnitId()] = { idx: 1, carry: [], done: 0 }; saveJSON(K_LVL, all); }
 /* 供四个玩法取词：当前组的单词 / 短语 */
-function gameWordPool() { const b = lvlBuild("word", true); if (b.restarted) toast("本单元已练完，已从第 1 组重新开始"); return b.list.map(function (w) { return { en: w.en, zh: w.zh, pos: w.pos || "" }; }); }
-function gamePhrasePool() { const b = lvlBuild("phrase", true); if (b.restarted) toast("本单元已练完，已从第 1 组重新开始"); return b.list; }
+function gameWordPool() { const b = lvlBuild("word", true); return b.list.map(function (w) { return { en: w.en, zh: w.zh, pos: w.pos || "" }; }); }
+function gamePhrasePool() { const b = lvlBuild("phrase", true); return b.list; }
 
 function gamePhrasePoolAll() {
   const m = currentModel();
@@ -6028,11 +6056,12 @@ function renderGameTab() {
 
   /* 分组闯关进度条 */
   const lv = lvlBuild(isPhrase ? "phrase" : "word");
-  h += '<div class="card gm-lvl"><span class="gm-lvl-t">🎯 第 ' + lv.idx + ' 组' +
-       (lv.idx <= lv.groups ? ' / 共 ' + lv.groups + ' 组' : '（错词复习组）') +
-       ' · 本组 ' + lv.list.length + ' 个' + (lv.carryN ? '（含复习错词 ' + lv.carryN + '）' : '') +
-       '</span><button class="btn btn-ghost btn-sm" id="gmLvlReset">↺ 重置进度</button></div>';
-  if (!lv.list.length) h += '<div class="card gm-lvl-done">🎉 本单元已全部通过！点「重置进度」可从第 1 组重新开始。</div>';
+  h += '<div class="card gm-lvl"><span class="gm-lvl-t">🎯 第 ' + Math.min(lv.idx, lv.groups) + ' 组' +
+       ' / 共 ' + lv.groups + ' 组 · 本组 ' + lv.list.length + ' 个' +
+       (lv.carryN ? '（含复习错词 ' + lv.carryN + '）' : '') +
+       (lv.idx > lv.groups ? ' · 一轮已过，下一局自动回来' : '') +
+       '</span><button class="btn btn-ghost btn-sm" id="gmLvlReset">↺ 重新从第 1 组</button></div>';
+  if (!lv.list.length) h += '<div class="card gm-lvl-done">🎉 本单元这一轮已练完，下一局会自动从第 1 组继续（无需手动重置）。</div>';
 
   /* 金币 · 宠物 · 成就 面板 */
   h += '<div class="card mon-panel">';
@@ -6936,16 +6965,16 @@ function monWrongClear() { loadMon(); MON.wrong = {}; saveMon(); }
 
 /* ==================== 单词消灭怪兽 ==================== */
 const MON_DIFF = {
-  easy:   { key: "easy",   label: "简单", speed: 42, options: 3, lives: 0, time: 0,  total: 12,
+  easy:   { key: "easy",   label: "简单", speed: 28, options: 3, lives: 0, time: 0,  total: 12,
             tip: "每轮一群小怪兽扛着单词掉下来，看清上方中文，点对那个单词，大炮就会轰掉它。慢慢掉，不计时。" },
-  normal: { key: "normal", label: "普通", speed: 62, options: 4, lives: 3, time: 0,  total: 16,
+  normal: { key: "normal", label: "普通", speed: 40, options: 4, lives: 3, time: 0,  total: 16,
             tip: "掉得更快，有 3 条命：漏掉正确那个或点错都会扣命。" },
-  hard:   { key: "hard",   label: "困难", speed: 88, options: 5, lives: 2, time: 90, total: 20,
+  hard:   { key: "hard",   label: "困难", speed: 58, options: 5, lives: 2, time: 90, total: 20,
             tip: "飞快！90 秒限时，只允许错 2 次。看仔细再开炮。" }
 };
 function monPool() {
   const b = lvlBuild("word", true);
-  if (b.restarted) toast("本单元已练完，已从第 1 组重新开始");
+  
   return b.list.filter(function (w) { return w.en && w.zh; });
 }
 function gameMonsterStart() {
@@ -7253,7 +7282,7 @@ const ESC_DIFF = {
 };
 function escPool() {
   const b = lvlBuild("word", true);
-  if (b.restarted) toast("本单元已练完，已从第 1 组重新开始");
+  
   return b.list.filter(function (w) { return w.en && w.zh; });
 }
 /* 听力密室的门上显示「中文释义（带词性）」，没有释义才退回英文单词 */
