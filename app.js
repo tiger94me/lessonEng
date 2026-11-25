@@ -5671,9 +5671,9 @@ function lvlGet() {
   return all[k];
 }
 function lvlPut(st) { const all = lvlAll(); all[lvlUnitId()] = st; saveJSON(K_LVL, all); }
-/* 每组固定 8~10 个单词：优先用 ceil(总数/3)，再夹到 [8,10]；词少则整组。
-   组数于是 = ceil(总数/每组)，词组同样套用。 */
-function lvlGroupSize(n) { return Math.min(10, Math.max(8, Math.ceil(n / 3))); }
+/* 固定 3 组：每组 = ceil(总数/3)，只保底 8（上限不设，词多时一组就多），
+   这样词多的单元也能 3 组学完；词少的单元也不会出现 1~2 个词一组。词组同样套用。 */
+function lvlGroupSize(n) { return Math.max(8, Math.ceil(n / 3)); }
 function lvlBaseOf(kind) {
   const m = currentModel();
   return (kind === "phrase") ? gamePhrasePoolAll()
