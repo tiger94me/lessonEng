@@ -219,4 +219,26 @@ console.log('OK unit5 板块=%d 词汇=%d 短语=%d 原声段=%d 音频文件=%d
   (m5.unitText||[]).length, m5.words.length, m5.phrases.length, seg5, (m5.tracks||[]).length, secImg5,
   Object.keys(m5.lineAudio||{}).length);
 
+/* ===== 内置 Unit 6（Enjoy the festivals） ===== */
+const m6 = run('builtinUnitModel("unit6")');
+if (m6.id !== 'unit6') throw new Error('unit6 id wrong: ' + m6.id);
+if (m6.words.length !== 12) throw new Error('unit6 words=' + m6.words.length + ' 期望 12');
+if (!m6.phrases.length) throw new Error('unit6 短语为空');
+if ((m6.unitText||[]).length < 6) throw new Error('unit6 板块数=' + (m6.unitText||[]).length + ' 太少');
+const seg6 = (m6.tracks||[]).filter(t => t.isSegment).length;
+if (seg6 !== 5) throw new Error('unit6 整段原声=' + seg6 + ' 期望 5');
+if ((m6.tracks||[]).length !== 52) throw new Error('unit6 音频文件=' + (m6.tracks||[]).length + ' 期望 52');
+const secImg6 = Object.keys(m6.sectionImages||{}).length;
+if (secImg6 !== (m6.unitText||[]).length) throw new Error('unit6 板块配图数=' + secImg6 + ' 与板块数不符');
+if (!run('typeof UNIT6_KEY') || run('typeof UNIT6_KEY') === 'undefined') throw new Error('UNIT6_KEY 未定义');
+if (!run('typeof UNIT6_LINE_TIMELINE') || run('typeof UNIT6_LINE_TIMELINE') === 'undefined') throw new Error('UNIT6_LINE_TIMELINE 未定义');
+const q6 = run('genMixed(builtinUnitModel("unit6"), 15)');
+if (q6.length < 12) throw new Error('unit6 mixed too few: ' + q6.length);
+q6.forEach(q => validate(q, 'unit6-mixed'));
+const tf6 = run('genStoryTF(builtinUnitModel("unit6"), 4)');
+tf6.forEach(q => { if (!q.prompt) throw new Error('unit6 判断题 prompt 为空'); });
+console.log('OK unit6 板块=%d 词汇=%d 短语=%d 原声段=%d 音频文件=%d 配图=%d 逐句对齐=%d',
+  (m6.unitText||[]).length, m6.words.length, m6.phrases.length, seg6, (m6.tracks||[]).length, secImg6,
+  Object.keys(m6.lineAudio||{}).length);
+
 console.log('\n全部冒烟测试通过 ✅');

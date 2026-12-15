@@ -1326,3 +1326,470 @@ const UNIT5_TF = [
  { s: "People will celebrate the Mid-Autumn Festival on the moon.", ok: true, exp: "课文说他们会在月球上庆祝中秋节。" }
 ];
 
+
+
+/* ================= 内置单元 6：外研社五上 Unit 6 Enjoy the festivals =================
+   课文、页面图、配套音频都内置：
+   图片来源：scenes/unit6/Unit6_p01..p12.jpg（课本 P62–P73）
+   整段原声：audio/unit6/Unit6_Start_up… / Speed_up… / Fuel_up…
+   单词音频：audio/unit6/<词>_朗读.mp3 等。 */
+const UNIT6_TEXT = "# 外研社五年级上册 Unit 6 Enjoy the festivals\n\n> 本文档由扫描版 PDF 转录，忠实转录课本全部文字内容（原文件：外研社五上_Unit_6_Enjoy_the_festivals.pdf，共 12 页，对应课本 P62–P73；第 13 页为空白封底）。插图以 [图片：…] 标注；题目中的空格以下划线 ______ 表示。\n\n---\n\n## Unit 6 Enjoy the festivals（课本 P62）\n\n**In this unit, we will learn to...**\n- name festivals;\n- talk about how to celebrate festivals;\n- talk about festivals around the world.\n\n**1 Look and match.**\n[图片：四张节日照片——春节团圆饭、花灯、赛龙舟、中秋赏月]\n- a Dragon Boat Festival\n- b Lantern Festival\n- c Spring Festival\n- d Mid-Autumn Festival\n\n**2 Think and answer.**\nWhat do you do at different festivals?\n\n## Get ready / Warm up（课本 P63）\n\n[图片：相册页——四张照片（年夜饭、赛龙舟、花灯、中秋全家福），各带勾选框]\n\n## Start up · Let's read（课本 P64）\n\n**1 Read and answer.**\nWho are the mooncakes for?\n\n**A special Mid-Autumn Festival**\n\n[图片：海报——Let's have a special Mid-Autumn Festival with the animals! 17 September 9:00 am At the zoo]\n\nDaming: The Mid-Autumn Festival is coming. Let's make mooncakes for the animals at the zoo!\nSam, Amy & Lingling: OK! Great idea!\n\n[图片：①孩子们和饲养员对话 ②食材摊位前]\n\nZookeeper: Hello, children! What mooncakes are you going to make?\nSam: I'm going to make meat mooncakes for the tigers.\nLingling: I'm going to make bamboo mooncakes for the pandas.\nSam: How about you, Amy?\nAmy: I'm going to make mooncakes for the giraffes. I'll use leaves and carrots.\nSam: And Daming?\nDaming: I want to make banana mooncakes for the elephants.\nSam: They will be very big!\n\n[图片：③孩子们做月饼 ④给动物们送月饼]\n\nDaming: They love our mooncakes!\nZookeeper: Thank you, children! It's a happy Mid-Autumn Festival for the animals! And Happy Mid-Autumn Festival to you, too!\n\n**2 Read again and write.**\nWhat mooncakes do the animals eat?\n[图片：①老虎 ②熊猫 ③长颈鹿 ④大象]\n1 meat mooncakes 2 bamboo mooncakes 3 mooncakes with leaves and carrots 4 banana mooncakes\n\n## In focus（课本 P65）\n\n[图片：三个对话人物插图]\n- I'm going to make meat mooncakes for the tigers.\n- They will be very big!\n- They love our mooncakes!\n\n**3 Listen and write \"✓\" or \"✗\".**\n[图片：一排灯笼（虎头、兔子、花、鱼、灯笼等）]\n1 The children are having a music show. ______\n2 They are going to make different lanterns for the show. ______\n3 Sam is going to make a rabbit lantern. ______\n4 Amy is going to make flower and tiger lanterns. ______\n5 Daming wants to make an orange lantern with a small candle in it. ______\n\n**4 Work in pairs. Talk about your favourite festival.**\nWhat is your favourite festival?\nHow are you going to celebrate it?\n- My favourite festival is the Mid-Autumn Festival.\n- How are you going to celebrate it?\n- I'm going to read a story about the moon.\n\n## Speed up · Story time（课本 P66）\n\n**1 Read and answer.**\nWhat's the Christmas tree?\n\n**Barbapapa's Christmas tree**\n\n[图片：六格漫画]\n\n**①**\nChildren: Christmas is coming!\nBarbapapa: I'll go to the forest and get us a tree.\nChildren: But Dad, we haven't got a Christmas tree.\n\n**②**\nBarbapapa: I'll go to the forest and get us a tree.\n\n**③**\nBarbapapa: This one is good.\nBear: Please don't cut down this tree. It's our home.\n\n**④**\nBarbapapa: This one is good, too.\nBear: Please don't.\nBear: Why? You don't live in a tree.\nBarbapapa: I see. You're right.\nBear: But I live in the forest. Animals here need these trees.\n\n**⑤**\nBarbapapa: What should I do? The children are waiting at home. Oh! I have an idea!\n\n**⑥**\nBarbapapa: Merry Christmas, everyone!\nChildren: Dad, the Christmas tree is great!\nChildren: No one will have a tree like this. We love it, Dad!\n\n## Speed up · Story time（续）（课本 P67）\n\n**2 Read again and circle.**\n1 Dad goes to the city / forest to get a Christmas tree.\n2 Animals / People need the trees in the forest.\n3 Dad has / hasn't got a tree from the forest.\n4 The children like / don't like Dad's tree.\n\n**3 Write about a new way to celebrate festivals.**\n1 What is the festival?\n2 What is the new way of celebration?\n3 Why do you choose this way?\n... is coming. / It's...\n\n## Fuel up · Hear it, say it（课本 P68）\n\n**1 Listen and chant.**\n\n**New Year's coming!**\n\nNew Year is near.\nOur friends are here.\nPut up balloons and lights.\nThere's a party at night.\n\nWe cook good food and sing.\nSoon the bells will ring!\nHappy New Year, everyone!\nLet's look to the future and have fun!\n\n**2 Read the chant and write.**\nWhich words have the long \"oo\" sound and which have the short \"oo\"?\n- oo — food\n- oo — good\n\n## Fuel up · Hear it, say it（续）（课本 P69）\n\n**3 Listen and write.**\n1 I'm going to Xi'an with ______. We are going to ______ the New Year's bell under the Bell Tower. （Xiaoman）\n2 I'm going to ______. We'll have a party. At 12 am, we will share warm wishes with each other. （Charlie）\n3 I'm going to ______ with my family. We will eat ______ at 12 am. （Maria）\n4 I'm going to watch the ______. （Daniel）\n\n**4 Work in pairs. Think and share.**\nHow are you going to celebrate the New Year?\n- I'm going to watch the New Year show.\n- I'm going to put up colourful lights with my family.\n\n## Hit it big · We can do it（课本 P70）\n\n**Make a survey about the Spring Festival**\n\n**1 Work in groups. Write your questions.**\n[图片：春节调查表模板]\n| Questions | Student1 | Student 2 | Student 3 | ... |\n1 Will you put up lanterns? Yes, I will. / No, I won't.\n\n**2 Ask and answer.**\n- Will you put up lanterns?\n- Yes, I will. / No, I won't.\n\n## Hit it big · We can do it（续）（课本 P71）\n\n**3 Draw and write.**\n[图片：春节活动柱状图——Put up lanterns 5 / Watch the lion dance 2 / Visit family 6 / Eat dumplings 5，纵轴 Number of students 1–6]\n\n**4 Show your survey to the class. Tell them about it.**\nSix students will visit their family at the Spring Festival.\n\n## Wrap up（课本 P72）\n\n**Let's celebrate!**（棋盘闯关游戏）\n- START: Name four festivals. What is your favourite festival?\n- What do people do at the Dragon Boat Festival?\n- How do Daming, Lingling, Amy and Sam celebrate the Mid-Autumn Festival?\n- What is Barbapapa's Christmas tree?\n- What do people do at the Lantern Festival?\n- Go back 2 steps.\n- Tell a new way to celebrate festivals.\n- Read the words. cook food\n- Miss a turn.\n- How do people celebrate the New Year in Spain?\n- How will you celebrate the Spring Festival?\n\n**Check it.**\n1. I can say names of festivals like ______;\n2. I can share ways to celebrate a festival: ______;\n3. I can talk about some foreign festivals: ______.\n\n## Let's explore（课本 P73）\n\n**Social studies: FESTIVALS OF COLOUR**\n\n**1 Look and match.**\nWhere do people celebrate these festivals?\n[图片：三张节日照片——①冰雪节 ②樱花节 ③郁金香节]\n- a China\n- b Japan\n- c the Netherlands\n\n**2 Read and check.**\nPeople in China celebrate the Ice and Snow Festival. It's white all around. There are many fun things to do, like skating and skiing.\n\nThe Hanami Festival is very famous in Japan. The best time for cherry flowers comes in March and April. There are pink flowers all around. People have picnics under the trees.\n\nThe Netherlands is famous for the Tulip Festival. Gardens and farms have got flowers of so many colours. People get together on the streets and dance to the music.\n\n**3 Work in pairs. Write and talk about other festivals of colour.**\n[图片：色彩节思维图——Festivals of colour → red → Spring Festival；green → …]\n";
+
+const UNIT6_SECTION_PAGES = {"课文":1,"Get ready · 热身":2,"Start up · 故事":3,"In focus · 重点句式":4,"Speed up · 短文":5,"Fuel up · 韵诗/听力":7,"Hit it big · 拓展":9,"Wrap up · 复习":11,"Let's explore · 拓展阅读":12};
+
+const UNIT6_WORDS = [{"en":"boat","pos":"n.","zh":"小船","core":true},{"en":"mooncake","pos":"n.","zh":"月饼","core":true},{"en":"September","pos":"n.","zh":"九月","core":true},{"en":"zookeeper","pos":"n.","zh":"动物园饲养员","core":true},{"en":"candle","pos":"n.","zh":"蜡烛","core":true},{"en":"story","pos":"n.","zh":"故事","core":true},{"en":"merry","pos":"adj.","zh":"愉快的；高兴的","core":true},{"en":"celebration","pos":"n.","zh":"庆祝","core":true},{"en":"bell","pos":"n.","zh":"钟；铃","core":true},{"en":"party","pos":"n.","zh":"聚会；派对","core":true},{"en":"family","pos":"n.","zh":"家庭；家人","core":true},{"en":"Merry Christmas","pos":"phr.","zh":"圣诞快乐","core":true}];
+
+const UNIT6_PHRASES = [{"en":"Dragon Boat Festival","zh":"端午节","social":false},{"en":"Lantern Festival","zh":"元宵节","social":false},{"en":"Spring Festival","zh":"春节","social":false},{"en":"Mid-Autumn Festival","zh":"中秋节","social":false},{"en":"make mooncakes","zh":"做月饼","social":false},{"en":"be going to","zh":"打算；将要","social":false},{"en":"favourite festival","zh":"最喜欢的节日","social":false},{"en":"celebrate a festival","zh":"庆祝节日","social":false},{"en":"Christmas tree","zh":"圣诞树","social":false},{"en":"cut down","zh":"砍倒","social":false},{"en":"put up","zh":"张贴；搭建","social":false},{"en":"put up lanterns","zh":"挂灯笼","social":false},{"en":"watch the lion dance","zh":"看舞狮","social":false},{"en":"visit family","zh":"走亲访友","social":false},{"en":"eat dumplings","zh":"吃饺子","social":false},{"en":"have a party","zh":"开派对","social":false},{"en":"New Year's bell","zh":"新年钟声","social":false},{"en":"warm wishes","zh":"温暖的祝愿","social":false},{"en":"each other","zh":"互相","social":false},{"en":"festivals of colour","zh":"色彩节","social":false},{"en":"Ice and Snow Festival","zh":"冰雪节","social":false}];
+
+const UNIT6_KEY = {"phonics":{"title":"字母组合 oo 的两种发音 /uː/ 与 /ʊ/","point":"oo 多数读长音 /uː/（双唇收圆、拖长），少数读短音 /ʊ/（短促），需按词记忆。","长音 uː":["food 食物","moon 月亮","mooncake 月饼","soon 不久"],"短音 ʊ":["good 好的","cook 做饭","look 看","book 书"]},"grammarPoints":[{"core":true,"title":"be going to 构成的一般将来时","body":"<p>be going to 表示<b>打算、计划做某事</b>或<b>有迹象表明将要发生</b>，后面接<b>动词原形</b>。be 随主语变化（am / is / are）。</p><p><b>肯定：</b>主语 + be going to + 动词原形（+其他）<br><b>否定：</b>主语 + be not going to + 动词原形<br><b>一般疑问：</b>Be + 主语 + going to + 动词原形（+其他）？<br><b>简答：</b>Yes, 主语 + be. / No, 主语 + be not.</p><p class=\"hint\">例：I'm going to make meat mooncakes.（肯定）<br>What are you going to make?（特殊疑问）<br>Will you put up lanterns? — Yes, I will. / No, I won't.（will 问答）<br>We will eat dumplings at 12 am.（will 表将来）</p>","rules":["be going to 后永远跟动词原形：going to make / going to watch。","be 要随主语变：I am / he is / they are going to …。","否定在 be 后加 not：I'm not going to …。","疑问把 be 提到主语前：Are you going to …?"],"tip":"做题顺序：看到「打算/计划/将要做」→ 用 be going to + 动词原形 → be 随主语选 → 否定加 not，疑问把 be 提前。"}],"canDo":["能说出 Spring Festival / Mid-Autumn Festival 等节日名称。","能用 be going to 谈论节日打算，如 I'm going to make mooncakes。","能用 Will you …? 问答并作简答。","能读懂 Barbapapa's Christmas tree，说出巴巴爸爸的想法。","能用 5 句以上写清自己如何庆祝某个节日。"]};
+
+const UNIT6_TF = [{"s":"The children are going to make mooncakes for the animals at the zoo.","ok":true,"exp":"孩子们要给动物园的动物做月饼。"},{"s":"Sam is going to make bamboo mooncakes for the pandas.","ok":false,"exp":"做竹笋月饼的是 Lingling；Sam 给老虎做肉月饼。"},{"s":"Daming wants to make banana mooncakes for the elephants.","ok":true,"exp":"Daming 要给大象做香蕉月饼。"},{"s":"Barbapapa cuts down a tree from the forest for Christmas.","ok":false,"exp":"熊劝阻了他，他没有砍树，而是想出了新办法。"},{"s":"Barbapapa says the animals in the forest need the trees.","ok":true,"exp":"熊说动物们需要森林里的树，Barbapapa 认同了。"},{"s":"The children don't like Barbapapa's Christmas tree.","ok":false,"exp":"孩子们很喜欢，说 No one will have a tree like this。"},{"s":"People in China celebrate the Ice and Snow Festival.","ok":true,"exp":"拓展阅读说中国在冰雪节到处是白色，可滑冰滑雪。"},{"s":"The Hanami Festival is famous in the Netherlands.","ok":false,"exp":"花见节在日本；荷兰以郁金香节闻名。"}];
+
+const UNIT6_META = {"id":"unit6","title":"外研社五上 · Unit 6 Enjoy the festivals","short":"Unit 6 · Enjoy the festivals","pageDir":"scenes/unit6/","pagePrefix":"Unit6_p","audioDir":"audio/unit6/","pageCount":12,"segLabels":{"start_up":"Start up · A special Mid-Autumn Festival（对话）","speed_up":"Speed up · Barbapapa's Christmas tree（故事）","fuel_up_1":"Fuel up · New Year's coming（韵诗）","fuel_up_3":"Fuel up · Listen and write（听力）"},"segments":["Unit6_Fuel_up_1.Listen_and_chant..mp3","Unit6_Fuel_up_3.Listen_and_write..mp3","Unit6_Speed_up_1.Read_and_answer..mp3","Unit6_Start_up_1.Read_and_answer..mp3","Unit6_Start_up_3.Listen_and_write_or_..mp3"],"words":{"boat":["朗读","发音a","例句","释义"],"mooncake":["朗读","发音a","例句","释义"],"September":["朗读","发音a","例句","释义"],"zookeeper":["朗读","发音a","例句"],"candle":["朗读","发音a","例句","释义"],"story":["朗读","发音a","例句","释义"],"merry":["朗读","发音a","例句","释义"],"celebration":["朗读","发音a","例句","释义"],"bell":["朗读","发音a","例句","释义"],"party":["朗读","发音a","例句","释义"],"family":["朗读","发音a","例句","释义"],"Merry Christmas":["朗读","发音a","例句","释义"]},"sectionPages": UNIT6_SECTION_PAGES};
+
+/* Unit 6 逐句时间轴（近似）：文本取课文原句，按词数分配音频时长。
+   用途：点课文句子时定位到整段原声的对应片段；精确听写仍以真人原声为准。 */
+const UNIT6_LINE_TIMELINE = {
+ "start_up": [
+  [
+   3,
+   4.58,
+   "Unit 6 Enjoy the festivals"
+  ],
+  [
+   4.58,
+   6.79,
+   "In this unit, we will learn to..."
+  ],
+  [
+   6.79,
+   11.22,
+   "name festivals; talk about how to celebrate festivals; talk about festivals around the world."
+  ],
+  [
+   11.22,
+   12.17,
+   "Look and match."
+  ],
+  [
+   12.17,
+   16.28,
+   "a Dragon Boat Festival b Lantern Festival c Spring Festival d Mid-Autumn Festival"
+  ],
+  [
+   16.28,
+   18.49,
+   "What do you do at different festivals?"
+  ],
+  [
+   18.49,
+   20.07,
+   "Who are the mooncakes for?"
+  ],
+  [
+   20.07,
+   21.34,
+   "A special Mid-Autumn Festival"
+  ],
+  [
+   21.34,
+   23.23,
+   "Daming: The Mid-Autumn Festival is coming."
+  ],
+  [
+   23.23,
+   26.08,
+   "Let's make mooncakes for the animals at the zoo!"
+  ],
+  [
+   26.08,
+   27.66,
+   "Sam, Amy & Lingling: OK!"
+  ],
+  [
+   27.66,
+   28.61,
+   "Great idea!"
+  ],
+  [
+   28.61,
+   29.56,
+   "Zookeeper: Hello, children!"
+  ],
+  [
+   29.56,
+   31.77,
+   "What mooncakes are you going to make?"
+  ],
+  [
+   31.77,
+   34.93,
+   "Sam: I'm going to make meat mooncakes for the tigers."
+  ],
+  [
+   34.93,
+   38.09,
+   "Lingling: I'm going to make bamboo mooncakes for the pandas."
+  ],
+  [
+   38.09,
+   39.67,
+   "Sam: How about you, Amy?"
+  ],
+  [
+   39.67,
+   42.52,
+   "Amy: I'm going to make mooncakes for the giraffes."
+  ],
+  [
+   42.52,
+   44.1,
+   "I'll use leaves and carrots."
+  ],
+  [
+   44.1,
+   45.05,
+   "Sam: And Daming?"
+  ],
+  [
+   45.05,
+   48.21,
+   "Daming: I want to make banana mooncakes for the elephants."
+  ],
+  [
+   48.21,
+   50.11,
+   "Sam: They will be very big!"
+  ],
+  [
+   50.11,
+   51.69,
+   "Daming: They love our mooncakes!"
+  ],
+  [
+   51.69,
+   52.95,
+   "Zookeeper: Thank you, children!"
+  ],
+  [
+   52.95,
+   55.48,
+   "It's a happy Mid-Autumn Festival for the animals!"
+  ],
+  [
+   55.48,
+   57.69,
+   "And Happy Mid-Autumn Festival to you, too!"
+  ],
+  [
+   57.69,
+   59.59,
+   "What mooncakes do the animals eat?"
+  ],
+  [
+   59.59,
+   64.02,
+   "meat mooncakes 2 bamboo mooncakes 3 mooncakes with leaves and carrots 4 banana mooncakes"
+  ],
+  [
+   64.02,
+   66.86,
+   "I'm going to make meat mooncakes for the tigers."
+  ],
+  [
+   66.86,
+   68.44,
+   "They will be very big!"
+  ],
+  [
+   68.44,
+   69.71,
+   "They love our mooncakes!"
+  ],
+  [
+   69.71,
+   71.92,
+   "The children are having a music show."
+  ],
+  [
+   71.92,
+   75.08,
+   "They are going to make different lanterns for the show."
+  ],
+  [
+   75.08,
+   77.61,
+   "Sam is going to make a rabbit lantern."
+  ],
+  [
+   77.61,
+   80.46,
+   "Amy is going to make flower and tiger lanterns."
+  ],
+  [
+   80.46,
+   84.57,
+   "Daming wants to make an orange lantern with a small candle in it."
+  ],
+  [
+   84.57,
+   86.15,
+   "Talk about your favourite festival."
+  ],
+  [
+   86.15,
+   87.73,
+   "What is your favourite festival?"
+  ],
+  [
+   87.73,
+   89.94,
+   "How are you going to celebrate it?"
+  ],
+  [
+   89.94,
+   92.15,
+   "My favourite festival is the Mid-Autumn Festival."
+  ],
+  [
+   92.15,
+   95,
+   "I'm going to read a story about the moon."
+  ]
+ ],
+ "speed_up": [
+  [
+   3,
+   5.72,
+   "What's the Christmas tree?"
+  ],
+  [
+   5.72,
+   7.76,
+   "Barbapapa's Christmas tree"
+  ],
+  [
+   7.76,
+   15.23,
+   "Barbapapa: I'll go to the forest and get us a tree."
+  ],
+  [
+   15.23,
+   21.34,
+   "Children: But Dad, we haven't got a Christmas tree."
+  ],
+  [
+   21.34,
+   26.1,
+   "Bear: Please don't cut down this tree."
+  ],
+  [
+   26.1,
+   28.14,
+   "It's our home."
+  ],
+  [
+   28.14,
+   30.18,
+   "Bear: Please don't."
+  ],
+  [
+   30.18,
+   32.21,
+   "Bear: Why?"
+  ],
+  [
+   32.21,
+   36.29,
+   "You don't live in a tree."
+  ],
+  [
+   36.29,
+   38.33,
+   "Barbapapa: I see."
+  ],
+  [
+   38.33,
+   40.37,
+   "You're right."
+  ],
+  [
+   40.37,
+   45.12,
+   "Bear: But I live in the forest."
+  ],
+  [
+   45.12,
+   48.52,
+   "Animals here need these trees."
+  ],
+  [
+   48.52,
+   52.6,
+   "The children are waiting at home."
+  ],
+  [
+   52.6,
+   54.63,
+   "Oh!"
+  ],
+  [
+   54.63,
+   57.35,
+   "I have an idea!"
+  ],
+  [
+   57.35,
+   62.11,
+   "Children: Dad, the Christmas tree is great!"
+  ],
+  [
+   62.11,
+   68.22,
+   "Children: No one will have a tree like this."
+  ],
+  [
+   68.22,
+   70.94,
+   "We love it, Dad!"
+  ],
+  [
+   70.94,
+   76.37,
+   "Write about a new way to celebrate festivals."
+  ],
+  [
+   76.37,
+   79.09,
+   "What is the festival?"
+  ],
+  [
+   79.09,
+   83.85,
+   "What is the new way of celebration?"
+  ],
+  [
+   83.85,
+   87.92,
+   "Why do you choose this way?"
+  ],
+  [
+   87.92,
+   89.96,
+   "is coming."
+  ],
+  [
+   89.96,
+   92,
+   "/ It's..."
+  ]
+ ],
+ "fuel_up_1": [
+  [
+   3,
+   5.46,
+   "New Year's coming!"
+  ],
+  [
+   5.46,
+   8.73,
+   "New Year is near."
+  ],
+  [
+   8.73,
+   12.01,
+   "Our friends are here."
+  ],
+  [
+   12.01,
+   16.1,
+   "Put up balloons and lights."
+  ],
+  [
+   16.1,
+   20.2,
+   "There's a party at night."
+  ],
+  [
+   20.2,
+   25.11,
+   "We cook good food and sing."
+  ],
+  [
+   25.11,
+   29.2,
+   "Soon the bells will ring!"
+  ],
+  [
+   29.2,
+   33.3,
+   "Happy New Year, every one!"
+  ],
+  [
+   33.3,
+   39.85,
+   "Let's look to the future and have fun!"
+  ],
+  [
+   39.85,
+   43.94,
+   "Read the chant and write."
+  ],
+  [
+   43.94,
+   54.59,
+   "Which words have the long \"oo\" sound and which have the short \"oo\"?"
+  ],
+  [
+   54.59,
+   59.5,
+   "oo — food oo — good"
+  ],
+  [
+   59.5,
+   64.41,
+   "I'm going to Xi'an with ."
+  ],
+  [
+   64.41,
+   74.24,
+   "We are going to the New Year's bell under the Bell Tower."
+  ],
+  [
+   74.24,
+   77.51,
+   "We'll have a party."
+  ],
+  [
+   77.51,
+   86.52,
+   "At 12 am, we will share warm wishes with each other."
+  ],
+  [
+   86.52,
+   91.43,
+   "We will eat at 12 am."
+  ],
+  [
+   91.43,
+   93.89,
+   "Think and share."
+  ],
+  [
+   93.89,
+   101.26,
+   "How are you going to celebrate the New Year?"
+  ],
+  [
+   101.26,
+   107.81,
+   "I'm going to watch the New Year show."
+  ],
+  [
+   107.81,
+   116,
+   "I'm going to put up colourful lights with my family."
+  ]
+ ],
+ "fuel_up_3": []
+};

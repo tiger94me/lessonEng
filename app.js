@@ -69,7 +69,7 @@ const S = {
   autoSpeak: true,
   voiceMode: "auto",
   showZh: true,
-  unit: "unit3",    // 当前内置单元：unit1 / unit2 / unit3 / unit4 / unit5
+  unit: "unit3",    // 当前内置单元：unit1 / unit2 / unit3 / unit4 / unit5 / unit6
   monDir: "mix",    // 消灭怪兽出题方向：zh2en 中→英 / en2zh 英→中 / mix 混合
   custom: null,     // 自定义课文模型
   customCache: null, // 切回内置时暂存的自定义课文
@@ -605,7 +605,7 @@ function loadSettings() {
   if (typeof s.autoSpeak === "boolean") S.autoSpeak = s.autoSpeak;
   if (s.voiceMode) { S.voiceMode = s.voiceMode; TTS.mode = s.voiceMode; }
   /* 上次学的是哪个单元（Unit 3 / Unit 4） */
-  if (s.unit === "unit1" || s.unit === "unit2" || s.unit === "unit3" || s.unit === "unit4" || s.unit === "unit5") S.unit = s.unit;
+  if (s.unit === "unit1" || s.unit === "unit2" || s.unit === "unit3" || s.unit === "unit4" || s.unit === "unit5" || s.unit === "unit6") S.unit = s.unit;
   if (s.monDir === "zh2en" || s.monDir === "en2zh" || s.monDir === "mix") S.monDir = s.monDir;
 }
 
@@ -649,7 +649,7 @@ function builtinModel() {
 }
 function currentModel() {
   if (S.custom) return S.custom;
-  if (S.unit === "unit1" || S.unit === "unit2" || S.unit === "unit4" || S.unit === "unit5") return builtinUnitModel(S.unit);
+  if (S.unit === "unit1" || S.unit === "unit2" || S.unit === "unit4" || S.unit === "unit5" || S.unit === "unit6") return builtinUnitModel(S.unit);
   return builtinModel();
 }
 
@@ -667,6 +667,7 @@ function builtinUnitModel(id) {
   else if (id === "unit2" && typeof UNIT2_TEXT !== "undefined") { text = UNIT2_TEXT; meta = UNIT2_META; title = "Unit 2 A green life"; }
   else if (id === "unit4" && typeof UNIT4_TEXT !== "undefined") { text = UNIT4_TEXT; meta = UNIT4_META; title = "Unit 4 A better me"; }
   else if (id === "unit5" && typeof UNIT5_TEXT !== "undefined") { text = UNIT5_TEXT; meta = UNIT5_META; title = "Unit 5 Look into the future"; }
+  else if (id === "unit6" && typeof UNIT6_TEXT !== "undefined") { text = UNIT6_TEXT; meta = UNIT6_META; title = "Unit 6 Enjoy the festivals"; }
   if (!text || !meta) return builtinModel();
   const m = buildCustom(text, title);
   m.kind = "builtin";
@@ -682,11 +683,19 @@ function builtinUnitModel(id) {
   if (id === "unit5" && typeof UNIT5_KEY !== "undefined" && UNIT5_KEY.grammarPoints && UNIT5_KEY.grammarPoints.length) {
     m.grammarPoints = UNIT5_KEY.grammarPoints;
   }
+  if (id === "unit6" && typeof UNIT6_KEY !== "undefined" && UNIT6_KEY.grammarPoints && UNIT6_KEY.grammarPoints.length) {
+    m.grammarPoints = UNIT6_KEY.grammarPoints;
+  }
   /* 判断题只取「故事/短文」板块：封面和学习目标里多是短语罗列，
      拿来出「判断对错」既容易歧义也没意思。Unit 5 另有整理好的题库。 */
   m.storyTF = buildStoryTFFromSections(m);
   if (id === "unit5") {
     if (typeof UNIT5_TF !== "undefined") m.storyTF = UNIT5_TF;
+    const ps = buildPassagesFromSections(m);
+    if (ps.length) m.passages = ps;
+  }
+  if (id === "unit6") {
+    if (typeof UNIT6_TF !== "undefined") m.storyTF = UNIT6_TF;
     const ps = buildPassagesFromSections(m);
     if (ps.length) m.passages = ps;
   }
@@ -700,7 +709,8 @@ function applyUnitLists(m) {
   const W = (m.id === "unit1" && typeof UNIT1_WORDS !== "undefined") ? UNIT1_WORDS
     : (m.id === "unit2" && typeof UNIT2_WORDS !== "undefined") ? UNIT2_WORDS
     : (m.id === "unit4" && typeof UNIT4_WORDS !== "undefined") ? UNIT4_WORDS
-    : (m.id === "unit5" && typeof UNIT5_WORDS !== "undefined") ? UNIT5_WORDS : null;
+    : (m.id === "unit5" && typeof UNIT5_WORDS !== "undefined") ? UNIT5_WORDS
+    : (m.id === "unit6" && typeof UNIT6_WORDS !== "undefined") ? UNIT6_WORDS : null;
   if (W && W.length) {
     m.words = W.map(function (w) {
       return { en: w.en, pos: w.pos || "", zh: w.zh || "", core: !!w.core, fromDict: false, audio: {} };
@@ -709,7 +719,8 @@ function applyUnitLists(m) {
   const P = (m.id === "unit1" && typeof UNIT1_PHRASES !== "undefined") ? UNIT1_PHRASES
     : (m.id === "unit2" && typeof UNIT2_PHRASES !== "undefined") ? UNIT2_PHRASES
     : (m.id === "unit4" && typeof UNIT4_PHRASES !== "undefined") ? UNIT4_PHRASES
-    : (m.id === "unit5" && typeof UNIT5_PHRASES !== "undefined") ? UNIT5_PHRASES : null;
+    : (m.id === "unit5" && typeof UNIT5_PHRASES !== "undefined") ? UNIT5_PHRASES
+    : (m.id === "unit6" && typeof UNIT6_PHRASES !== "undefined") ? UNIT6_PHRASES : null;
   if (P && P.length) {
     m.phrases = P.map(function (p) {
       return { en: p.en, zh: p.zh, ex: "", social: !!p.social };
@@ -4149,6 +4160,20 @@ function renderTestTab() {
         '<li><b>y</b>：' + esc(ph.y.join('、')) + '</li>' +
         '<li><b>ie</b>：' + esc(ph.ie.join('、')) + '</li></ul></div>';
     }
+  } else if (m.id === "unit6" && typeof UNIT6_KEY !== "undefined" && UNIT6_KEY.canDo) {
+    h += '<div class="card sec"><div class="sec-title">✅ 本单元 can-do 自查</div><ul class="rules">';
+    UNIT6_KEY.canDo.forEach(function (t) { h += '<li>□ ' + esc(t) + '</li>'; });
+    h += '</ul></div>';
+    if (UNIT6_KEY.phonics) {
+      const ph = UNIT6_KEY.phonics;
+      h += '<div class="card sec"><div class="sec-title">🔤 本单元语音 · ' + esc(ph.title) + '</div>';
+      h += '<p class="hint">' + esc(ph.point) + '</p><ul class="rules">';
+      Object.keys(ph).forEach(function (kk) {
+        if (kk === "title" || kk === "point" || !Array.isArray(ph[kk])) return;
+        h += '<li><b>' + esc(kk) + '</b>：' + esc(ph[kk].join('、')) + '</li>';
+      });
+      h += '</ul></div>';
+    }
   } else if (m.kind === "builtin" && m.id === "unit3") {
     h += '<div class="card sec"><div class="sec-title">🎯 本课 can-do 自查</div><ul class="rules">';
     h += '<li>□ 能说出 8 个“相处之道”短语（去短语页打卡）</li>';
@@ -4361,19 +4386,20 @@ function refreshLessonSel() {
   add("unit3", "📘 内置 Unit 3 · Happy together");
   add("unit4", "📗 内置 Unit 4 · A better me");
   add("unit5", "📓 内置 Unit 5 · Look into the future");
+  add("unit6", "📔 内置 Unit 6 · Enjoy the festivals");
   const custom = S.custom || S.customCache;
   if (custom) add("custom", "📄 我的课文：" + custom.title);
-  sel.value = S.custom ? "custom" : ((["unit1", "unit2", "unit4", "unit5"].indexOf(S.unit) >= 0) ? S.unit : "unit3");
+  sel.value = S.custom ? "custom" : ((["unit1", "unit2", "unit4", "unit5", "unit6"].indexOf(S.unit) >= 0) ? S.unit : "unit3");
 }
-const UNIT_TITLES = { unit1: "Unit 1 · What's on your plate?", unit2: "Unit 2 · A green life", unit3: "Unit 3 · Happy together", unit4: "Unit 4 · A better me", unit5: "Unit 5 · Look into the future" };
+const UNIT_TITLES = { unit1: "Unit 1 · What's on your plate?", unit2: "Unit 2 · A green life", unit3: "Unit 3 · Happy together", unit4: "Unit 4 · A better me", unit5: "Unit 5 · Look into the future", unit6: "Unit 6 · Enjoy the festivals" };
 function switchLesson(which) {
-  if ((which === "unit1" || which === "unit2" || which === "unit4" || which === "unit5") && !unitsReady()) {
+  if ((which === "unit1" || which === "unit2" || which === "unit4" || which === "unit5" || which === "unit6") && !unitsReady()) {
     try { toast("正在载入 " + (UNIT_TITLES[which] || which) + " …"); } catch (e) {}
     ensureUnits(function () { switchLesson(which); });
     return;
   }
   stopSpeak();
-  if (which === "unit1" || which === "unit2" || which === "unit3" || which === "unit4" || which === "unit5") {
+  if (which === "unit1" || which === "unit2" || which === "unit3" || which === "unit4" || which === "unit5" || which === "unit6") {
     if (S.custom) S.customCache = S.custom;   /* 暂存自定义课文，便于再切回 */
     S.custom = null;
     S.unit = which;
@@ -5004,12 +5030,14 @@ function timelineKeyOf(name) {
    可以各自有自己的一套对齐数据，互不干扰。 */
 function timelineTableFor(name) {
   const n = String(name || "").toLowerCase();
+  if (n.indexOf("unit6") >= 0) return (typeof UNIT6_LINE_TIMELINE !== "undefined") ? UNIT6_LINE_TIMELINE : {};
   if (n.indexOf("unit5") >= 0) return (typeof UNIT5_LINE_TIMELINE !== "undefined") ? UNIT5_LINE_TIMELINE : {};
   if (n.indexOf("unit4") >= 0) return (typeof UNIT4_LINE_TIMELINE !== "undefined") ? UNIT4_LINE_TIMELINE : {};
   if (n.indexOf("unit2") >= 0) return (typeof UNIT2_LINE_TIMELINE !== "undefined") ? UNIT2_LINE_TIMELINE : {};
   if (n.indexOf("unit1") >= 0) return (typeof UNIT1_LINE_TIMELINE !== "undefined") ? UNIT1_LINE_TIMELINE : {};
   /* 文件名没带单元号：按当前正在学的单元取 */
   const u = S && S.unit;
+  if (u === "unit6" && typeof UNIT6_LINE_TIMELINE !== "undefined") return UNIT6_LINE_TIMELINE;
   if (u === "unit5" && typeof UNIT5_LINE_TIMELINE !== "undefined") return UNIT5_LINE_TIMELINE;
   if (u === "unit4" && typeof UNIT4_LINE_TIMELINE !== "undefined") return UNIT4_LINE_TIMELINE;
   if (u === "unit2" && typeof UNIT2_LINE_TIMELINE !== "undefined") return UNIT2_LINE_TIMELINE;
@@ -5019,6 +5047,7 @@ function timelineTableFor(name) {
 /* 从音频文件名认出它属于哪个内置单元（取该单元的 META） */
 function unitMetaOfName(name) {
   const n = String(name || "").toLowerCase();
+  if (n.indexOf("unit6") >= 0 && typeof UNIT6_META !== "undefined") return UNIT6_META;
   if (n.indexOf("unit5") >= 0 && typeof UNIT5_META !== "undefined") return UNIT5_META;
   if (n.indexOf("unit4") >= 0 && typeof UNIT4_META !== "undefined") return UNIT4_META;
   if (n.indexOf("unit2") >= 0 && typeof UNIT2_META !== "undefined") return UNIT2_META;
@@ -5032,7 +5061,7 @@ function trackLabelOf(name) {
   const n = String(name || "");
   /* 内置单元自带标签（每个单元的课文标题不同，不能写死） */
   let meta = unitMetaOfName(n);
-  if (!meta && S && (S.unit === "unit1" || S.unit === "unit2" || S.unit === "unit4" || S.unit === "unit5")) meta = unitMetaOfName(S.unit);
+  if (!meta && S && (S.unit === "unit1" || S.unit === "unit2" || S.unit === "unit4" || S.unit === "unit5" || S.unit === "unit6")) meta = unitMetaOfName(S.unit);
   if (meta && meta.segLabels && k && meta.segLabels[k]) return meta.segLabels[k];
   if (k === "start_up") return "Start up（故事）";
   if (k === "speed_up") return "Speed up（短文）";
