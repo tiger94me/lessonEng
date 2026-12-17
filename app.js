@@ -3220,14 +3220,30 @@ function awardRiddle() {
 const TABS = [
   ["lesson", "📖 课文"], ["words", "🔤 词汇"], ["phrases", "🔗 短语"], ["patterns", "✨ 句式"],
   ["grammar", "📐 语法"], ["listen", "🎧 听力"], ["srs", "🗂 生词本"], ["test", "📝 综合测验"],
-  ["game", "🎮 游戏"], ["wrong", "⭐ 错题本"]
+  ["review", "📋 综合复习"], ["game", "🎮 游戏"], ["wrong", "⭐ 错题本"]
 ];
 /* 管理页不在标签栏：家长入口 = 连点页脚 5 次，或地址栏加 ?admin=1 */
 const ADMIN_TAB = ["admin", "⚙️ 管理"];
+/* ---------- 📋 综合复习：24 套互动练习（U1–U6）以独立子应用嵌入 ----------
+   程序在 review/互动练习.html，配套 24 个音频在 review/assets/audio/。
+   用 iframe 隔离，避免它的全局 PAPERS/state 与主程序冲突。 */
+function renderReviewTab() {
+  const view = $("#view");
+  const src = "review/互动练习.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261217b");
+  view.innerHTML =
+    '<div class="tab-head card"><div class="tab-title">📋 综合复习 · U1–U6 互动练习（24 套）</div>' +
+    '<div class="hint">外研版五年级上册六个单元、每单元 4 套练习（单词专项 A/B + 综合 A/B），共 600 题。' +
+    '含听力、语音、词汇、语法、阅读，交卷自动批改并显示解析。听力用配套真人音频，建议开声音。</div></div>' +
+    '<div class="rv-wrap"><iframe id="reviewFrame" class="rv-frame" src="' + src + '" ' +
+    'title="综合复习互动练习" allow="autoplay" loading="lazy"></iframe></div>' +
+    '<div class="hint" style="margin-top:8px">如果练习内容没有出现，请确认 <b>review/</b> 目录完整（1 个 html + 24 个 mp3），并强制刷新浏览器。</div>';
+}
+
 function setTab(t) {
   stopSpeak();
   const wasAdmin = (S.tab === "admin");
   if (S.tab === "game" && t !== "game") { GAME.running = false; GAME.phReady = false; gameStopTimer(); monStop(); escCleanup(); }
+  if (S.tab === "review" && t !== "review") { const rf = $("#reviewFrame"); if (rf) rf.src = "about:blank"; }
   S.tab = t;
   /* 进出管理页时导航栏要重建：管理标签只在管理页里出现 */
   if (wasAdmin !== (t === "admin")) { renderTabs(); syncAdminChrome(); }
@@ -3243,6 +3259,7 @@ function setTab(t) {
     else if (t === "listen") renderListenTab();
     else if (t === "srs") renderSrsTab();
     else if (t === "test") renderTestTab();
+    else if (t === "review") renderReviewTab();
     else if (t === "game") renderGameTab();
     else if (t === "wrong") renderWrongTab();
     else if (t === "admin") renderAdminTab();
