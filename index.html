@@ -7,7 +7,7 @@
 <title>课文随身学 · 英语课文讲解与练习</title>
 <meta name="description" content="外研社五年级上册英语课文讲解与练习，可离线使用。">
 <!-- PWA / 添加到主屏幕 / 离线缓存 -->
-<link rel="manifest" href="manifest.json?v=20261217b">
+<link rel="manifest" href="manifest.json?v=20261227a">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -940,6 +940,22 @@
 .gm-spell-hint { min-height: 22px; margin-top: 10px; font-size: 14px; font-weight: 700; color: #b03024; }
 .gm-spell-hint.show { animation: gmPop .3s ease; }
 
+/* ---------- 🔗 连连看 ---------- */
+.gm-lian { padding: 10px 8px 4px; }
+.gm-lian-tip { font-size: 13px; color: #5a6588; text-align: center; margin-bottom: 10px; }
+.gm-lian-tip b { color: #10386b; }
+.gm-lian-cols { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; max-width: 560px; margin: 0 auto; }
+.gm-lian-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.gm-lian-col { display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 1; }
+.lian-item { min-height: 52px; padding: 10px 12px; border-radius: 14px; border: 2px solid #b9c9ee; background: #fff; color: #24324f; font-size: 18px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 3px 8px rgba(40,70,140,.12); -webkit-tap-highlight-color: transparent; transition: transform .08s, background .15s, border-color .15s, opacity .2s; }
+.lian-item:active { transform: scale(.96); }
+.lian-item.sel { border-color: #2563eb; background: #eef4ff; box-shadow: inset 0 0 0 1px #2563eb; }
+.lian-item.done { border-style: solid; border-color: #1f9d63; background: #e5f7ee; color: #0d5737; opacity: .85; pointer-events: none; }
+.lian-item.bad { border-color: #e0483c; background: #fdecea; color: #b03024; animation: gmShake .5s ease; }
+.lian-r { text-align: left; }
+@media (max-width: 560px){ .lian-item { font-size: 16px; min-height: 46px; } }
+
 /* ---------- 🧺 词性分拣 ---------- */
 .gm-pos { padding: 10px 8px 4px; text-align: center; }
 .gm-pos-q { font-size: 13px; color: #5a6588; margin-bottom: 8px; }
@@ -1126,10 +1142,10 @@ For Duoduo, Tutu is his best and only friend. He wants to play with Tutu, but Tu
     if (e && e.message) window.__bootFails.push(String(e.message));
   }, true);
 </script>
-<script defer src="audio/manifest.min.js?v=20261217b"></script>
-<script defer src="data.min.js?v=20261217b"></script>
-<script defer src="units.min.js?v=20261217b"></script>
-<script defer src="app.min.js?v=20261217b"></script>
+<script defer src="audio/manifest.min.js?v=20261227a"></script>
+<script defer src="data.min.js?v=20261227a"></script>
+<script defer src="units.min.js?v=20261227a"></script>
+<script defer src="app.min.js?v=20261227a"></script>
 <script>
   /* 兜底：script 出错或初始化失败时，页面不能只剩一个头 */
   function __bootFail(msg) {

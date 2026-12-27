@@ -3229,7 +3229,7 @@ const ADMIN_TAB = ["admin", "⚙️ 管理"];
    用 iframe 隔离，避免它的全局 PAPERS/state 与主程序冲突。 */
 function renderReviewTab() {
   const view = $("#view");
-  const src = "review/互动练习.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261217b");
+  const src = "review/互动练习.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261227a");
   view.innerHTML =
     '<div class="tab-head card"><div class="tab-title">📋 综合复习 · U1–U6 互动练习（24 套）</div>' +
     '<div class="hint">外研版五年级上册六个单元、每单元 4 套练习（单词专项 A/B + 综合 A/B），共 600 题。' +
@@ -6048,6 +6048,7 @@ function gameCfg() {
   if (GAME.mode === "pos") return POS_DIFF[GAME.diff] || POS_DIFF.normal;
   if (GAME.mode === "grammar") return GRAM_DIFF[GAME.diff] || GRAM_DIFF.normal;
   if (GAME.mode === "build") return BUILD_DIFF[GAME.diff] || BUILD_DIFF.normal;
+  if (GAME.mode === "lian") return LIAN_DIFF[GAME.diff] || LIAN_DIFF.normal;
   return GAME.mode === "phrase" ? (PHRASE_DIFF[GAME.diff] || PHRASE_DIFF.normal)
                                 : (GAME_DIFF[GAME.diff] || GAME_DIFF.normal);
 }
@@ -6075,6 +6076,7 @@ function gameStartTimer() {
       else if (GAME.mode === "pos") posFinish(false);
       else if (GAME.mode === "grammar") grammarFinish(false);
       else if (GAME.mode === "build") buildFinish(false);
+      else if (GAME.mode === "lian") lianFinish(false);
       else gameOver(false);
     }
   }, 250);
@@ -6090,15 +6092,16 @@ function renderGameTab() {
   const isPos = GAME.mode === "pos";
   const isGrammar = GAME.mode === "grammar";
   const isBuild = GAME.mode === "build";
+  const isLian = GAME.mode === "lian";
   const DIFFSET = isEscape ? ESC_DIFF : (isMonster ? MON_DIFF : (isPhrase ? PHRASE_DIFF :
                    (isSpell ? SPELL_DIFF : (isPos ? POS_DIFF : (isGrammar ? GRAM_DIFF :
-                   (isBuild ? BUILD_DIFF : GAME_DIFF))))));
+                   (isBuild ? BUILD_DIFF : (isLian ? LIAN_DIFF : GAME_DIFF)))))));
   const diff = DIFFSET[GAME.diff] || DIFFSET.normal;
   const best = gameBest()[GAME.mode + ":" + GAME.diff];
   loadMon();
   const pet = monPet(), petNext = monPetNext();
   let h = '<div class="tab-head card"><div class="tab-title">🎮 单词游戏乐园</div>';
-  h += '<div class="hint">八种玩法都练本课内容：配对消消练英汉对应，短语大炮练短语搭配，消灭怪兽练快速认词，听力密室练听音辨词，拼写工坊练逐字母拼写，词性分拣练词性判断，语法修理工练语法选择，句子拼装练语序。答对赚金币、喂宠物、解锁成就。</div></div>';
+  h += '<div class="hint">九种玩法都练本课内容：配对消消练英汉对应，连连看练词义配对，短语大炮练短语搭配，消灭怪兽练快速认词，听力密室练听音辨词，拼写工坊练逐字母拼写，词性分拣练词性判断，语法修理工练语法选择，句子拼装练语序。答对赚金币、喂宠物、解锁成就。</div></div>';
 
   /* 分组闯关进度条 */
   const lv = lvlBuild(isPhrase ? "phrase" : "word");
@@ -6148,7 +6151,8 @@ function renderGameTab() {
    { k: "spell", b: "🔤 拼写工坊", s: "听音看义，把单词一个字母一个字母拼出来" },
    { k: "pos",   b: "🧺 词性分拣", s: "名词？动词？形容词？把单词丢进正确的篮子" },
    { k: "grammar", b: "🔧 语法修理工", s: "选出正确的语法形式，把句子修好" },
-   { k: "build",   b: "🧱 句子拼装", s: "听句子，把打乱的单词排回正确顺序" }].forEach(function (mo) {
+   { k: "build",   b: "🧱 句子拼装", s: "听句子，把打乱的单词排回正确顺序" },
+   { k: "lian",    b: "🔗 连连看", s: "点一个词，再点它的释义，连线全部配对" }].forEach(function (mo) {
     h += '<button class="gm-mode' + (GAME.mode === mo.k ? " on" : "") + '" data-mode="' + mo.k + '">' +
          '<b>' + mo.b + '</b><span>' + mo.s + '</span></button>';
   });
@@ -6164,6 +6168,7 @@ function renderGameTab() {
     else if (isPos) sub = c.qs + " 个词" + (c.time ? " · " + c.time + "秒" : " · 不限时");
     else if (isGrammar) sub = c.qs + " 道题" + (c.time ? " · " + c.time + "秒" : " · 不限时");
     else if (isBuild) sub = c.qs + " 个句子" + (c.time ? " · " + c.time + "秒" : " · 不限时");
+    else if (isLian) sub = c.pairs + " 对连线" + (c.time ? " · " + c.time + "秒" : " · 不限时");
     else sub = c.pairs * 2 + " 张卡" + (c.time ? " · " + c.time + "秒" : " · 不限时");
     h += '<button class="gm-diff' + (k === GAME.diff ? " on" : "") + '" data-diff="' + k + '">' +
          '<b>' + c.label + '</b><span>' + sub + '</span></button>';
@@ -6336,6 +6341,7 @@ function gameStart() {
   if (GAME.mode === "pos") { posStart(); return; }
   if (GAME.mode === "grammar") { grammarStart(); return; }
   if (GAME.mode === "build") { buildStart(); return; }
+  if (GAME.mode === "lian") { lianStart(); return; }
   const cfg = GAME_DIFF[GAME.diff];
   const cards = gameBuildCards(GAME.diff);
   if (!cards) {
@@ -6369,6 +6375,185 @@ function gameShowChrome(isPhrase) {
   if (tray) tray.classList.toggle("hidden", !isPhrase);
   if (cannon) cannon.classList.toggle("hidden", !isPhrase);
   if (stage) stage.classList.toggle("phrase", !!isPhrase);
+}
+
+/* ---------- 🔗 连连看：左词右义连线配对 ---------- */
+const LIAN_DIFF = {
+  easy:   { key: "easy",   label: "简单", pairs: 4, lives: 0, time: 0,
+            tip: "4 对词义连线：点一个词，再点它的释义。慢慢想，不限时不扣命。" },
+  normal: { key: "normal", label: "普通", pairs: 6, lives: 3, time: 0,
+            tip: "6 对连线，连错一次扣一条命，共 3 条命。" },
+  hard:   { key: "hard",   label: "困难", pairs: 8, lives: 2, time: 90,
+            tip: "8 对连线，90 秒限时，只许连错 2 次。看准再连！" }
+};
+
+function lianCleanup() {
+  if (GAME.lian) GAME.lian.finished = true;
+  GAME.lian = null;
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.remove("lian");
+    const p = $("#gmLian");
+    if (p) p.remove();
+  }
+}
+
+function lianStart() {
+  const cfg = LIAN_DIFF[GAME.diff] || LIAN_DIFF.normal;
+  const pool = gameWordPool();
+  if (pool.length < 2) { toast("词汇太少，先去管理页上传课文吧"); return; }
+  lianCleanup();
+  const picks = sample(pool, Math.min(cfg.pairs, pool.length));
+  const lefts = picks.slice();
+  const rights = shuffle(picks.slice());
+  if (rights.length > 1 && rights.every(function (w, i) { return w.en === picks[i].en; })) shuffle(rights);
+  GAME.lian = { cfg: cfg, pairs: picks, sel: null, matched: 0, mistakes: 0,
+                lock: false, finished: false, wrongs: 0 };
+  GAME.score = 0; GAME.combo = 0; GAME.bestCombo = 0;
+  GAME.lives = cfg.lives || 0; GAME.timeLeft = cfg.time || 0;
+  GAME.total = picks.length;
+  GAME.running = true; GAME.lock = false; GAME.roundWrong = {};
+  GAME.startedAt = Date.now();
+  $("#gmSetup").classList.add("hidden");
+  $("#gmBoardWrap").classList.remove("hidden");
+  $("#gmResult").classList.add("hidden");
+  gameShowChrome(false);
+  const tb = $("#gTimeBox"), lb = $("#gLifeBox"), sh = $("#gmShuffle");
+  if (tb) tb.classList.toggle("hidden", !cfg.time);
+  if (lb) lb.classList.toggle("hidden", !cfg.lives);
+  if (sh) sh.classList.add("hidden");
+  const stage = $("#gmStage");
+  if (stage) {
+    stage.classList.add("lian");
+    stage.insertAdjacentHTML("afterbegin",
+      '<div class="gm-lian" id="gmLian">' +
+        '<div class="gm-lian-tip">点一个<b>英文单词</b>，再点它对应的<b>中文释义</b>，连对就画一条线；全部连对就过关！</div>' +
+        '<div class="gm-lian-cols" id="gmLianCols">' +
+          '<div class="gm-lian-col" id="gmLianL"></div>' +
+          '<svg class="gm-lian-svg" id="gmLianSvg" aria-hidden="true"></svg>' +
+          '<div class="gm-lian-col" id="gmLianR"></div>' +
+        '</div>' +
+      '</div>');
+  }
+  const L = $("#gmLianL"), R = $("#gmLianR");
+  lefts.forEach(function (w) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "lian-item lian-l"; b.textContent = w.en;
+    b.onclick = function () { lianClick("l", w, b); };
+    L.appendChild(b);
+  });
+  rights.forEach(function (w) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "lian-item lian-r"; b.textContent = w.zh;
+    b.onclick = function () { lianClick("r", w, b); };
+    R.appendChild(b);
+  });
+  lianHud();
+  gameStartTimer();
+}
+
+function lianHud() {
+  const st = GAME.lian;
+  if (!st) return;
+  if ($("#gScore")) $("#gScore").textContent = GAME.score;
+  if ($("#gLeft")) $("#gLeft").textContent = Math.max(0, st.pairs.length - st.matched) + " 对";
+  if ($("#gTime")) $("#gTime").textContent = GAME.timeLeft + " 秒";
+  const hasLives = !!st.cfg.lives;
+  if ($("#gLife")) $("#gLife").textContent = hasLives ? "❤".repeat(Math.max(0, GAME.lives)) : "";
+  const lb = $("#gLifeBox");
+  if (lb) lb.classList.toggle("hidden", !hasLives);
+  if ($("#gCombo")) $("#gCombo").textContent = GAME.combo;
+  const cb = $("#gComboBox");
+  if (cb) cb.classList.toggle("hidden", GAME.combo < 2);
+}
+
+function lianSelect(side, w, el) {
+  const st = GAME.lian;
+  document.querySelectorAll("#gmLian .lian-item.sel").forEach(function (o) { o.classList.remove("sel"); });
+  st.sel = { side: side, w: w, el: el };
+  el.classList.add("sel");
+  gameSfx.pick();
+}
+
+function lianLineBetween(a, b) {
+  const svg = $("#gmLianSvg"), cols = $("#gmLianCols");
+  if (!svg || !cols || !a || !b || !a.parentNode) return;
+  const cr = cols.getBoundingClientRect();
+  const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+  const x1 = ra.right - cr.left, y1 = ra.top + ra.height / 2 - cr.top;
+  const x2 = rb.left - cr.left,  y2 = rb.top + rb.height / 2 - cr.top;
+  const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  ln.setAttribute("x1", x1); ln.setAttribute("y1", y1);
+  ln.setAttribute("x2", x2); ln.setAttribute("y2", y2);
+  ln.setAttribute("stroke", "#1f9d63"); ln.setAttribute("stroke-width", "3");
+  ln.setAttribute("stroke-linecap", "round");
+  svg.appendChild(ln);
+}
+
+function lianClick(side, w, el) {
+  const st = GAME.lian;
+  if (!st || st.finished || st.lock || !GAME.running || GAME.lock) return;
+  if (st.sel && st.sel.side === side && st.sel.w.en === w.en) {
+    el.classList.remove("sel"); st.sel = null; return;
+  }
+  if (!st.sel) { lianSelect(side, w, el); return; }
+  const sel = st.sel;
+  const wordItem = (sel.side === "l") ? sel.w : w;      /* 记错题用英文那侧 */
+  const ok = sel.w.en === w.en;
+  st.lock = true;
+  if (ok) {
+    GAME.combo++;
+    if (GAME.combo > GAME.bestCombo) GAME.bestCombo = GAME.combo;
+    if (GAME.combo > MON.bestCombo) { MON.bestCombo = GAME.combo; saveMon(); }
+    const gain = 10 + Math.min(10, GAME.combo) * 2;
+    GAME.score += gain;
+    monAddCoins(10); monAddExp(6);
+    st.sel.el.classList.remove("sel");
+    el.classList.remove("sel");
+    st.sel.el.classList.add("done"); el.classList.add("done");
+    lianLineBetween(st.sel.el, el);
+    st.sel.el.disabled = true; el.disabled = true;
+    st.matched++;
+    gameSfx.good();
+    if (GAME.combo >= 3) gameSfx.combo();
+    lianHud();
+    if (st.matched >= st.pairs.length) { setTimeout(function () { lianFinish(true); }, 450); st.lock = false; return; }
+    st.sel = null; st.lock = false;
+  } else {
+    st.mistakes++; st.wrongs++;
+    GAME.combo = 0;
+    monWrongAdd(wordItem);
+    lvlMark(wordItem);
+    monAddCoins(-5);
+    gameSfx.bad();
+    sel.el.classList.add("bad"); el.classList.add("bad");
+    sel.el.classList.remove("sel");
+    setTimeout(function () {
+      sel.el.classList.remove("bad"); el.classList.remove("bad");
+      if (GAME.lian === st) { st.sel = null; st.lock = false; }
+    }, 500);
+    if (st.cfg.lives) GAME.lives = Math.max(0, GAME.lives - 1);
+    lianHud();
+    if (st.cfg.lives && GAME.lives <= 0) { setTimeout(function () { lianFinish(false); }, 550); }
+  }
+}
+
+function lianFinish(win) {
+  const st = GAME.lian;
+  if (!st || st.finished) return;
+  st.finished = true;
+  lianCleanup();
+  if (win) { monAddCoins(20); monAch("first"); }
+  gmFinishGame({
+    win: !!win,
+    mode: "lian",
+    score: GAME.score,
+    used: Math.round((Date.now() - GAME.startedAt) / 1000),
+    left: Math.max(0, st.pairs.length - st.matched),
+    leftUnit: "对",
+    title: (st.cfg.lives && GAME.lives <= 0) ? "生命用完了" : (st.cfg.time && GAME.timeLeft <= 0 ? "时间到啦" : "还有没连完的"),
+    extra: "连对 " + st.matched + " / " + st.pairs.length + " 对 · 连错 " + st.mistakes + " 次 · 最高连击 ×" + GAME.bestCombo
+  });
 }
 
 /* ---------- 短语大炮：准备一局 ---------- */
@@ -6684,6 +6869,7 @@ function gameQuit() {
   posCleanup();
   grammarCleanup();
   buildCleanup();
+  lianCleanup();
   GAME.mo = null;
   GAME.picked = [];
   const stage = $("#gmStage");
