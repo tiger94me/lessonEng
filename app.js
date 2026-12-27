@@ -3229,7 +3229,7 @@ const ADMIN_TAB = ["admin", "⚙️ 管理"];
    用 iframe 隔离，避免它的全局 PAPERS/state 与主程序冲突。 */
 function renderReviewTab() {
   const view = $("#view");
-  const src = "review/互动练习.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261227d");
+  const src = "review/互动练习.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261227e");
   view.innerHTML =
     '<div class="tab-head card"><div class="tab-title">📋 综合复习 · U1–U6 互动练习（24 套）</div>' +
     '<div class="hint">外研版五年级上册六个单元、每单元 4 套练习（单词专项 A/B + 综合 A/B），共 600 题。' +
@@ -6435,24 +6435,34 @@ function lianStart() {
         '<div class="gm-lian-title">单词连连看</div>' +
         '<div class="gm-lian-tip">点一个<b>英文单词</b>，再点它对应的<b>中文释义</b>，连对就画一条线；全部连对就过关！</div>' +
         '<div class="gm-lian-cols" id="gmLianCols">' +
-          '<div class="gm-lian-row" id="gmLianL"></div>' +
           '<svg class="gm-lian-svg" id="gmLianSvg" aria-hidden="true"></svg>' +
-          '<div class="gm-lian-row" id="gmLianR"></div>' +
+          '<div class="gm-lian-row" id="gmLianBoard"></div>' +
         '</div>' +
       '</div>');
   }
-  const L = $("#gmLianL"), R = $("#gmLianR");
-  lefts.forEach(function (w) {
+  /* 圆形玻璃球散落：按网格布点（避免重叠），再加随机抖动打乱整齐感 */
+  const board = $("#gmLianBoard");
+  const n = picks.length * 2;
+  const cols = Math.min(4, Math.max(3, Math.ceil(Math.sqrt(n * 1.4))));
+  const rows = Math.ceil(n / cols);
+  const cells = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push({ r: r, c: c });
+  shuffle(cells);
+  const items = [];
+  picks.forEach(function (w) { items.push({ side: "l", w: w, text: w.en }); });
+  rights.forEach(function (w) { items.push({ side: "r", w: w, text: w.zh }); });
+  items.forEach(function (it, i) {
+    const cell = cells[i] || { r: 0, c: i };
+    const x = (cell.c + 0.5) / cols * 100 + (Math.random() * 10 - 5);
+    const y = (cell.r + 0.5) / rows * 100 + (Math.random() * 10 - 5);
     const b = document.createElement("button");
-    b.type = "button"; b.className = "lian-item lian-l"; b.textContent = w.en;
-    b.onclick = function () { lianClick("l", w, b); };
-    L.appendChild(b);
-  });
-  rights.forEach(function (w) {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "lian-item lian-r"; b.textContent = w.zh;
-    b.onclick = function () { lianClick("r", w, b); };
-    R.appendChild(b);
+    b.type = "button"; b.className = "lian-item lian-" + it.side;
+    b.textContent = it.text;
+    b.style.left = Math.min(88, Math.max(8, x)) + "%";
+    b.style.top = Math.min(86, Math.max(6, y)) + "%";
+    b.style.transform = "translate(-50%,-50%)";
+    b.onclick = function () { lianClick(it.side, it.w, b); };
+    board.appendChild(b);
   });
   lianHud();
   lianSound(true, true);
@@ -6464,9 +6474,9 @@ function lianSound(on, withGo) {
   if (!st) return;
   try {
     if (on) {
-      if (GAME.sound && withGo) { const go = new Audio("audio/game/lian-go.mp3?v=20261227d"); go.volume = 0.9; go.play().catch(function () {}); }
+      if (GAME.sound && withGo) { const go = new Audio("audio/game/lian-go.mp3?v=20261227e"); go.volume = 0.9; go.play().catch(function () {}); }
       if (GAME.sound) {
-        const bgm = new Audio("audio/game/lian-bgm.mp3?v=20261227d");
+        const bgm = new Audio("audio/game/lian-bgm.mp3?v=20261227e");
         bgm.loop = true; bgm.volume = 0.45;
         bgm.play().catch(function () {});
         st.bgm = bgm;
@@ -6535,8 +6545,9 @@ function lianClick(side, w, el) {
     st.sel.el.classList.remove("sel");
     el.classList.remove("sel");
     st.sel.el.classList.add("done"); el.classList.add("done");
-    lianLineBetween(st.sel.el, el);
     st.sel.el.disabled = true; el.disabled = true;
+    const ea = st.sel.el, eb = el;
+    setTimeout(function () { if (ea.parentNode) ea.parentNode.removeChild(ea); if (eb.parentNode) eb.parentNode.removeChild(eb); }, 420);
     st.matched++;
     gameSfx.good();
     if (GAME.combo >= 3) gameSfx.combo();
