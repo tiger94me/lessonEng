@@ -3229,7 +3229,7 @@ const ADMIN_TAB = ["admin", "⚙️ 管理"];
    用 iframe 隔离，避免它的全局 PAPERS/state 与主程序冲突。 */
 function renderReviewTab() {
   const view = $("#view");
-  const src = "review/互动练习.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261227a");
+  const src = "review/互动练习.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261227b");
   view.innerHTML =
     '<div class="tab-head card"><div class="tab-title">📋 综合复习 · U1–U6 互动练习（24 套）</div>' +
     '<div class="hint">外研版五年级上册六个单元、每单元 4 套练习（单词专项 A/B + 综合 A/B），共 600 题。' +
@@ -6253,6 +6253,10 @@ function renderGameTab() {
   sb.onclick = function () {
     GAME.sound = !GAME.sound;
     sb.textContent = GAME.sound ? "🔊 音效开" : "🔇 音效关";
+    if (GAME.lian && !GAME.lian.finished) {
+      if (GAME.sound && !GAME.lian.bgm) lianSound(true);
+      else if (!GAME.sound && GAME.lian.bgm) lianSound(false);
+    }
   };
   sb.textContent = GAME.sound ? "🔊 音效开" : "🔇 音效关";
 }
@@ -6388,6 +6392,7 @@ const LIAN_DIFF = {
 };
 
 function lianCleanup() {
+  if (GAME.lian && GAME.lian.bgm) { try { GAME.lian.bgm.pause(); } catch (e) {} }
   if (GAME.lian) GAME.lian.finished = true;
   GAME.lian = null;
   const stage = $("#gmStage");
@@ -6427,6 +6432,7 @@ function lianStart() {
     stage.classList.add("lian");
     stage.insertAdjacentHTML("afterbegin",
       '<div class="gm-lian" id="gmLian">' +
+        '<img class="gm-lian-title" src="scenes/game/lian-title.png?v=20261227b" alt="单词连连看">' +
         '<div class="gm-lian-tip">点一个<b>英文单词</b>，再点它对应的<b>中文释义</b>，连对就画一条线；全部连对就过关！</div>' +
         '<div class="gm-lian-cols" id="gmLianCols">' +
           '<div class="gm-lian-col" id="gmLianL"></div>' +
@@ -6449,7 +6455,24 @@ function lianStart() {
     R.appendChild(b);
   });
   lianHud();
+  lianSound(true, true);
   gameStartTimer();
+}
+/* 连连看专属音效：Ready-Go 开场 + 循环背景音乐（跟随 🔊 开关） */
+function lianSound(on, withGo) {
+  const st = GAME.lian;
+  if (!st) return;
+  try {
+    if (on) {
+      if (GAME.sound && withGo) { const go = new Audio("audio/game/lian-go.mp3?v=20261227b"); go.volume = 0.9; go.play().catch(function () {}); }
+      if (GAME.sound) {
+        const bgm = new Audio("audio/game/lian-bgm.mp3?v=20261227b");
+        bgm.loop = true; bgm.volume = 0.45;
+        bgm.play().catch(function () {});
+        st.bgm = bgm;
+      }
+    } else if (st.bgm) { try { st.bgm.pause(); } catch (e) {} st.bgm = null; }
+  } catch (e) {}
 }
 
 function lianHud() {
