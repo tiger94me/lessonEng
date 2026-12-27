@@ -3229,7 +3229,7 @@ const ADMIN_TAB = ["admin", "⚙️ 管理"];
    用 iframe 隔离，避免它的全局 PAPERS/state 与主程序冲突。 */
 function renderReviewTab() {
   const view = $("#view");
-  const src = "review/互动练习.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261227c");
+  const src = "review/互动练习.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261227d");
   view.innerHTML =
     '<div class="tab-head card"><div class="tab-title">📋 综合复习 · U1–U6 互动练习（24 套）</div>' +
     '<div class="hint">外研版五年级上册六个单元、每单元 4 套练习（单词专项 A/B + 综合 A/B），共 600 题。' +
@@ -6435,9 +6435,9 @@ function lianStart() {
         '<div class="gm-lian-title">单词连连看</div>' +
         '<div class="gm-lian-tip">点一个<b>英文单词</b>，再点它对应的<b>中文释义</b>，连对就画一条线；全部连对就过关！</div>' +
         '<div class="gm-lian-cols" id="gmLianCols">' +
-          '<div class="gm-lian-col" id="gmLianL"></div>' +
+          '<div class="gm-lian-row" id="gmLianL"></div>' +
           '<svg class="gm-lian-svg" id="gmLianSvg" aria-hidden="true"></svg>' +
-          '<div class="gm-lian-col" id="gmLianR"></div>' +
+          '<div class="gm-lian-row" id="gmLianR"></div>' +
         '</div>' +
       '</div>');
   }
@@ -6464,9 +6464,9 @@ function lianSound(on, withGo) {
   if (!st) return;
   try {
     if (on) {
-      if (GAME.sound && withGo) { const go = new Audio("audio/game/lian-go.mp3?v=20261227c"); go.volume = 0.9; go.play().catch(function () {}); }
+      if (GAME.sound && withGo) { const go = new Audio("audio/game/lian-go.mp3?v=20261227d"); go.volume = 0.9; go.play().catch(function () {}); }
       if (GAME.sound) {
-        const bgm = new Audio("audio/game/lian-bgm.mp3?v=20261227c");
+        const bgm = new Audio("audio/game/lian-bgm.mp3?v=20261227d");
         bgm.loop = true; bgm.volume = 0.45;
         bgm.play().catch(function () {});
         st.bgm = bgm;
@@ -6503,8 +6503,9 @@ function lianLineBetween(a, b) {
   if (!svg || !cols || !a || !b || !a.parentNode) return;
   const cr = cols.getBoundingClientRect();
   const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-  const x1 = ra.right - cr.left, y1 = ra.top + ra.height / 2 - cr.top;
-  const x2 = rb.left - cr.left,  y2 = rb.top + rb.height / 2 - cr.top;
+  /* 上排英文 → 下排汉语：从上卡中心连到下卡中心（卡片压在线上层，重叠部分被盖住） */
+  const x1 = ra.left + ra.width / 2 - cr.left, y1 = ra.top + ra.height / 2 - cr.top;
+  const x2 = rb.left + rb.width / 2 - cr.left, y2 = rb.top + rb.height / 2 - cr.top;
   const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
   ln.setAttribute("x1", x1); ln.setAttribute("y1", y1);
   ln.setAttribute("x2", x2); ln.setAttribute("y2", y2);

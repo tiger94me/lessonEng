@@ -7,7 +7,7 @@
 <title>课文随身学 · 英语课文讲解与练习</title>
 <meta name="description" content="外研社五年级上册英语课文讲解与练习，可离线使用。">
 <!-- PWA / 添加到主屏幕 / 离线缓存 -->
-<link rel="manifest" href="manifest.json?v=20261227c">
+<link rel="manifest" href="manifest.json?v=20261227d">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -942,27 +942,26 @@
 
 /* ---------- 🔗 连连看 ---------- */
 .gm-lian { padding: 14px 10px 8px; border-radius: 16px; color: #fff;
-  background-image: url("scenes/game/lian-bg-purple.jpg?v=20261227c");
+  background-image: url("scenes/game/lian-bg-purple.jpg?v=20261227d");
   background-size: cover; background-position: center; }
 .gm-lian-title { display: block; margin: 0 auto 8px; font-size: 22px; font-weight: 900; color: #fff;
   text-align: center; text-shadow: 0 2px 0 #4b1f70, 0 4px 10px rgba(0,0,0,.35); letter-spacing: 2px; }
 .gm-lian-tip { font-size: 13px; font-weight: 700; color: #ffe9a8; text-align: center; margin-bottom: 10px;
   text-shadow: 0 1px 2px rgba(60,20,90,.6); }
 .gm-lian-tip b { color: #fdd100; }
-.gm-lian-cols { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; max-width: 560px; margin: 0 auto; }
-.lian-item { text-shadow: none; background: rgba(255,255,255,.94); }
-.gm-lian-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.gm-lian-col { display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 1; }
-.lian-item { min-height: 52px; padding: 10px 12px; border-radius: 14px; border: 2px solid rgba(255,255,255,.45);
-  background: rgba(255,255,255,.12); color: #fff; font-size: 18px; font-weight: 800; cursor: pointer;
-  text-shadow: 0 1px 2px rgba(60,20,90,.55); box-shadow: 0 2px 6px rgba(40,10,70,.25);
+.gm-lian-cols { position: relative; display: flex; flex-direction: column; gap: 18px; max-width: 640px; margin: 0 auto; }
+.gm-lian-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0; }
+.gm-lian-row { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.lian-item { min-height: 54px; padding: 10px 10px; border-radius: 16px; border: 1.5px solid rgba(255,255,255,.5);
+  background: rgba(255,255,255,.16); color: #fff; font-size: 18px; font-weight: 800; cursor: pointer;
+  text-shadow: 0 1px 2px rgba(50,15,80,.55); box-shadow: 0 4px 14px rgba(30,5,60,.28), inset 0 1px 0 rgba(255,255,255,.45);
+  backdrop-filter: blur(10px) saturate(1.25); -webkit-backdrop-filter: blur(10px) saturate(1.25);
   -webkit-tap-highlight-color: transparent; transition: transform .08s, background .15s, border-color .15s, opacity .2s; }
 .lian-item:active { transform: scale(.96); }
-.lian-item.sel { border-color: #fdd100; background: rgba(253,209,0,.32); box-shadow: inset 0 0 0 1px #fdd100; }
-.lian-item.done { border-style: solid; border-color: #7ee2a8; background: rgba(31,157,99,.4); color: #eafff2; opacity: .8; pointer-events: none; }
-.lian-item.bad { border-color: #ff6a5e; background: rgba(224,72,60,.45); color: #ffd9d5; animation: gmShake .5s ease; }
-.lian-r { text-align: left; }
-@media (max-width: 560px){ .lian-item { font-size: 16px; min-height: 46px; } }
+.lian-item.sel { border-color: #fdd100; background: rgba(253,209,0,.30); box-shadow: 0 0 0 1.5px #fdd100, 0 4px 14px rgba(30,5,60,.28), inset 0 1px 0 rgba(255,255,255,.5); }
+.lian-item.done { border-style: solid; border-color: rgba(126,226,168,.9); background: rgba(31,157,99,.35); color: #eafff2; opacity: .75; pointer-events: none; }
+.lian-item.bad { border-color: #ff6a5e; background: rgba(224,72,60,.42); color: #ffd9d5; animation: gmShake .5s ease; }
+@media (max-width: 560px){ .lian-item { font-size: 16px; min-height: 48px; } }
 
 /* ---------- 🧺 词性分拣 ---------- */
 .gm-pos { padding: 10px 8px 4px; text-align: center; }
@@ -1150,10 +1149,10 @@ For Duoduo, Tutu is his best and only friend. He wants to play with Tutu, but Tu
     if (e && e.message) window.__bootFails.push(String(e.message));
   }, true);
 </script>
-<script defer src="audio/manifest.min.js?v=20261227c"></script>
-<script defer src="data.min.js?v=20261227c"></script>
-<script defer src="units.min.js?v=20261227c"></script>
-<script defer src="app.min.js?v=20261227c"></script>
+<script defer src="audio/manifest.min.js?v=20261227d"></script>
+<script defer src="data.min.js?v=20261227d"></script>
+<script defer src="units.min.js?v=20261227d"></script>
+<script defer src="app.min.js?v=20261227d"></script>
 <script>
   /* 兜底：script 出错或初始化失败时，页面不能只剩一个头 */
   function __bootFail(msg) {
