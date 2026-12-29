@@ -3248,7 +3248,7 @@ function bindImBar(backId, backFn) {
 
 function renderReviewTab() {
   const view = $("#view");
-  const src = "review/互动练习.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261229b");
+  const src = "review/互动练习.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261229e");
   view.innerHTML =
     imBar("📋 综合复习 · U1–U6 互动练习（24 套）",
       '<button type="button" class="im-btn" id="imBack">← 退出</button>') +
@@ -3300,7 +3300,7 @@ function renderChineseTab() {
     window.scrollTo(0, 0);
     return;
   }
-  const src = iss.dir + "/index.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261229b");
+  const src = iss.dir + "/index.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261229e");
   const title = iss.emoji + ' ' + iss.name;
   view.innerHTML =
     imBar(title, '<button type="button" class="im-btn" id="imBack">← 期列表</button>') +
@@ -3777,8 +3777,8 @@ function renderLessonTab() {
     }
     const it = cfg[mode];
     const isMp4 = /\.mp4(?:\?|$)/i.test(it.file);
-    const src = isMp4 ? (it.file + "?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261229b"))
-                      : (it.file + "?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261229b"));
+    const src = isMp4 ? (it.file + "?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261229e"))
+                      : (it.file + "?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261229e"));
     const media = isMp4
       ? '<div class="rv-wrap rv-video"><video id="lessonMedia" class="rv-video-el" src="' + src +
         '" controls playsinline preload="metadata"></video></div>'
@@ -4523,6 +4523,8 @@ function showScanModal(msg) {
 function closeScanModal() { $("#scanModal").classList.add("hidden"); }
 function handleUploadText(text, name) {
   if (!text || !text.trim()) { toast("文件是空的哦"); return; }
+  const dup = builtinUnitOfTitle(name || "");
+  if (dup) { toast("「" + dup.toUpperCase() + "」已内置（含视频、课件与全套练习），请直接从顶部选课器学习"); return; }
   if (text.length > 200000) text = text.slice(0, 200000);
   const model = buildCustom(text, name || "我的课文");
   saveJSON(K_CUSTOM, { title: model.title, rawText: text, meanings: {}, createdAt: model.id });
@@ -4563,6 +4565,40 @@ function renderTabs() {
   const cur = $('.tab[data-tab="' + S.tab + '"]');
   $all(".tab").forEach(function (x) { x.classList.remove("active"); });
   if (cur) cur.classList.add("active");
+}
+
+/* ---- 与内置单元重复的自定义课文自动去重 ----
+   用户曾在管理页上传 Unit 2 课本，与内置 Unit 2 内容重复，选课器出现两个 Unit 2。
+   这里识别标题中的单元编号/单元名，清除重复的自定义槽位，保留功能完整的内置单元。 */
+const BUILTIN_UNIT_MATCH = [
+  { id: "unit1", re: /unit\s*1\b|what'?s on your plate|我的盘子/i },
+  { id: "unit2", re: /unit\s*2\b|a green life|绿色生活/i },
+  { id: "unit3", re: /unit\s*3\b|happy together|快乐共处/i },
+  { id: "unit4", re: /unit\s*4\b|a better me|更好的我/i },
+  { id: "unit5", re: /unit\s*5\b|look into the future|展望未来/i },
+  { id: "unit6", re: /unit\s*6\b|enjoy the festivals|欢度节日/i }
+];
+function builtinUnitOfTitle(title) {
+  const t = String(title || "");
+  for (let i = 0; i < BUILTIN_UNIT_MATCH.length; i++) {
+    if (BUILTIN_UNIT_MATCH[i].re.test(t)) return BUILTIN_UNIT_MATCH[i].id;
+  }
+  return null;
+}
+function dropDuplicateCustom(silent) {
+  const saved = loadJSON(K_CUSTOM, null);
+  if (!saved || !saved.rawText) return false;
+  const hit = builtinUnitOfTitle(saved.title || "");
+  if (!hit) return false;
+  saveJSON(K_CUSTOM, null);
+  S.custom = null; S.customCache = null;
+  S.unit = hit;
+  const cfg = loadJSON(K_SETTINGS, {}); cfg.unit = hit;
+  saveJSON(K_SETTINGS, cfg);
+  if (!silent) {
+    try { toast("已清除与内置 " + hit.toUpperCase() + " 重复的自定义课文，保留内置课程"); } catch (e) { }
+  }
+  return true;
 }
 
 function refreshLessonSel() {
@@ -4936,6 +4972,12 @@ function adminActivate() {
       /* 句子级音频索引跟着一起存，刷新后可恢复 */
       lineAudio: m.lineAudio || {}
     };
+    const dupUnit = builtinUnitOfTitle(ADMIN.title || m.title || "");
+    if (dupUnit) {
+      adminLog("⚠️ 「" + dupUnit.toUpperCase() + "」已内置（含视频、课件与全套练习），不再重复装载自定义课文。", "warn");
+      toast("该单元已内置，无需重复上传");
+      return;
+    }
     saveJSON(K_CUSTOM, rec);
     S.custom = m;
     S.customCache = m;
@@ -7161,7 +7203,8 @@ function initApp() {
   loadWrong();
   initSRS();
   TTS.init();
-  /* 恢复上次自定义课文 */
+  /* 先清除与内置单元重复的自定义课文（如「我的课本 Unit 2」），再恢复其余自定义课文 */
+  dropDuplicateCustom(true);
   const saved = loadJSON(K_CUSTOM, null);
   if (saved && saved.rawText) {
     try {
