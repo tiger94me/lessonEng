@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🌈 五年级语文 · 月是故乡明</title>
+<style>
+:root{--ink:#3b2f2f;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+ background:linear-gradient(180deg,#fff4d6,#ffe8f0 50%,#e6f7ff);min-height:100vh;color:var(--ink);overflow-x:hidden;}
+.bubble{position:fixed;border-radius:50%;opacity:.35;pointer-events:none;animation:float 9s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-28px) rotate(12deg)}}
+.sun{position:fixed;top:-40px;right:-40px;width:220px;height:220px;border-radius:50%;
+ background:radial-gradient(circle,#ffe680,#ffd166 60%,transparent 72%);opacity:.6;animation:pulse 5s ease-in-out infinite;}
+@keyframes pulse{50%{transform:scale(1.08)}}
+header{text-align:center;padding:46px 20px 22px;position:relative;z-index:2;}
+h1{font-size:clamp(28px,5vw,48px);color:#ff6b8a;text-shadow:2px 3px 0 #fff,4px 6px 0 #ffd166;animation:bounceIn 1s cubic-bezier(.68,-.55,.27,1.55);}
+@keyframes bounceIn{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.sub{margin-top:12px;font-size:16px;color:#7a6a68;}
+.badge{display:inline-block;background:#fff;border:2px dashed #ffb3c6;border-radius:99px;
+ padding:6px 16px;margin-top:14px;font-size:14px;color:#e0567a;box-shadow:0 4px 0 #ffe0e9;}
+.grid{max-width:1120px;margin:20px auto 80px;padding:0 20px;display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:22px;position:relative;z-index:2;}
+.card{position:relative;cursor:pointer;border:none;border-radius:26px;padding:24px 18px 20px;
+ background:linear-gradient(145deg,var(--c) 0%,#fffdf8 88%);text-align:left;border:2px solid rgba(255,255,255,.95);
+ box-shadow:0 10px 0 rgba(0,0,0,.08),0 18px 30px rgba(0,0,0,.1);
+ transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s;animation:rise .5s ease both;}
+.card:nth-child(n){animation-delay:calc(var(--i,0)*.03s)}
+@keyframes rise{from{opacity:.5;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card,.sun,.bubble,.sparkle{animation:none!important}}
+.card:hover{transform:translateY(-10px) rotate(-1.5deg);box-shadow:0 18px 0 rgba(0,0,0,.08),0 26px 40px rgba(0,0,0,.15);}
+.card:active{transform:translateY(-2px) scale(.97);}
+.card-emoji{font-size:44px;line-height:1;filter:drop-shadow(2px 3px 0 rgba(255,255,255,.8));}
+.card-num{font-size:12px;font-weight:700;color:#fff;background:rgba(120,70,90,.55);display:inline-block;padding:3px 10px;border-radius:99px;margin:14px 0 8px;}
+.card-title{font-size:16px;font-weight:800;line-height:1.4;color:#3b2f2f;min-height:2.8em;text-wrap:balance;}
+.card-foot{font-size:12.5px;font-weight:600;color:#5b4a4a;margin-top:14px;}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#fff5e6}::-webkit-scrollbar-thumb{background:#ffc2d6;border-radius:99px}
+.sparkle{position:absolute;top:14px;right:16px;font-size:20px;color:#fff;animation:twinkle 2s infinite;}
+@keyframes twinkle{50%{opacity:.2;transform:scale(.6) rotate(90deg)}}
+.overlay{position:fixed;inset:0;background:rgba(40,20,40,.55);backdrop-filter:blur(6px);
+ display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.overlay.show{display:flex;animation:fade .3s;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{background:#fffdf7;border-radius:30px;max-width:860px;width:100%;max-height:92vh;overflow:auto;
+ box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(.85) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.panel-head{position:sticky;top:0;background:linear-gradient(90deg,#ffd6e5,#fff0c2,#d4f5e9);
+ padding:16px 24px;display:flex;align-items:center;gap:12px;z-index:3;border-bottom:3px dashed #ffc2d6;}
+.panel-head h2{font-size:21px;flex:1;}
+.close{cursor:pointer;border:none;background:#ff6b8a;color:#fff;font-size:20px;font-weight:700;width:40px;height:40px;border-radius:50%;box-shadow:0 4px 0 #d94e6c;}
+.btn{cursor:pointer;border:none;border-radius:99px;padding:9px 16px;font-size:14px;font-weight:700;
+ background:#ffe3ec;color:#d94e6c;box-shadow:0 4px 0 #ffc2d6;transition:.15s;}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.blue{background:#e0f2ff;color:#2b7ab8;box-shadow:0 4px 0 #b3dfff;}
+.panel-body{padding:20px 30px 34px;}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+audio{width:100%;margin:4px 0 20px;}
+.article{font-size:17px;line-height:1.95;}
+.article p{margin:0 0 12px;text-indent:2em;}
+.article p:first-child{text-indent:0;}
+figure{margin:18px auto;text-align:center;background:#fff;border:3px solid #ffe0e9;border-radius:20px;
+ padding:10px 10px 8px;box-shadow:0 6px 18px rgba(0,0,0,.08);animation:rise .5s;max-width:460px;}
+figure img{max-width:100%;border-radius:12px;cursor:zoom-in;display:block;margin:auto;transition:transform .3s;}
+figure img:hover{transform:scale(1.03);}
+figcaption{font-size:13px;color:#a06b7c;margin-top:8px;font-weight:700;}
+.nav{display:flex;justify-content:space-between;margin-top:24px;gap:12px;}
+footer{text-align:center;color:#9b8b89;font-size:13px;padding:20px;}
+</style></head><body>
+<div class="sun"></div>
+<div class="bubble" style="width:70px;height:70px;background:#ffb3c6;top:12%;left:6%"></div>
+<div class="bubble" style="width:46px;height:46px;background:#a0e7ff;top:28%;right:9%;animation-delay:2s"></div>
+<div class="bubble" style="width:90px;height:90px;background:#c7f0bd;bottom:10%;left:4%;animation-delay:4s"></div>
+<header><h1>🌈 五年级语文 · 第 03 期 月是故乡明</h1>
+<div class="sub">第一单元 · 月是故乡明（季羡林）同步拓展 &amp; 趣味阅读</div>
+<div class="badge">✨ 点开卡片，看全篇、听朗读、看原版插图 ✨</div></header>
+<main class="grid">
+        <button class="card" data-id="1" style="--c:#FF9A9E">
+      <div class="card-emoji">📚</div>
+      <div class="card-num">第 01 篇</div>
+      <div class="card-title">季羡林：一个自由自在身</div>
+      <div class="card-foot">📖 第 1 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="2" style="--c:#FECFEF">
+      <div class="card-emoji">📔</div>
+      <div class="card-num">第 02 篇</div>
+      <div class="card-title">季羡林的“清华日记”</div>
+      <div class="card-foot">📖 第 1 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="3" style="--c:#A18CD1">
+      <div class="card-emoji">🌕</div>
+      <div class="card-num">第 03 篇</div>
+      <div class="card-title">地球会地震，月球也会“月震”</div>
+      <div class="card-foot">📖 第 2 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="4" style="--c:#84FAB0">
+      <div class="card-emoji">🌙</div>
+      <div class="card-num">第 04 篇</div>
+      <div class="card-title">月亮的秘密，原来古人早就知道了</div>
+      <div class="card-foot">📖 第 2 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="5" style="--c:#8FD3F4">
+      <div class="card-emoji">🔭</div>
+      <div class="card-num">第 05 篇</div>
+      <div class="card-title">哇！月亮超级大</div>
+      <div class="card-foot">📖 第 2 版 · 🖼️ 0张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="6" style="--c:#FBC2EB">
+      <div class="card-emoji">🏞️</div>
+      <div class="card-num">第 06 篇</div>
+      <div class="card-title">苏轼竟是西湖“工程师”</div>
+      <div class="card-foot">📖 第 3 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="7" style="--c:#FDCB82">
+      <div class="card-emoji">🦗</div>
+      <div class="card-num">第 07 篇</div>
+      <div class="card-title">知了为什么主动落在篝火里？</div>
+      <div class="card-foot">📖 第 3 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="8" style="--c:#A0E6C8">
+      <div class="card-emoji">⛲</div>
+      <div class="card-num">第 08 篇</div>
+      <div class="card-title">泉城济南：一城山色半城湖</div>
+      <div class="card-foot">📖 第 4 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="9" style="--c:#F9D423">
+      <div class="card-emoji">🏛️</div>
+      <div class="card-num">第 09 篇</div>
+      <div class="card-title">从“燕园”到“北大”</div>
+      <div class="card-foot">📖 第 4 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="10" style="--c:#C2E9FB">
+      <div class="card-emoji">🌝</div>
+      <div class="card-num">第 10 篇</div>
+      <div class="card-title">为什么“十五的月亮十六圆”</div>
+      <div class="card-foot">📖 第 4 版 · 🖼️ 0张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="11" style="--c:#FFDAC1">
+      <div class="card-emoji">🏔️</div>
+      <div class="card-num">第 11 篇</div>
+      <div class="card-title">这些赏月胜地，竟然这么美！</div>
+      <div class="card-foot">📖 第 5 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="12" style="--c:#D4FC79">
+      <div class="card-emoji">🌛</div>
+      <div class="card-num">第 12 篇</div>
+      <div class="card-title">嫦娥vs常羲，谁才是“月亮女神”？</div>
+      <div class="card-foot">📖 第 5 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="13" style="--c:#E0C3FC">
+      <div class="card-emoji">📖</div>
+      <div class="card-num">第 13 篇</div>
+      <div class="card-title">跟着古人去赏月！</div>
+      <div class="card-foot">📖 第 6 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="14" style="--c:#FDCB82">
+      <div class="card-emoji">🪶</div>
+      <div class="card-num">第 14 篇</div>
+      <div class="card-title">除了月亮，古人还有哪些思乡意象？</div>
+      <div class="card-foot">📖 第 6 版 · 🖼️ 0张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="15" style="--c:#B2FEFA">
+      <div class="card-emoji">🏡</div>
+      <div class="card-num">第 15 篇</div>
+      <div class="card-title">离乡为什么要“背井”？</div>
+      <div class="card-foot">📖 第 7 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="16" style="--c:#F6D365">
+      <div class="card-emoji">🌌</div>
+      <div class="card-num">第 16 篇</div>
+      <div class="card-title">月出于东山之上，徘徊于斗牛之间</div>
+      <div class="card-foot">📖 第 7 版 · 🖼️ 0张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="17" style="--c:#A1C4FD">
+      <div class="card-emoji">💌</div>
+      <div class="card-num">第 17 篇</div>
+      <div class="card-title">乡愁</div>
+      <div class="card-foot">📖 第 8 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="18" style="--c:#FFAFBD">
+      <div class="card-emoji">🎨</div>
+      <div class="card-num">第 18 篇</div>
+      <div class="card-title">月亮与六便士：理想还是面包？</div>
+      <div class="card-foot">📖 第 8 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button></main>
+<div class="overlay" id="ov" onclick="if(event.target===this)closePanel()">
+<div class="panel" id="panel">
+ <div class="panel-head"><span id="pemoji" style="font-size:30px"></span><h2 id="ptitle"></h2>
+  <button class="btn blue" id="btnImg">🗞️ 整版原图</button><button class="close" onclick="closePanel()">×</button></div>
+ <div class="panel-body"><div class="toolbar"><span class="badge" id="ppage" style="margin:0"></span>
+  <span class="badge" style="margin:0;background:#e8f9e8;color:#3c8a4a;border-color:#a9dfa9">🎧 点播放听朗读</span></div>
+  <audio id="paudio" controls preload="none"></audio>
+  <div class="article" id="ptext"></div>
+  <div class="nav"><button class="btn" id="prev">⬅️ 上一篇</button><button class="btn" id="next">下一篇 ➡️</button></div>
+ </div></div></div>
+<footer>📚 五年级语文第03期 · 月是故乡明 · 18 篇文章 · 原版插图穿插 · 逐篇朗读音频</footer>
+<script>
+const DATA=[{"id": 1, "title": "季羡林：一个自由自在身", "emoji": "📚", "page": 1, "audio": "audio/01.mp3", "image_full": "images/page1.jpg", "parts": [{"t": "p", "v": "本篇课文的作者是我国著名的语言学家、文学家、教育家、国学大师季羡林。季羡林曾在清华求学，又在北大度过了四十多年的教育生涯。"}, {"t": "p", "v": "1911年夏天，季羡林出生在山东省临清市的一个小村庄。6岁时，他被望“侄”成龙的叔父接到济南上学，开始了漫长而艰辛的求学之路。"}, {"t": "p", "v": "幼时的季羡林很贪玩，上课很少听讲，不是在课本上画小人，就是看窗外的花草和鸟儿。下了学，季羡林更“疯”了，一有机会就和小伙伴们飞奔到庙会，混在乌泱泱的人群中钻来钻去，看戏、听书一样也没落下。"}, {"t": "p", "v": "随着年龄的增长，季羡林渐渐收了玩心，对学习也开始有了兴趣。1930年，季羡林以优异的成绩考入清华大学西洋文学系，成了中国最高学府里的“文艺愤青”。"}, {"t": "p", "v": "那时季羡林很喜欢写日记，他在日记里“唠唠叨叨”，从教授的讲课风格，到同学的性情举止，再到令人抓狂的考试，他都挨个“吐槽”了一遍。晚年回忆起来，季羡林却深情地说：“在清华的四年生活，是我一生中最难忘、最愉快的四年。”"}, {"t": "p", "v": "后来，季羡林到了北大教书。在燕园这片土地上，季羡林取得了文学领域的斐然成绩，人们给了他“国学大师”“国宝”“学界泰斗”的桂冠，他却一个劲儿地想摘下来——“三顶桂冠一摘，还了我一个自由自在身”。"}, {"t": "p", "v": "从某些方面来看，季羡林确实不像一位“大师”。他和家人一直住在北大宿舍，家中的桌椅板凳、箱笼橱柜基本都上了岁数，除了这些，最显眼的就是随处可见的书。"}, {"t": "p", "v": "就是这样一位朴素的甚至有点寒酸的老人，却唯独对学子、对教育事业慷慨大方，出手“阔气”。2001年，季羡林将自己所藏的图书、手稿、字画无偿捐赠给北京大学图书馆，其中不乏齐白石等艺术大师的作品，甚至还有苏东坡的《御书颂》，总价值不可估量。2008年，季羡林向四川地震灾区捐款20万元，用于重建校舍。"}, {"t": "p", "v": "“言有物，行有格，贫贱不移，宠辱不惊。”把该推辞的都推辞了，该守住的也都守住了。2009年7月，季羡林先生与世长辞。"}, {"t": "p", "v": "吐火罗文：远看是文字，近看是“天书”。吐火罗语是印欧语系的一支，其文字对常人来说无异于“天书”。这样冷门的语言文字，季羡林却对它情有独钟，是世界上仅有的几位精通吐火罗文的学者之一。"}, {"t": "p", "v": "他不仅耗费数十年心血，用吐火罗文破译了敦煌残卷，还发表了多篇与此相关的研究论文，让这种古老的语言重新焕发了生机。"}, {"t": "img", "v": "p1_ill1", "cap": "原版插图"}, {"t": "img", "v": "p1_ill2", "cap": "原版插图"}]}, {"id": 2, "title": "季羡林的“清华日记”", "emoji": "📔", "page": 1, "audio": "audio/02.mp3", "image_full": "images/page1.jpg", "parts": [{"t": "p", "v": "（1933年4月12日）听说早晨吴可读因为上课人太少，要礼拜五考Madame Bovary（《包法利夫人》），大惊，因为我只看了二十页，于是拼命看——头也晕，眼也痛，但也得看，不然看不完。"}, {"t": "p", "v": "（1933年5月24日）教授提了皮包，昂昂然上讲台，然而不到一分钟，又淡淡然走回来，因为没人，真是滑天下之大稽。"}, {"t": "img", "v": "p1_ill3", "cap": "原版插图"}, {"t": "img", "v": "p1_ill4", "cap": "原版插图"}]}, {"id": 3, "title": "地球会地震，月球也会“月震”", "emoji": "🌕", "page": 2, "audio": "audio/03.mp3", "image_full": "images/page2.jpg", "parts": [{"t": "p", "v": "在月球上发生的类似地震的震动，叫作月震。自1969年起，相继在月球着陆的几艘飞船在月球的不同位置设置了监测月震的仪器。据统计，1969—1977年间，这些月震仪一共监测到了10000多次月震活动。"}, {"t": "p", "v": "到月球一定要穿鞋套！月球表面的大气层十分稀薄，几乎没有空气对流。没有风的侵蚀，如果你在月球上留下一个脚印，可能几百年后依然清晰可见。"}, {"t": "p", "v": "月球正在离我们远去。月球目前正在以每年约3.8厘米的速度逐渐远离地球。月球的逐渐远去影响了地球的自转速度，使地球的自转速度变慢。数据显示，地球形成之初，与月球的间距仅为2万千米左右，现在二者的间距已经扩大到约38万千米。随着时间的推移，二者之间的距离会越来越远。"}, {"t": "img", "v": "p2_ill1", "cap": "原版插图"}, {"t": "img", "v": "p2_ill2", "cap": "原版插图"}]}, {"id": 4, "title": "月亮的秘密，原来古人早就知道了", "emoji": "🌙", "page": 2, "audio": "audio/04.mp3", "image_full": "images/page2.jpg", "parts": [{"t": "p", "v": "唐代小说《酉阳杂俎（zǔ）·天咫》中就记载过这样一个奇幻的故事。深山老林，必有奇遇。大唐太和年间，郑仁本和王秀才结伴游览嵩山，十分不幸地迷路了。天色将晚，他俩正发愁，忽然听到草丛中传来鼾声，二人循声找去，发现树林中躺着一个身穿白衣的男子，头下枕着个包袱正呼呼大睡。"}, {"t": "p", "v": "二人叫醒白衣男子，想向他问路，白衣男子翻了个身，倒头接着睡。二人再三呼唤，白衣男子才懒洋洋地睁开眼睛，答应带他们下山。"}, {"t": "p", "v": "途中，二人问白衣男子从哪里来，他笑笑不答，转而说道：“你们知道吗，月亮其实是七种宝物合成的，看起来像个大丸子。月亮上的阴影，就是太阳照耀它的凸起处造成的，常有八万两千户修理工修凿月亮，我就是其中之一。”"}, {"t": "p", "v": "“月亮修理工”or“神秘外星人”。白衣男子看似荒诞不经的话，却透露了许多现代科学才发现的事情。比如，他知道月亮其实是靠太阳发光的；他说月亮如“丸”而不是盘，说明他知道月亮是一个球体；他还知道月亮表面并不光滑，是凹凸不平的……"}, {"t": "p", "v": "从月亮上看地球。最让人震惊的是，现代科学对月亮进行分析得知，月亮上已知存在的元素的确有7种，分别是氧、硅、镁、铁、钙、铝、钛。不过，白衣男子口中的“七宝”应该是佛经的说法，指的是金、银、琉璃、玛瑙、砗磲（chē qú）、珊瑚和琥珀。"}, {"t": "img", "v": "p2_ill3", "cap": "原版插图"}, {"t": "img", "v": "p2_ill4", "cap": "原版插图"}]}, {"id": 5, "title": "哇！月亮超级大", "emoji": "🔭", "page": 2, "audio": "audio/05.mp3", "image_full": "images/page2.jpg", "parts": [{"t": "p", "v": "课文中说：“每逢望夜，一轮当空。”“望夜”可不是望着夜空的意思，而是指满月的夜晚，总在农历每月十五日前后。每当满月的时候，月亮就会又大又圆，假如遇到超级月亮，那就更幸运啦！"}, {"t": "p", "v": "虽然理论上讲，我们每个月看到的满月应该是一样大的，但实际上，月亮绕地球运行的轨道并非是完美的圆形，而是椭圆形，因此月亮与地球之间的距离会不断变化。如果出现满月的同时，月亮恰好运行到其轨道上距离地球最近的位置（即近地点），那么此时看到的月亮看起来会更大、更明亮，这就是“超级月亮”。"}, {"t": "p", "v": "“超级月亮”出现的时间并不是固定的，每年会出现3~4次。现代天文观测已经可以提前预报超级月亮出现的时间，同学们有兴趣的话可以搬好小板凳，亲自感受一下“超级月亮”带来的震撼。"}, {"t": "p", "v": "超级小月亮与超级月亮的视觉大小对比：超级小月亮是月亮沿着轨道运行到远地点附近并恰好是满月时的月亮。"}]}, {"id": 6, "title": "苏轼竟是西湖“工程师”", "emoji": "🏞️", "page": 3, "audio": "audio/06.mp3", "image_full": "images/page3.jpg", "parts": [{"t": "p", "v": "课文中提到了杭州西湖的著名景观“三潭印月”，同学们知道吗，我们今天能看到如此秀美的西湖，还多亏了苏轼这位“工程师”呢！"}, {"t": "p", "v": "相传苏轼第一次任职杭州时，西湖还是风光秀丽，景色宜人的。闲暇时，他常去游览，还写下了许多赞美西湖的名篇，其中就包括那两句著名的诗“欲把西湖比西子，淡妆浓抹总相宜”。"}, {"t": "p", "v": "十几年后，苏轼再到杭州做官时，西湖却已是另一番景象——湖泥淤塞，野草蔓延，不见昔日秀美之色。"}, {"t": "p", "v": "苏轼深感惋惜，再加上对当地生态环境建设的考虑，他决定疏浚（jùn）西湖，清理淤泥。疏浚过程中，苏轼命人用清出的淤泥在湖中修建了一条长堤，方便行人过湖，就是现在的“苏堤”。"}, {"t": "p", "v": "苏堤从北到南贯穿了整个西湖，将湖水分成了内外两部分，不仅改善了交通条件，也大大提升了西湖的景观价值。"}, {"t": "p", "v": "为避免西湖再度淤积，苏轼还命人在湖水深处立了三座镂空石塔，以三塔为界，告知百姓不得再侵占西湖更多水域用以种植。后来三塔曾被废毁，明代有人仿照苏轼所立的三塔重建了三座葫芦形的小石塔。建成后，三塔与小瀛（yíng）洲岛相辅相成，逐渐演变为如今的“三潭印月”景观。"}, {"t": "p", "v": "如何同时看到33个“月亮”？杭州西湖的三座石塔上各有5个镂空小圆洞，中秋圆月高悬时，在塔内点燃灯烛，在洞口糊上桃花纸，烛光从圆洞里透出，远看就像月亮一样。每座塔里都有5个“小月亮”，三座塔就是15个，加上它们在水里的倒影，就是30个。此外还有3个月亮，一个是天上的真月亮，一个是水里倒映的大月亮，最后一个是你心里的明月，加起来刚好33个！"}, {"t": "p", "v": "西湖十景有什么？西湖十景指杭州西湖及其周边最具代表性的十个景点，最初是由南宋的文人评选出来的，后来逐渐融合为西湖美景与文化的一部分。它们分别是苏堤春晓、曲院风荷、平湖秋月、断桥残雪、柳浪闻莺、花港观鱼、雷峰夕照、双峰插云、三潭印月和南屏晚钟。"}, {"t": "img", "v": "p3_ill1", "cap": "原版插图"}, {"t": "img", "v": "p3_ill2", "cap": "原版插图"}]}, {"id": 7, "title": "知了为什么主动落在篝火里？", "emoji": "🦗", "page": 3, "audio": "audio/07.mp3", "image_full": "images/page3.jpg", "parts": [{"t": "p", "v": "同学们应该都知道“飞蛾扑火”这个成语吧！夏天夜晚的路灯下，经常会有飞蛾聚集在一起，锲而不舍地往灯上撞，就像文中那些乖乖落在篝火里的知了一样，结着团自寻死路，拦都拦不住。这是为什么呢？"}, {"t": "p", "v": "其实，这是由这类昆虫的生理习性决定的。很多昆虫都是夜行性动物，它们习惯了在漆黑的夜里借月光和星光辨别方向，而这些光线本等同于平行光束。飞虫们只需要以其中一束光线为参照物，始终与参照物保持固定的夹角，就能直线飞到它想去的任何地方。"}, {"t": "p", "v": "但问题就出在，夜里可不仅仅有月亮和星星，还有篝火、路灯这样的人造光源。人造光源近在眼前，光线向四面八方散射，飞虫们无法与每一束光都保持固定的夹角。这样的它们看起来好像变成了无头苍蝇，朝着人造光源乱飞。如果碰见的是路灯，顶多是把自己撞晕，但若是碰见高温光源，或是干脆碰见火，那这些小虫子们就要遭喽！"}, {"t": "img", "v": "p3_ill3", "cap": "原版插图"}]}, {"id": 8, "title": "泉城济南：一城山色半城湖", "emoji": "⛲", "page": 4, "audio": "audio/08.mp3", "image_full": "images/page4.jpg", "parts": [{"t": "p", "v": "千佛山：佛韵仙山。千佛山与趵突泉、大明湖并称为“济南三大名胜”，因山崖上刻有数千座佛像而称千佛山。山体峰峦起伏，林木森森，不仅有着迷人的水上风采，也有原始阔叶林等生态景观，还有很多引人入胜的历史古迹。"}, {"t": "p", "v": "大明湖：泉城瑰宝。大明湖是一座天然湖泊，由众多泉水汇流而成，风景秀丽，水色澄碧。古往今来，大明湖以其绝美的景致，激发了无数文人墨客的灵感。最为大明湖痴狂的，当数北宋文学家曾巩了，他曾为大明湖写下数十篇诗词文赋，可见爱得深沉。"}, {"t": "p", "v": "趵突泉：乾隆皇帝也点赞。趵突泉是济南七十二名泉之冠，被乾隆皇帝册封为“天下第一泉”。在北宋以前，它并不叫作“趵突泉”，而有着很多名字，比如泺（luò）水、娥英水等。至于“趵突泉”这一名字的由来，还得感谢曾巩。"}, {"t": "p", "v": "“趵”意为跳跃，“突”是突出喷涌的样子。“趵突”二字传神地表现了泉水日夜喷涌跳跃而出的动态美。"}, {"t": "img", "v": "p4_ill1", "cap": "原版插图"}, {"t": "img", "v": "p4_ill2", "cap": "原版插图"}]}, {"id": 9, "title": "从“燕园”到“北大”", "emoji": "🏛️", "page": 4, "audio": "audio/09.mp3", "image_full": "images/page4.jpg", "parts": [{"t": "p", "v": "课文中说：“我现在年事已高，住的朗润园是燕园胜地。”同学们知道北京大学的校园为什么又叫“燕园”吗？"}, {"t": "p", "v": "博雅塔其实是座水塔。当时海淀区还无法供应自来水，学校就在未名湖东南处挖了一口水井。水井挖完后，还需要一座水塔来蓄水、送水，为了与校园整体环境相协调，校方决定把水塔设计成宝塔形状。"}, {"t": "p", "v": "北京在历史上曾经叫作燕京，但北京大学与燕京大学是两所完全不同的高校。北京大学创办于1898年，前身是京师大学堂，是中国第一所国立大学，也是中国近代史上第一所国立综合性大学。而燕京大学创办于1919年，由几所教会大学合并而成，创始人为司徒雷登。"}, {"t": "p", "v": "燕园这个地方，原本是燕京大学的校园。这座园林的前身是明代书画家米万钟的勺园（又称米园），园内亭台错落，古树参天，建在这里的燕京大学也曾是中国最美的大学之一。"}, {"t": "p", "v": "1952年，全国高等院校进行了院系调整，燕京大学被一分为八，从此退出了历史的舞台，其中文学院、理学院连同校园一起被并入北京大学。于是，北京大学从内城旧址“红楼”迁到了燕园，虽然进行了扩建，但燕园仍是北大校园的主体部分，所以“燕园”之名也就随之延续了下来，成了北京大学校园的昵称。"}, {"t": "p", "v": "时至今日，北京大学校园里依然能找寻到燕京大学的影子，比如，未名湖曾是燕京大学校内的人工湖，湖畔的博雅塔也是燕京大学的经典建筑之一。"}, {"t": "img", "v": "p4_ill3", "cap": "原版插图"}, {"t": "img", "v": "p4_ill4", "cap": "原版插图"}]}, {"id": 10, "title": "为什么“十五的月亮十六圆”", "emoji": "🌝", "page": 4, "audio": "audio/10.mp3", "image_full": "images/page4.jpg", "parts": [{"t": "p", "v": "月亮有各种不同的姿态，我们常说“十五的月亮十六圆”，你是否认真观察过，月亮真的是十六才圆吗？这又是为什么呢？"}, {"t": "p", "v": "天文研究发现，月相变化周期大约为29.53天，约等于30天。在这个周期内，月亮会经历从新月到满月再到新月的完整循环，所以从理论上来说，最大、最圆的月亮应该出现在农历十五这天，但实际情况不一定。"}, {"t": "p", "v": "这是因为月亮绕地球公转时，会受其他天体引力以及自身运动轨道改变等诸多因素的影响，公转的速度并不恒定。正常情况下，月亮从“新月”走到“满月”恰好是半个周期，也就是在第15天的时候达到满月，可如果在满月之前，月球在轨道上运行的速度较慢，那么从新月到满月就需要16～17天，所以就出现了“十五的月亮十六圆”，甚至是“十七圆”的现象。"}, {"t": "p", "v": "月亮盈亏圆缺变化而出现的各种形象，称为月相。月相共8种，分别是新月（朔月）、上蛾眉月、上弦月、盈凸月、满月（望月）、亏凸月、下弦月、下蛾眉月（残月）。"}]}, {"id": 11, "title": "这些赏月胜地，竟然这么美！", "emoji": "🏔️", "page": 5, "audio": "audio/11.mp3", "image_full": "images/page5.jpg", "parts": [{"t": "p", "v": "黄山·松海明月。黄山奇石万千，其中最著名的要数“猴子观海”。一块形如猴子的巨石长久地蹲坐在狮子峰附近的悬崖边上，仿佛凝视着远方的云海，栩栩如生，让人不得不感叹大自然的鬼斧神工。温泉也是黄山的一大特色，相传轩辕黄帝曾在此沐浴后得以成仙。"}, {"t": "p", "v": "夜晚登上莲花峰或光明顶，极目远眺，群山连绵起伏如波涛涌动，一轮皎洁的明月高悬于松林之上，像是镶嵌在绿色海洋中的明珠。"}, {"t": "p", "v": "卢沟桥·卢沟晓月。北京西南郊，永定河上，一座拥有800多年历史的古桥静静立在这里。1937年7月7日，“七七事变”在这里爆发，枪声打破了卢沟桥的宁静，也唤起了全中国人民抵抗外敌的决心。"}, {"t": "p", "v": "卢沟桥不仅是建筑艺术的瑰宝，更是一位饱经风霜的历史见证者。站在桥头向东望去，一轮红日从东方地平线上缓缓升起，半轮弯月还悬挂在西边的天空，这种日月同辉的绝美画面，让人深切感受到时光流转的魅力。"}, {"t": "p", "v": "象鼻山·漓江秋月。相传在很久以前，玉帝巡游路过桂林，仪仗队中的一头神象病倒在路边，被当地人搭救。为报救命之恩，神象留下来帮助这里的人们疏通河道、耕种灌溉。玉帝知道后大怒，施展法术将神象化作了一座石山，永远留在了漓江边。"}, {"t": "p", "v": "象鼻山是桂林喀斯特地貌的代表，“象鼻”和“象腿”之间的圆洞叫水月洞，是江水万年冲击的杰作。待夜幕降临，银白色的月光洒满漓江江面，温柔的巨象也在此酣眠。"}, {"t": "p", "v": "鸣沙山·泉光月色。鸣沙山是一片绵延不绝的金色沙丘，沿着沙丘滑下时，脚下的细沙会发出类似乐器演奏的声音，这就是“鸣沙”。从科学上讲，这是因为沙子在摩擦或碰撞时产生了振动声波。但在古老的传说中，曾有无数戍边将士埋骨于此，那些“鸣沙”之音，是他们的魂魄在诉说对故国和亲人的思念。"}, {"t": "p", "v": "在鸣沙山的怀抱之中，有一湾形如新月的泉水——月牙泉。它宛如一颗镶嵌在金色沙漠中的蓝宝石，清澈见底，四季不涸。"}, {"t": "img", "v": "p5_ill1", "cap": "原版插图"}, {"t": "img", "v": "p5_ill2", "cap": "原版插图"}]}, {"id": 12, "title": "嫦娥vs常羲，谁才是“月亮女神”？", "emoji": "🌛", "page": 5, "audio": "audio/12.mp3", "image_full": "images/page5.jpg", "parts": [{"t": "p", "v": "提到“月亮女神”，很多人都会想到嫦娥，但根据《山海经·大荒西经》的记载，月亮女神另有其人。"}, {"t": "p", "v": "“有女子方浴月。帝俊妻常羲，生月十有二，此始浴之。”帝俊的妻子常羲生了十二个月亮，每月都给月亮们洗澡。她还安排十二个月亮在晚上值班，每人一月，轮一遍刚好是一年。"}, {"t": "p", "v": "通过故事的细节不难发现，嫦娥多和“奔月”有关，而非月亮的创造者或管理者。而常羲是上古天帝的妻子，不仅生育了月亮，还制定了时历，她才是真正的“月亮女神”。"}, {"t": "p", "v": "月球是如何诞生的？“同源说”认为，月球和地球是“哥俩好”的亲兄弟，都是从宇宙“娘胎”中出生的。“捕获说”认为，月球是偶然间经过地球，被地球的引力捕获，然后才开始环绕地球运动。"}, {"t": "p", "v": "不过这两种学说都已经被否定了，反而是“撞击说”更令人信服。科学家发现，月球表面物质的成分和地球地幔（màn）的成分十分近似，由此设想：在太阳系形成之初，一个质量约为地球十分之一的天体撞击了地球。地球的大量碎片四处散落，又因地球引力的作用聚集在地球周围，最终形成了月球。"}, {"t": "img", "v": "p5_ill3", "cap": "原版插图"}, {"t": "img", "v": "p5_ill4", "cap": "原版插图"}]}, {"id": 13, "title": "跟着古人去赏月！", "emoji": "📖", "page": 6, "audio": "audio/13.mp3", "image_full": "images/page6.jpg", "parts": [{"t": "p", "v": "甘肃·玉门关。李白《关山月》：明月出天山，苍茫云海间。长风几万里，吹度玉门关。"}, {"t": "p", "v": "我们常说“月出东山”，而天山在西边，那不是月落的地方吗？原来，边关将士戍守在天山之西，回首东望，才看到明月从天山上升起。"}, {"t": "p", "v": "扬州·二十四桥。杜牧《寄扬州韩绰判官》：青山隐隐水迢迢，秋尽江南草未凋。二十四桥明月夜，玉人何处教吹箫。"}, {"t": "p", "v": "二十四桥沐浴在明月的清辉之下，格外静谧神秘，令人心驰神往。桥影绰（chuò）约，流水潺潺，那吹箫的“玉人”也在朦胧的月夜下不见了踪影。"}, {"t": "p", "v": "四川·峨眉山。李白《峨眉山月歌》：峨眉山月半轮秋，影入平羌江水流。夜发清溪向三峡，思君不见下渝州。"}, {"t": "p", "v": "峨眉金顶，一轮明月高悬天际，月光洒在雪地上，银装素裹，宛如仙境。站在金顶之上仰望明月，仿佛能触碰到那份来自远古的禅意与宁静。"}, {"t": "img", "v": "p6_ill1", "cap": "原版插图"}, {"t": "img", "v": "p6_ill2", "cap": "原版插图"}]}, {"id": 14, "title": "除了月亮，古人还有哪些思乡意象？", "emoji": "🪶", "page": 6, "audio": "audio/14.mp3", "image_full": "images/page6.jpg", "parts": [{"t": "p", "v": "课文中，作者借“小月亮”表达自己的思乡之情。除了月亮，古人还用什么表达思乡之情？"}, {"t": "p", "v": "鸿雁。鸿雁是候鸟，它们每年秋天飞往南方，春天返回北方，故被称为“归雁”。归雁常常引起游子思乡怀亲和羁旅伤感之情，因此古人常常借归雁抒情。"}, {"t": "p", "v": "杜鹃。又叫杜宇、子规等。《华阳国志·蜀志》中说，子规鸣声凄厉，最容易勾起人们的别恨乡愁。诗人因此多以杜鹃的哀鸣来表达哀怨、凄凉或思归的情思。"}, {"t": "p", "v": "柳树。“柳”与“留”字谐音，经常暗喻离别，且柳树多种于檐前屋后，所以常被当作故乡的象征。古人常用柳树来表达远离故园的离愁别绪，以及对远方亲人、好友的思念之情。"}, {"t": "p", "v": "小船。古代文人或为生计，或为科举，或被放逐，背井离乡，天涯漂泊，充满无尽的羁旅乡愁。一叶扁舟，既是游子漂泊的凭靠，也是其羁旅之愁的寄托。"}, {"t": "p", "v": "江水。每当游子客居异乡，远离故土，思乡之情自然而生。在古代的诗人们看来，无论与故乡相隔多远，只要有同样的明月和同样的江水，心就能和故乡紧紧相连。"}, {"t": "p", "v": "《次北固山下》[唐]王湾：客路青山外，行舟绿水前。潮平两岸阔，风正一帆悬。海日生残夜，江春入旧年。乡书何处达？归雁洛阳边。"}, {"t": "p", "v": "《宣城见杜鹃花》[唐]李白：蜀国曾闻子规鸟，宣城还见杜鹃花。一叫一回肠一断，三春三月忆三巴。"}, {"t": "p", "v": "《春夜洛城闻笛》[唐]李白：谁家玉笛暗飞声，散入春风满洛城。此夜曲中闻折柳，何人不起故园情。"}, {"t": "p", "v": "《宿建德江》[唐]孟浩然：移舟泊烟渚（zhǔ），日暮客愁新。野旷天低树，江清月近人。"}, {"t": "p", "v": "《渡荆门送别》[唐]李白：渡远荆门外，来从楚国游。山随平野尽，江入大荒流。月下飞天镜，云生结海楼。仍怜故乡水，万里送行舟。"}]}, {"id": 15, "title": "离乡为什么要“背井”？", "emoji": "🏡", "page": 7, "audio": "audio/15.mp3", "image_full": "images/page7.jpg", "parts": [{"t": "p", "v": "课文中说：“我在故乡只待了六年，以后就离乡背井，漂泊天涯。”人们到外地闯荡或者求学，常说自己“离乡背井”，同学们有没有觉得奇怪，离乡为什么要“背井”？为啥不背点儿别的东西？"}, {"t": "p", "v": "“离乡背井”是一个成语。如果简单从字面理解，有的同学可能会感到疑惑：离开家乡就离开家乡呗，为啥还要背着水井走呢？其实并非此意。"}, {"t": "p", "v": "“背”作为名词时，读bèi，指后背、脊背，也指东西的反面或后面，可以引申为朝着相反方向，还有抛弃、离开的意思。所以，“背井离乡”不是背（bèi）着井出走，而是“离开”井出走。"}, {"t": "p", "v": "一个疑惑解开了，另一个疑惑又来了：离乡不是应该离开“屋”或“房”吗？为什么要说是离开“井”呢？《说文解字·井部》里说：“八家一井。”原来，古代社会土地实行的是井田制，田地划分为井字形，共分九块，当中一块是公田，由种其他八块田的人一起去耕种，所以“井”其实是“田地”“土地”的意思。"}, {"t": "p", "v": "陈子昂在《谢赐冬衣表》里也说：“三军叶庆，万井相欢。”所以，古时“井”代表了人们聚居的地方，可以引申为乡里、家宅。离乡背井就是指离开故乡，漂泊在外。"}, {"t": "img", "v": "p7_ill1", "cap": "原版插图"}, {"t": "img", "v": "p7_ill2", "cap": "原版插图"}]}, {"id": 16, "title": "月出于东山之上，徘徊于斗牛之间", "emoji": "🌌", "page": 7, "audio": "audio/16.mp3", "image_full": "images/page7.jpg", "parts": [{"t": "p", "v": "课文中，作者引用了苏东坡词作中的“月出于东山之上，徘徊于斗牛之间”。你知道它出自哪篇文章吗？"}, {"t": "p", "v": "长江之畔，一个月光如水的夜晚，苏轼与朋友泛舟在赤壁的江面上。那年他被贬黄州，心中满是惆怅，却在仰望星空的那一刻，看穿了时间与命运。于是，他提笔写下千古名篇《赤壁赋》，把人世间的悲凉与豁达，永恒与善变，统统交还给浩瀚宇宙与时间洪流。"}, {"t": "p", "v": "他写月：“月出于东山之上，徘徊于斗牛之间。”用星宿的意象，构建了一幅神秘而壮美的月夜图景。他论人：“舳舻千里，旌旗蔽空，酾（shī）酒临江，横槊（shuò）赋诗，固一世之雄也，而今安在哉？”寥寥几笔勾勒出了曹操当年在赤壁之战前的豪迈气概，又笔锋一转道：无论多么强大的英雄，都逃不过命运的无常。"}, {"t": "p", "v": "他感叹：“寄蜉蝣于天地，渺沧海之一粟。”人的生命如同蜉蝣一般短暂，在浩瀚宇宙面前显得如此渺小。所以，不如对一切报以豁达之心吧。“惟江上之清风，与山间之明月”才是这个世界上最宝贵的财富，它们无须金钱购买，无须费心争夺，只要拥有一颗平和的心，便能随时享受。"}, {"t": "p", "v": "斗牛是什么？斗牛可不是西班牙的那个斗牛，而是指我国古代天文学所说的二十八星宿中的两个，即斗宿和牛宿。其中，斗宿位于北方玄武七宿之首，又称斗木獬（xiè）。牛宿位于北方玄武七宿的第二宿，又称牵牛，也就是神话故事牛郎织女中的那颗“牵牛星”。"}, {"t": "p", "v": "蜉蝣的朝生暮死。蜉蝣是一种生活在水中、成虫期极短的昆虫，其成虫寿命通常只有数小时至一天左右，少数最多能活七天，因此有“朝生暮死”的说法。"}, {"t": "p", "v": "这一特性也使得蜉蝣在古代诗歌中成了生命短暂和珍贵的象征。例如，在《诗经·曹风·蜉蝣》中，诗人以蜉蝣之羽比喻衣裳的华美，但紧接着又通过蜉蝣的短暂生命，传达出对生命无常和时光易逝的感慨。古人通过描绘蜉蝣，抒发生命渺小、时间易逝的感慨，引导人们关注自己内在的精神价值，思考生命的意义所在。"}]}, {"id": 17, "title": "乡愁", "emoji": "💌", "page": 8, "audio": "audio/17.mp3", "image_full": "images/page8.jpg", "parts": [{"t": "p", "v": "小时候，乡愁是一枚小小的邮票，我在这头，母亲在那头。"}, {"t": "p", "v": "长大后，乡愁是一张窄窄的船票，我在这头，新娘在那头。"}, {"t": "p", "v": "后来啊，乡愁是一方矮矮的坟墓，我在外头，母亲在里头。"}, {"t": "p", "v": "而现在，乡愁是一湾浅浅的海峡，我在这头，大陆在那头。"}, {"t": "p", "v": "余光中，当代著名作家、诗人、评论家及翻译家。他出生于江苏省南京市，自幼对中国传统文化有着深厚的热爱。抗战期间随家人迁往四川，后又辗转至香港，并于1950年赴台，从此与台湾文学结下了不解之缘。"}, {"t": "p", "v": "余光中的创作生涯长达半个多世纪，其作品风格多变，诗作尤以抒情见长。其中《乡愁》一诗最为人熟知，诗中表达的对故土的深切思念之情，拨动了无数海外华人的心弦。"}, {"t": "img", "v": "p8_ill1", "cap": "原版插图"}, {"t": "img", "v": "p8_ill2", "cap": "原版插图"}]}, {"id": 18, "title": "月亮与六便士：理想还是面包？", "emoji": "🎨", "page": 8, "audio": "audio/18.mp3", "image_full": "images/page8.jpg", "parts": [{"t": "p", "v": "《月亮与六便士》是英国小说家威廉·毛姆以法国后印象派画家保罗·高更为原型创作的长篇小说，成书于1919年。"}, {"t": "p", "v": "主人公查尔斯·思特里克兰德是一位事业有成的证券经纪人，四十岁那年，他却突然不辞而别，独自前往巴黎“追梦”。"}, {"t": "p", "v": "在巴黎，查尔斯的生活陷入困顿，他住着简陋的屋子，只靠简单的食物维持生存，常常连画布和颜料都买不起。但他完全不顾现实的困苦与磨难，继续全身心地投入绘画中。"}, {"t": "p", "v": "渐渐地，查尔斯的绘画才华得到了人们的认可，但他不愿意为了迎合市场而改变自己的画风。后来，查尔斯离开巴黎，来到了南太平洋塔希提岛，他终于找到了属于自己的世界。"}, {"t": "p", "v": "故事的最后，查尔斯因病去世，他嘱咐妻子将画作全部烧毁，妻子却将它们保存了下来，直到被后人发现。"}, {"t": "p", "v": "在查尔斯身上，我们看到了一个真实又复杂的灵魂——他对艺术有着热烈的感情，对家人却显得冷漠无情；他既渴望得到他人的认可，又不屑于迎合世俗的眼光；他对自己的画作倾注了全部心血，却要在离世之后将它们付之一炬。这种矛盾的性格，让查尔斯成了一个立体又鲜活的人。"}, {"t": "p", "v": "月亮代表着崇高的理想，是我们内心深处最渴望的东西；而六便士代表了现实生活的琐碎和卑微，是我们赖以生存的东西。《月亮与六便士》恰如一面镜子，映照出了每个人在梦想与现实之间的挣扎。人生短暂，愿我们都能听从自己内心的声音，勇敢地追寻心中的“月亮”。"}, {"t": "p", "v": "人物原型：高更与凡·高、塞尚并称为后印象派三大巨匠，代表作品有《我们从何处来？我们是谁？我们向何处去？》《塔希提岛的牧歌》等。1891年，高更来到南太平洋塔希提岛，在这里创作了很多优秀的作品。1901年，高更迁居到位于马克萨斯群岛的一个小镇上，直至病故。"}, {"t": "p", "v": "精彩选读：人的每一种身份都是一种自我绑架，唯有失去是通向自由之途。"}, {"t": "p", "v": "全世界都在追逐着梦想，查尔斯却在追逐他的噩运。满地都是六便士，他却抬头看见了月亮。"}, {"t": "p", "v": "我那时还不了解人性多么矛盾，我不知道真挚中含有多少做作，高尚中蕴藏着多少卑鄙。"}, {"t": "p", "v": "人的最原始的天性赤裸裸地呈现在你眼前，你看到的时候不由得感到恐惧，因为你看到的是你自己。"}, {"t": "p", "v": "美是一种奇妙而罕见的东西，只有灵魂具有倾听它的能力。"}, {"t": "img", "v": "p8_ill3", "cap": "原版插图"}, {"t": "img", "v": "p8_ill4", "cap": "原版插图"}]}];
+let cur=0;
+const ov=document.getElementById('ov'),panel=document.getElementById('panel');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function openPanel(i){
+ cur=(i+DATA.length)%DATA.length; const a=DATA[cur];
+ document.getElementById('pemoji').textContent=a.emoji;
+ document.getElementById('ptitle').textContent=a.title;
+ document.getElementById('ppage').textContent='📖 原书第 '+a.page+' 版';
+ const au=document.getElementById('paudio'); au.src=a.audio; au.load();
+ document.getElementById('ptext').innerHTML=a.parts.map(x=>x.t==='p'
+   ? '<p>'+esc(x.v)+'</p>'
+   : '<figure><img src="illustrations/'+x.v+'.jpg" alt="'+esc(x.cap)+'" onclick="window.open(this.src)"><figcaption>🖼️ '+esc(x.cap)+'</figcaption></figure>'
+ ).join('');
+ ov.classList.add('show'); panel.scrollTop=0;
+ document.querySelectorAll('.card').forEach((c,k)=>c.style.outline=k===cur?'4px solid #ff8fab':'none');
+}
+function closePanel(){ov.classList.remove('show');document.getElementById('paudio').pause();}
+document.querySelectorAll('.card').forEach((c,i)=>c.addEventListener('click',()=>openPanel(i)));
+document.getElementById('prev').onclick=()=>openPanel(cur-1);
+document.getElementById('next').onclick=()=>openPanel(cur+1);
+document.getElementById('btnImg').onclick=()=>window.open(DATA[cur].image_full,'_blank');
+document.addEventListener('keydown',e=>{if(!ov.classList.contains('show'))return;
+ if(e.key==='Escape')closePanel();if(e.key==='ArrowLeft')openPanel(cur-1);if(e.key==='ArrowRight')openPanel(cur+1);});
+</script></body></html>

@@ -7,7 +7,7 @@
 <title>课文随身学 · 英语课文讲解与练习</title>
 <meta name="description" content="外研社五年级上册英语课文讲解与练习，可离线使用。">
 <!-- PWA / 添加到主屏幕 / 离线缓存 -->
-<link rel="manifest" href="manifest.json?v=20261227g">
+<link rel="manifest" href="manifest.json?v=20261229b">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -942,7 +942,7 @@
 
 /* ---------- 🔗 连连看 ---------- */
 .gm-lian { padding: 14px 10px 8px; border-radius: 16px; color: #fff;
-  background-image: url("scenes/game/lian-bg.jpg?v=20261227g");
+  background-image: url("scenes/game/lian-bg.jpg?v=20261229b");
   background-size: cover; background-position: center; }
 .gm-lian-title { display: block; margin: 0 auto 8px; font-size: 22px; font-weight: 900; color: #fff;
   text-align: center; text-shadow: 0 2px 0 #4b1f70, 0 4px 10px rgba(0,0,0,.35); letter-spacing: 2px; }
@@ -1071,8 +1071,60 @@
 }
 /* ---------- 📋 综合复习 iframe ---------- */
 .rv-wrap { margin-top: 10px; background: #fff; border: 1px solid #e2e8f7; border-radius: 14px; overflow: hidden; }
-.rv-frame { display: block; width: 100%; height: calc(100vh - 240px); min-height: 560px; border: 0; background: #fff; }
+.rv-frame { display: block; width: 100%; height: calc(100vh - 190px); min-height: 520px; border: 0; background: #fff; }
 @media (max-width: 640px) { .rv-frame { height: calc(100vh - 210px); min-height: 520px; } }
+/* ---------- 🏮 语文阅读期卡 ---------- */
+.cn-grid { max-width: 1120px; margin: 16px auto; padding: 0 20px; display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.cn-card { text-align: left; min-height: 200px; }
+.cn-desc { font-size: 13px; line-height: 1.7; color: #5b4a4a; margin-top: 10px; }
+@media (max-width: 480px) { .cn-grid { grid-template-columns: 1fr; } .cn-card { min-height: 160px; } }
+/* ---------- 沉浸式全屏阅读（综合复习 / 语文阅读） ---------- */
+body.immersive header { display: none !important; }
+body.immersive main { max-width: none; margin: 0; padding: 0; }
+body.immersive .rv-wrap { margin: 0; border: 0; border-radius: 0; }
+body.immersive .rv-frame {
+  height: calc(100vh - 46px); height: calc(100dvh - 46px); min-height: 0;
+}
+body.immersive .tab-head, body.immersive .rv-foot { display: none !important; }
+.im-bar { display: none; align-items: center; gap: 10px; height: 46px; padding: 0 12px;
+  background: #2c3557; color: #fff; position: sticky; top: 0; z-index: 30; }
+body.immersive .im-bar { display: flex; }
+.im-title { flex: 1; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.im-btn { border: none; background: rgba(255,255,255,.18); color: #fff; border-radius: 10px;
+  min-height: 36px; padding: 6px 12px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent; }
+.im-btn:active { background: rgba(255,255,255,.32); }
+.im-go { margin-left: auto; }
+@media (max-width: 480px) { .im-btn { padding: 6px 9px; font-size: 13px; } .im-title { font-size: 13.5px; } }
+/* ---------- 生词·错题合并模块分隔 ---------- */
+.sb-divider { margin: 18px 0 10px; font-size: 18px; font-weight: 800; color: #2c3557;
+  padding: 10px 16px; background: linear-gradient(90deg,#fff0c2,#ffe0e9); border-radius: 12px; }
+/* ---------- 课文双入口（视频 / 课件） ---------- */
+.ls-hero { text-align: center; padding: 30px 16px 6px; }
+.ls-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .14em; color: #8b97b8; }
+.ls-hero h2 { font-size: clamp(22px, 4vw, 30px); color: #2c3557; margin: 8px 0 6px; }
+.ls-hero p { font-size: 14px; color: #6b7899; }
+.ls-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+  max-width: 760px; margin: 20px auto 44px; padding: 0 14px; }
+.ls-card { text-align: left; cursor: pointer; min-height: 196px; border-radius: 20px;
+  padding: 22px 22px 20px; border: 2px solid var(--ls-bd); background: var(--ls-bg);
+  box-shadow: 0 7px 0 var(--ls-sh), 0 16px 30px rgba(40,50,80,.07);
+  transition: transform .18s ease, box-shadow .18s ease; -webkit-tap-highlight-color: transparent; }
+.ls-card:hover { transform: translateY(-4px); }
+.ls-card:active { transform: translateY(2px); box-shadow: none; }
+.ls-ico { font-size: 38px; line-height: 1; }
+.ls-kind { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; color: var(--ls-tag); margin-top: 12px; }
+.ls-title { font-size: 18px; font-weight: 800; color: #2c3557; margin: 4px 0 8px; }
+.ls-desc { font-size: 13.5px; line-height: 1.6; color: #647296; }
+.ls-go { display: inline-block; margin-top: 16px; background: var(--ls-tag); color: #fff;
+  border-radius: 999px; padding: 8px 16px; font-size: 13.5px; font-weight: 800; }
+@media (max-width: 560px) { .ls-cards { grid-template-columns: 1fr; } .ls-card { min-height: 152px; padding: 18px; } }
+/* mp4 全屏视频容器 */
+.rv-wrap.rv-video { display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg,#fff4d6,#ffe4ec 60%,#e7f1ff); }
+.rv-video-el { display: block; width: 100%; height: calc(100dvh - 46px); height: calc(100vh - 46px);
+  object-fit: contain; background: transparent; }
 </style>
 </head>
 <body>
@@ -1153,10 +1205,10 @@ For Duoduo, Tutu is his best and only friend. He wants to play with Tutu, but Tu
     if (e && e.message) window.__bootFails.push(String(e.message));
   }, true);
 </script>
-<script defer src="audio/manifest.min.js?v=20261227g"></script>
-<script defer src="data.min.js?v=20261227g"></script>
-<script defer src="units.min.js?v=20261227g"></script>
-<script defer src="app.min.js?v=20261227g"></script>
+<script defer src="audio/manifest.min.js?v=20261229b"></script>
+<script defer src="data.min.js?v=20261229b"></script>
+<script defer src="units.min.js?v=20261229b"></script>
+<script defer src="app.min.js?v=20261229b"></script>
 <script>
   /* 兜底：script 出错或初始化失败时，页面不能只剩一个头 */
   function __bootFail(msg) {
@@ -1193,7 +1245,7 @@ For Duoduo, Tutu is his best and only friend. He wants to play with Tutu, but Tu
    排查“页面不更新”：在地址后加 ?nosw=1 可临时关闭并清空离线缓存。 */
 (function () {
   /* 改 sw.js 或需要强制刷新离线缓存时，改这里（要和 sw.js 里的逻辑配套） */
-  var SW_VER = "20261217a";
+  var SW_VER = "20261229b";
   var KEY = "eclass.offlineNotice.v1";
 
   function say(msg) {

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🌈 五年级语文 · 快乐阅读乐园</title>
+<style>
+:root{--ink:#3b2f2f;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+ background:linear-gradient(180deg,#fff4d6,#ffe8f0 50%,#e6f7ff);min-height:100vh;color:var(--ink);overflow-x:hidden;}
+.bubble{position:fixed;border-radius:50%;opacity:.35;pointer-events:none;animation:float 9s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-28px) rotate(12deg)}}
+.sun{position:fixed;top:-40px;right:-40px;width:220px;height:220px;border-radius:50%;
+ background:radial-gradient(circle,#ffe680,#ffd166 60%,transparent 72%);opacity:.6;animation:pulse 5s ease-in-out infinite;}
+@keyframes pulse{50%{transform:scale(1.08)}}
+header{text-align:center;padding:46px 20px 22px;position:relative;z-index:2;}
+h1{font-size:clamp(28px,5vw,48px);color:#ff6b8a;text-shadow:2px 3px 0 #fff,4px 6px 0 #ffd166;animation:bounceIn 1s cubic-bezier(.68,-.55,.27,1.55);}
+@keyframes bounceIn{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.sub{margin-top:12px;font-size:16px;color:#7a6a68;}
+.badge{display:inline-block;background:#fff;border:2px dashed #ffb3c6;border-radius:99px;
+ padding:6px 16px;margin-top:14px;font-size:14px;color:#e0567a;box-shadow:0 4px 0 #ffe0e9;}
+.grid{max-width:1120px;margin:20px auto 80px;padding:0 20px;display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:22px;position:relative;z-index:2;}
+.card{position:relative;cursor:pointer;border:none;border-radius:26px;padding:24px 18px 20px;
+ background:linear-gradient(145deg,var(--c) 0%,#fffdf8 88%);text-align:left;border:2px solid rgba(255,255,255,.95);
+ box-shadow:0 10px 0 rgba(0,0,0,.08),0 18px 30px rgba(0,0,0,.1);
+ transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s;animation:rise .5s ease both;}
+.card:nth-child(n){animation-delay:calc(var(--i,0)*.03s)}
+@keyframes rise{from{opacity:.5;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card,.sun,.bubble,.sparkle{animation:none!important}}
+.card:hover{transform:translateY(-10px) rotate(-1.5deg);box-shadow:0 18px 0 rgba(0,0,0,.08),0 26px 40px rgba(0,0,0,.15);}
+.card:active{transform:translateY(-2px) scale(.97);}
+.card-emoji{font-size:44px;line-height:1;filter:drop-shadow(2px 3px 0 rgba(255,255,255,.8));}
+.card-num{font-size:12px;font-weight:700;color:#fff;background:rgba(120,70,90,.55);display:inline-block;padding:3px 10px;border-radius:99px;margin:14px 0 8px;}
+.card-title{font-size:16px;font-weight:800;line-height:1.4;color:#3b2f2f;min-height:2.8em;text-wrap:balance;}
+.card-foot{font-size:12.5px;font-weight:600;color:#5b4a4a;margin-top:14px;}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#fff5e6}::-webkit-scrollbar-thumb{background:#ffc2d6;border-radius:99px}
+.sparkle{position:absolute;top:14px;right:16px;font-size:20px;color:#fff;animation:twinkle 2s infinite;}
+@keyframes twinkle{50%{opacity:.2;transform:scale(.6) rotate(90deg)}}
+.overlay{position:fixed;inset:0;background:rgba(40,20,40,.55);backdrop-filter:blur(6px);
+ display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.overlay.show{display:flex;animation:fade .3s;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{background:#fffdf7;border-radius:30px;max-width:860px;width:100%;max-height:92vh;overflow:auto;
+ box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(.85) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.panel-head{position:sticky;top:0;background:linear-gradient(90deg,#ffd6e5,#fff0c2,#d4f5e9);
+ padding:16px 24px;display:flex;align-items:center;gap:12px;z-index:3;border-bottom:3px dashed #ffc2d6;}
+.panel-head h2{font-size:21px;flex:1;}
+.close{cursor:pointer;border:none;background:#ff6b8a;color:#fff;font-size:20px;font-weight:700;width:40px;height:40px;border-radius:50%;box-shadow:0 4px 0 #d94e6c;}
+.btn{cursor:pointer;border:none;border-radius:99px;padding:9px 16px;font-size:14px;font-weight:700;
+ background:#ffe3ec;color:#d94e6c;box-shadow:0 4px 0 #ffc2d6;transition:.15s;}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.blue{background:#e0f2ff;color:#2b7ab8;box-shadow:0 4px 0 #b3dfff;}
+.panel-body{padding:20px 30px 34px;}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+audio{width:100%;margin:4px 0 20px;}
+.article{font-size:17px;line-height:1.95;}
+.article p{margin:0 0 12px;text-indent:2em;}
+.article p:first-child{text-indent:0;}
+figure{margin:18px auto;text-align:center;background:#fff;border:3px solid #ffe0e9;border-radius:20px;
+ padding:10px 10px 8px;box-shadow:0 6px 18px rgba(0,0,0,.08);animation:rise .5s;max-width:460px;}
+figure img{max-width:100%;border-radius:12px;cursor:zoom-in;display:block;margin:auto;transition:transform .3s;}
+figure img:hover{transform:scale(1.03);}
+figcaption{font-size:13px;color:#a06b7c;margin-top:8px;font-weight:700;}
+.nav{display:flex;justify-content:space-between;margin-top:24px;gap:12px;}
+footer{text-align:center;color:#9b8b89;font-size:13px;padding:20px;}
+</style></head><body>
+<div class="sun"></div>
+<div class="bubble" style="width:70px;height:70px;background:#ffb3c6;top:12%;left:6%"></div>
+<div class="bubble" style="width:46px;height:46px;background:#a0e7ff;top:28%;right:9%;animation-delay:2s"></div>
+<div class="bubble" style="width:90px;height:90px;background:#c7f0bd;bottom:10%;left:4%;animation-delay:4s"></div>
+<header><h1>🌈 五年级语文 · 快乐阅读乐园</h1>
+<div class="sub">第一单元 · 古诗三首同步拓展 &amp; 趣味阅读</div>
+<div class="badge">✨ 点开卡片，看全篇、听朗读、看原版插图 ✨</div></header>
+<main class="grid">
+    <button class="card" data-id="1" style="--c:#FF9A9E">
+      <div class="card-emoji">📜</div>
+      <div class="card-num">第 01 篇</div>
+      <div class="card-title">1300多年前的家庭作业</div>
+      <div class="card-foot">📖 第 1 版 · 🖼️ 3张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="2" style="--c:#FECFEF">
+      <div class="card-emoji">🌳</div>
+      <div class="card-num">第 02 篇</div>
+      <div class="card-title">一身是宝的桑树</div>
+      <div class="card-foot">📖 第 2 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="3" style="--c:#A18CD1">
+      <div class="card-emoji">🧵</div>
+      <div class="card-num">第 03 篇</div>
+      <div class="card-title">古人衣料：向舒适与档次进阶</div>
+      <div class="card-foot">📖 第 2 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="4" style="--c:#84FAB0">
+      <div class="card-emoji">🏯</div>
+      <div class="card-num">第 04 篇</div>
+      <div class="card-title">范成大，南宋最牛“外交官”</div>
+      <div class="card-foot">📖 第 2 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="5" style="--c:#8FD3F4">
+      <div class="card-emoji">👘</div>
+      <div class="card-num">第 05 篇</div>
+      <div class="card-title">宋朝人的衣橱</div>
+      <div class="card-foot">📖 第 2 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="6" style="--c:#FBC2EB">
+      <div class="card-emoji">🏛️</div>
+      <div class="card-num">第 06 篇</div>
+      <div class="card-title">奇妙的声学建筑</div>
+      <div class="card-foot">📖 第 3 版 · 🖼️ 3张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="7" style="--c:#FDCB82">
+      <div class="card-emoji">🧊</div>
+      <div class="card-num">第 07 篇</div>
+      <div class="card-title">假如世界上的冰川都融化了</div>
+      <div class="card-foot">📖 第 3 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="8" style="--c:#A0E6C8">
+      <div class="card-emoji">🔔</div>
+      <div class="card-num">第 08 篇</div>
+      <div class="card-title">古代玻璃与曾侯乙的“地下乐团”</div>
+      <div class="card-foot">📖 第 3 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="9" style="--c:#89CFF0">
+      <div class="card-emoji">🌿</div>
+      <div class="card-num">第 09 篇</div>
+      <div class="card-title">水生植物之最</div>
+      <div class="card-foot">📖 第 4 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="10" style="--c:#FFB7B2">
+      <div class="card-emoji">☀️</div>
+      <div class="card-num">第 10 篇</div>
+      <div class="card-title">不会落山的太阳</div>
+      <div class="card-foot">📖 第 4 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="11" style="--c:#FF9A9E">
+      <div class="card-emoji">🤫</div>
+      <div class="card-num">第 11 篇</div>
+      <div class="card-title">人能生活在绝对无声的环境中吗？</div>
+      <div class="card-foot">📖 第 4 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="12" style="--c:#FECFEF">
+      <div class="card-emoji">🪁</div>
+      <div class="card-num">第 12 篇</div>
+      <div class="card-title">古代小孩一年四季都玩儿啥？</div>
+      <div class="card-foot">📖 第 5 版 · 🖼️ 3张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="13" style="--c:#A18CD1">
+      <div class="card-emoji">🎵</div>
+      <div class="card-num">第 13 篇</div>
+      <div class="card-title">藏在成语中的乐器</div>
+      <div class="card-foot">📖 第 6 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="14" style="--c:#84FAB0">
+      <div class="card-emoji">🖋️</div>
+      <div class="card-num">第 14 篇</div>
+      <div class="card-title">围观！文人们的自我介绍</div>
+      <div class="card-foot">📖 第 7 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="15" style="--c:#8FD3F4">
+      <div class="card-emoji">📚</div>
+      <div class="card-num">第 15 篇</div>
+      <div class="card-title">主题阅读：名著与名家名作</div>
+      <div class="card-foot">📖 第 8 版 · 🖼️ 4张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button></main>
+<div class="overlay" id="ov" onclick="if(event.target===this)closePanel()">
+<div class="panel" id="panel">
+ <div class="panel-head"><span id="pemoji" style="font-size:30px"></span><h2 id="ptitle"></h2>
+  <button class="btn blue" id="btnImg">🗞️ 整版原图</button><button class="close" onclick="closePanel()">×</button></div>
+ <div class="panel-body"><div class="toolbar"><span class="badge" id="ppage" style="margin:0"></span>
+  <span class="badge" style="margin:0;background:#e8f9e8;color:#3c8a4a;border-color:#a9dfa9">🎧 点播放听朗读</span></div>
+  <audio id="paudio" controls preload="none"></audio>
+  <div class="article" id="ptext"></div>
+  <div class="nav"><button class="btn" id="prev">⬅️ 上一篇</button><button class="btn" id="next">下一篇 ➡️</button></div>
+ </div></div></div>
+<footer>📚 五年级语文第01期 · 童趣电子版 · 15 篇文章 · 原版插图穿插 · 逐篇朗读音频</footer>
+<script>
+const DATA=[{"id": 1, "title": "1300多年前的家庭作业", "emoji": "📜", "page": 1, "audio": "audio/01.mp3", "image_full": "images/page1.jpg", "parts": [{"t": "p", "v": "1300多年前的家庭作业"}, {"t": "p", "v": "历史文化"}, {"t": "p", "v": "诗人笔下的小朋友好像总是天真可爱、无忧无虑的，此刻，你是不是在羡慕他们不用写作业呢？其实，他们不仅要写作业，还和你一样希望老师赶快放学呢！"}, {"t": "p", "v": "卜天寿小朋友的作业"}, {"t": "p", "v": "唐朝景龙四年（710年）的一天，西州（今吐鲁番）高昌县宁昌乡厚风里，12岁的卜天寿同学终于写完了他的家庭作业。"}, {"t": "img", "v": "p1_scroll", "cap": "卜天寿小朋友的作业（唐代抄本）"}, {"t": "p", "v": "这是一份抄写作业，有5米多长。是的，你没看错，这份作业悬挂起来，快比得上两层楼那么高了。"}, {"t": "p", "v": "卜天寿同学都写了点儿啥呢？这份作业一共有178行，每行20字左右。他用工整的毛笔字，整齐地抄写了东汉经学大师郑玄所注《论语》中的《八佾（yì）》《里仁》《公冶长》三篇以及《为政》部分。卷末还有《三台词》《千字文》和其他一些诗句。"}, {"t": "p", "v": "大概是作业真的比较难写，写着写着，卜天寿同学就开启了“吐槽”模式，还写在了作业中：“他道侧书易，我道侧书难。侧书还侧读，还须侧眼看。”"}, {"t": "p", "v": "“侧书”可能是一种比较复杂的书写方式，以至于卜天寿同学发出了哀号：“侧书，侧读，侧眼看，到底是谁说很容易的啊？”"}, {"t": "p", "v": "写呀写呀，终于写完了，卜天寿同学很开心，想起明天是假日，决定给自己争取点奖励，于又是又提笔写下一首打油诗：“写书今日了，先生莫敕（嫌）迟。明朝是贾（假）日，早放学生归。”"}, {"t": "img", "v": "p1_comic1", "cap": "“到底是谁说的很容易？”"}, {"t": "p", "v": "老师啊，作业我总算写完了，您可千万不要嫌我交得晚。明天就是假日了，一定要早点放学啊！"}, {"t": "p", "v": "看来古今小朋友想放假的心情是一样的。"}, {"t": "p", "v": "不知道卜天寿同学的愿望有没有达成，他的这份带着错别字的作业，如今却成了吐鲁番博物馆的镇馆之宝之一。不得不说，这位着急放假的小朋友真的干了一件大事！"}, {"t": "p", "v": "到底是谁说的很容易？写不完，根本写不完……"}, {"t": "p", "v": "终于写完啦，出去玩！"}, {"t": "img", "v": "p1_comic2", "cap": "“终于写完啦，出去玩！”"}, {"t": "p", "v": "这份作业为啥能成国宝？"}, {"t": "p", "v": "卜小朋友：抄抄抄，尽是抄书，抄了有什么用？"}, {"t": "p", "v": "考古学家：啊！完善经典，多亏了这份小学生作业！"}, {"t": "p", "v": "郑玄是东汉末年的经学大师，他所注解的《论语》在唐代以后就失传了。"}, {"t": "p", "v": "卜天寿小朋友辛辛苦苦抄完的这份作业，保存得较为完整，为儒家经典的研究提供了珍贵的资料。"}, {"t": "p", "v": "古代“小学生”都学什么？"}, {"t": "p", "v": "古代的小朋友一般8岁上小学，学习内容主要是识字、写字、习经史、学六艺（礼、乐、射、御、书、数）。老师检查学生的学习成果，也主要靠考试。古代没有中学，小学读完直接升入太学、国子监一类的高等学府。不过，古代的教育资源很匮乏，高等学府并非人人都能上。"}, {"t": "p", "v": "北京国子监"}]}, {"id": 2, "title": "一身是宝的桑树", "emoji": "🌳", "page": 2, "audio": "audio/02.mp3", "image_full": "images/page2.jpg", "parts": [{"t": "p", "v": "一身是宝的桑树"}, {"t": "p", "v": "我国是世界上最早种桑养蚕的国家，桑树的栽培已有7000多年的历史。"}, {"t": "img", "v": "p2_mulberry", "cap": "桑叶和桑葚"}, {"t": "p", "v": "桑树浑身上下都是宝：树干挺拔，枝叶繁盛，拥有较高的观赏价值；根系发达，有利于水土保持。"}, {"t": "p", "v": "桑树的树干是上好的木材，桑叶可以用来养蚕，树皮可以用来造纸。"}, {"t": "img", "v": "p2_cocoon", "cap": "蚕茧与蚕丝"}, {"t": "p", "v": "桑树的果实桑葚美味可口，富含多种维生素，还能用来酿酒。"}, {"t": "p", "v": "桑叶和桑葚"}]}, {"id": 3, "title": "古人衣料：向舒适与档次进阶", "emoji": "🧵", "page": 2, "audio": "audio/03.mp3", "image_full": "images/page2.jpg", "parts": [{"t": "p", "v": "古人衣料：向舒适与档次进阶"}, {"t": "p", "v": "在棉花种植得到普遍推广之前，麻织品是最普遍的衣料。我国古代种植的麻类植物有多种，其中用作衣料的主要有大麻（也叫线麻、胡麻、火麻）和苎麻。"}, {"t": "img", "v": "p2_cocoon", "cap": "蚕茧与蚕丝"}, {"t": "p", "v": "更舒适、更高档的衣料是纺织品、皮裘等。蚕丝是动物纤维，韧性、光泽度以及弹性都极好，因而被称为“纤维皇后”。"}, {"t": "p", "v": "另一种比较早期的制衣材料是葛。用葛藤的纤维织造的葛布质地厚实，能适应古人的生产生活需要。"}, {"t": "p", "v": "到了元代，棉花的种植已较为普遍。黄道婆在海南岛学会了黎族人的纺织技术，带动了整个江南地区的棉纺织业发展。"}]}, {"id": 4, "title": "范成大，南宋最牛“外交官”", "emoji": "🏯", "page": 2, "audio": "audio/04.mp3", "image_full": "images/page2.jpg", "parts": [{"t": "p", "v": "范成大，南宋最牛“外交官”"}, {"t": "p", "v": "诗人故事"}, {"t": "p", "v": "《四时田园杂兴（其三十一）》的作者是范成大，他不仅是一位著名的诗人，还是一名出色的“外交官”呢！"}, {"t": "p", "v": "范成大晚年退居苏州石湖，号石湖居士。隐居石湖期间，他创作了大型田园组诗《四时田园杂兴》。"}, {"t": "p", "v": "范成大像"}, {"t": "p", "v": "南宋绍兴年间，宋高宗与金达成和议，议定南宋向金称臣，而且皇帝要起身亲自迎接来自金国的国书。"}, {"t": "p", "v": "宋孝宗即位后，一心北伐，想要一雪前耻，然而最终期望落空，他不得不再次与金议和。"}, {"t": "img", "v": "p2_fancheng", "cap": "范成大晚年隐居苏州石湖"}, {"t": "p", "v": "“隆兴和议”中议定，南宋不再对金称臣，而是改称侄叔关系，然而受书礼仪并没有随之更改。"}, {"t": "p", "v": "这令宋孝宗耿耿于怀，彻夜难眠。"}, {"t": "p", "v": "到了金国后，范成大秘密写好一封要求更改受书礼仪的奏疏，放在怀里。见到金世宗后，他先递上国书，当金国君臣听他说话时，范成大突然拿出了奏疏，要求金世宗接受。面对金国君臣的百般恐吓，范成大面无愧色，金世宗无奈地接下了奏疏。"}, {"t": "p", "v": "乾道五年（1169年），宋孝宗决心派使节出使金国，目的就两个：改变自己接受金国国书时的屈辱礼仪；把先皇陵墓所在之地要回来。金国强，南宋弱，这两个要求无异于在老虎头上拔毛，满朝文武无人敢领命。"}, {"t": "p", "v": "这时候，范成大抱着必死的决心接受了使命。宋孝宗没有胆量直接和金国叫板，未将更改受书礼仪的要求写在国书上，只是让范成大到时便宜行事。"}, {"t": "p", "v": "最终，金世宗担心两国关系进一步恶化，只好同意南宋迁奉陵寝，并归还了宋钦宗的梓宫（皇帝、皇后的棺材），但对于更改受书礼仪一事则毫不通融。"}, {"t": "p", "v": "虽然没有圆满完成任务，但是范成大临危不惧，维护了南宋的尊严。"}]}, {"id": 5, "title": "宋朝人的衣橱", "emoji": "👘", "page": 2, "audio": "audio/05.mp3", "image_full": "images/page2.jpg", "parts": [{"t": "p", "v": "宋朝人的衣橱"}, {"t": "p", "v": "服饰文化"}, {"t": "p", "v": "《四时田园杂兴（其三十一）》中说：“昼出耘田夜绩麻，村庄儿女各当家。”农人之所以要“夜绩麻”，是为了织布做衣服。我们一起去看看宋朝人的衣橱里都有些什么衣服吧！"}, {"t": "p", "v": "宋朝人的衣冠服饰，总体来说比较拘谨和保守，式样变化不多，色彩也不如唐朝那样鲜艳，给人以质朴、洁净和自然的感觉。"}, {"t": "img", "v": "p2_song1", "cap": "宋画《十八学士图》（局部）"}, {"t": "p", "v": "皇帝和官员“上班”时，要穿礼服，戴幞（fú）头。幞头是一种头巾，有关宋朝的电视剧中，官员们戴的那种像插着两根细长棍的“帽子”，就是幞头。"}, {"t": "p", "v": "文人喜欢戴头巾，穿交领或者圆领衫。头巾的款式也有很多种，比如圆顶巾、方顶巾、琴顶巾等。最受欢迎的，当数文人偶像苏轼所戴的东坡巾。"}, {"t": "p", "v": "宋朝女子也有自己的流行服饰，那就是“褙（bèi）子”。褙子也叫背子，直领对襟，两侧从腋下开衩不缝合，多穿在其他衣服外。穿上后，显得人身形窄而瘦，十分符合宋朝人的审美。"}, {"t": "p", "v": "庶民的衣服就简单随意多了，男子多扎头巾，穿短衫长裤。"}, {"t": "img", "v": "p2_song2", "cap": "宋画《瑶台步月图》（局部）"}, {"t": "p", "v": "《宋朝〈十八学士图〉》（局部）"}, {"t": "p", "v": "《宋朝〈瑶台步月图〉》中，女子戴冠，穿褙子长裙。"}]}, {"id": 6, "title": "奇妙的声学建筑", "emoji": "🏛️", "page": 3, "audio": "audio/06.mp3", "image_full": "images/page3.jpg", "parts": [{"t": "p", "v": "跨学科知识拓展"}, {"t": "p", "v": "知识标签 声学知识 历史文化 地球科学"}, {"t": "p", "v": "奇妙的声学建筑"}, {"t": "img", "v": "p3_stonehenge", "cap": "英国：巨石阵"}, {"t": "p", "v": "声学知识"}, {"t": "p", "v": "《稚子弄冰》中说：“稚子金盆脱晓冰，彩丝穿取当银钲。”钲是一种金属打击乐器，其实，人们不仅会制作乐器，还会利用发声原理，修建具有独特声学效果的建筑物呢！"}, {"t": "p", "v": "巨石阵"}, {"t": "p", "v": "海风琴"}, {"t": "p", "v": "中国：天坛回音壁"}, {"t": "p", "v": "天坛的回音壁是很多人去北京的时候必打卡的地方，它是一堵光滑的环形砖砌大围墙。"}, {"t": "p", "v": "当你站在回音壁东边的墙下靠墙轻声细语，另一个人贴近西边的墙面，能清晰地听到你的声音。"}, {"t": "img", "v": "p3_seaorgan", "cap": "克罗地亚：海风琴"}, {"t": "p", "v": "这是因为声波的波长比围墙的半径小得多，声波能够以束状沿着光滑的墙面连续反射前进。"}, {"t": "p", "v": "克罗地亚：海风琴"}, {"t": "p", "v": "你听说过大海会“弹琴”吗？在克罗地亚历史名城扎达尔的海港，就有一架以海水为乐手弹奏的海风琴。乍一看过去，它就是一组建在海边的石阶，然而每当海风或潮汐灌入石阶上的孔缝时，就会响起起起伏伏、如同编钟般的声音。"}, {"t": "p", "v": "奥秘在于石阶下暗藏着的35根大型风琴管。这些风琴管的末端装有口哨，能够演奏7个音阶、5个音调。一旦有海水或空气注入管道的共振腔内，便会产生声音。因为海风总在起伏变化，所以每个游客听到的乐曲都是独一无二的。"}, {"t": "p", "v": "英国：巨石阵"}, {"t": "p", "v": "“风在巨大的建筑上吹着，发出嗡嗡声，就像单弦竖琴发出的声音一般。”"}, {"t": "p", "v": "巨石阵位于英国南部索尔兹伯里平原的旷野上，没有屋顶和墙壁，最多只在两根石柱上搭有一条横梁，然而它却拥有如现代剧院一般的声响效果。当你站在巨石阵中说话，经过石头反射，这里的每一寸土地都能听到你的声音，即便你躲在石头后面。原来，巨石平滑的一面经过精细切削，呈现平滑的略凸表面，十分有利于高频声波的反射。"}, {"t": "img", "v": "p3_bianzhong", "cap": "曾侯乙编钟"}, {"t": "p", "v": "我国古代有玻璃吗？"}, {"t": "p", "v": "玻璃制作技术是古埃及人发明的，在距今5000多年的古埃及法老陵墓里发现的玻璃珠，是迄今为止人们发现的最早的人造玻璃。"}, {"t": "p", "v": "在我国古代，玻璃一直处于工艺品的地位，在老百姓的日常生活中并未普及。不过，史料中很早就有了对玻璃的记载。"}, {"t": "p", "v": "清代，康熙皇帝下令建造玻璃厂。自此，“玻璃”被正式命名。"}, {"t": "p", "v": "曾侯乙的“地下乐团”"}, {"t": "p", "v": "据考证，曾侯乙姓姬，名乙，是战国时期曾国的国君。他去世后，陪葬了大量乐器，占据中心位置的是一套编钟。"}, {"t": "p", "v": "曾侯乙编钟全套共65件，被誉为“中国古代乐器之王”，甚至有学者称其为“古代世界的第八大奇迹”。"}, {"t": "p", "v": "除了编钟，曾侯乙墓还出土了磐、鼓、瑟、琴、笙、排箫等众多乐器，还有配套的演奏工具等。"}, {"t": "p", "v": "全套曾侯乙编钟音域宽广，组合起来能发出类似交响乐的声音。"}, {"t": "p", "v": "磐的音量小于钟，但音色清脆，富有穿透力，常与编钟搭配使用。"}]}, {"id": 7, "title": "假如世界上的冰川都融化了", "emoji": "🧊", "page": 3, "audio": "audio/07.mp3", "image_full": "images/page3.jpg", "parts": [{"t": "p", "v": "假如世界上的冰川都融化了"}, {"t": "p", "v": "地球科学"}, {"t": "p", "v": "《稚子弄冰》中说：“敲成玉磬穿林响，忽作玻璃碎地声。”落地的冰块，可能不久就会融化成水。同学们知道吗，地球上的淡水绝大部分都储存在冰川之中，那如果世界上的冰川都融化了会怎样呢？"}, {"t": "img", "v": "p3_glacier", "cap": "莫雷诺冰川"}, {"t": "p", "v": "曾有科研人员对全球所有冰川（不包括格陵兰岛和南极冰原）进行研究，发现2015年至2019年，全球冰川每年损失的冰量为2980亿吨。在此期间观测到的海平面上升的情况中，有21%是由冰川融化造成的。"}, {"t": "p", "v": "如果地球上的所有冰川全都融化成水流向海洋，将导致海平面升高50~70米。到时候，海拔几米到几十米的城市都会被淹没。不仅如此，冰川的加速融化与消逝，还会带来洪水、泥石流等一系列灾害。"}, {"t": "p", "v": "更可怕的是，冰川的消融会像打开了潘多拉的魔盒，令各种致命病毒重见天日。在南极万年不化的冰川层中，有些古病毒存在已近14万年，仍然活着。这些早就被人类免疫力遗忘的远古杀手，其毒性世人知晓，一旦它们觅得良机彻底被释放，造成的危害将难以估量。"}, {"t": "p", "v": "位于南美洲南端的莫雷诺冰川"}]}, {"id": 8, "title": "古代玻璃与曾侯乙的“地下乐团”", "emoji": "🔔", "page": 3, "audio": "audio/08.mp3", "image_full": "images/page3.jpg", "parts": [{"t": "p", "v": "我国古代有玻璃吗？"}, {"t": "p", "v": "玻璃制作技术是古埃及人发明的，在距今5000多年的古埃及法老陵墓里发现的玻璃珠，是迄今为止人们发现的最早的人造玻璃。"}, {"t": "p", "v": "在我国古代，玻璃一直处于工艺品的地位，在老百姓的日常生活中并未普及。不过，史料中很早就有了对玻璃的记载。"}, {"t": "p", "v": "清代，康熙皇帝下令建造玻璃厂。自此，“玻璃”被正式命名。"}, {"t": "p", "v": "曾侯乙的“地下乐团”"}, {"t": "img", "v": "p3_glass", "cap": "古代玻璃器皿"}, {"t": "p", "v": "据考证，曾侯乙姓姬，名乙，是战国时期曾国的国君。他去世后，陪葬了大量乐器，占据中心位置的是一套编钟。"}, {"t": "p", "v": "曾侯乙编钟全套共65件，被誉为“中国古代乐器之王”，甚至有学者称其为“古代世界的第八大奇迹”。"}, {"t": "p", "v": "除了编钟，曾侯乙墓还出土了磬、鼓、瑟、琴、笙、排箫等众多乐器，还有配套的演奏工具等。"}, {"t": "p", "v": "全套曾侯乙编钟音域宽广，组合起来能发出类似交响乐的声音。"}, {"t": "p", "v": "磬的音量小于钟，但音色清脆，富有穿透力，常与编钟搭配使用。"}, {"t": "img", "v": "p3_bianzhong", "cap": "曾侯乙编钟"}]}, {"id": 9, "title": "水生植物之最", "emoji": "🌿", "page": 4, "audio": "audio/09.mp3", "image_full": "images/page4.jpg", "parts": [{"t": "p", "v": "水生植物之最"}, {"t": "p", "v": "一些植物适应在水域环境中生长，我们称其为水生植物。水生植物是一个庞大的家族，其中的一些还非常奇妙呢。"}, {"t": "p", "v": "世界体积最小的睡莲"}, {"t": "p", "v": "睡莲是睡莲科睡莲属植物的统称，睡莲家族里，最特别的要数侏儒卢旺达睡莲了。"}, {"t": "img", "v": "p4_lotus", "cap": "王莲的叶片能承重"}, {"t": "p", "v": "侏儒卢旺达睡莲被称为世界上体积最小的睡莲。它的叶片直径最短仅有约1厘米，亮绿色的叶片生长在短小的叶柄上。花朵也极小，甚至可以放在手指尖上。"}, {"t": "p", "v": "这种睡莲最早被发现于卢旺达的一处温泉中，之后它的栖息地就遭到了严重的破坏。好在园艺师们破解了它的繁殖秘密，才将它从灭绝的边缘拉了回来。"}, {"t": "p", "v": "侏儒卢旺达睡莲"}, {"t": "p", "v": "世界最小的种子植物"}, {"t": "img", "v": "p4_bigflower", "cap": "大王花的花苞"}, {"t": "p", "v": "这种植物开最小的花，结最小的果，它是天南星科无根萍属的漂浮植物——芜萍。"}, {"t": "p", "v": "芜萍有着奇妙的生长过程，演化时是朝着“缩小”和“退化”逆向进行的。它的根、茎、叶等都退化掉了，整体长度不超过1.5毫米，宽度不到1毫米。"}, {"t": "p", "v": "芜萍一般不开花，就算开了花，花朵也只有针尖般大小，差不多要5000朵花才能布满一个成人的指甲盖。"}, {"t": "p", "v": "小小的芜萍布满了人的手指"}]}, {"id": 10, "title": "不会落山的太阳", "emoji": "☀️", "page": 4, "audio": "audio/10.mp3", "image_full": "images/page4.jpg", "parts": [{"t": "p", "v": "不会落山的太阳 自然地理"}, {"t": "p", "v": "《村晚》中说：“山衔落日浸寒漪。”当太阳缓缓落下山去，夜幕便会降临；当太阳再次升起，阳光便重回大地——这是大部分人每天都在经历着的昼夜交替。然而在有些地方，一年中总会有段时日，太阳并不落山。"}, {"t": "p", "v": "在漫长的极昼时间里，除了进行科学考察，我国科学家还会组织各种精彩的活动，比如夏季运动会、马拉松比赛等。在一次5人冰上足球赛中，甚至有两只好奇的阿德利企鹅也特意从远处赶来，兴致勃勃地加入了比赛！"}, {"t": "p", "v": "第一站：神州北极"}, {"t": "p", "v": "北极村位于黑龙江省漠河市西北部，原本叫漠河村，因是我国最北的村庄而改称“北极村”。"}, {"t": "p", "v": "高纬度（极地）地区每到夏季，便会迎来极昼——太阳并不落山，而是整日倚着地平线平行，24小时都是白昼。"}, {"t": "img", "v": "p4_polar", "cap": "极昼奇观"}, {"t": "p", "v": "每年夏至日前后，人们在北极村可以看到接近极昼的白夜景观。临近午夜，天空仍然明亮，黑夜短暂，转瞬即逝，刚送走落日的余晖，黎明的曙光便迫不及待地登场。因为北极村尚在北极圈之南，所以这里实际上并不能看到24小时完全没有黑夜的极昼现象。"}, {"t": "p", "v": "第二站：中山站"}, {"t": "p", "v": "中山站是我国在南极建立的第二个科学考察站。因位于极圈中山站的夏季有50多天的极昼。"}, {"t": "p", "v": "第三站：挪威北角"}, {"t": "p", "v": "挪威北角海岬（jiǎo）位于马格尔岛上，一直被认为是欧洲大陆的最北端，由于地理位置独特，有人称其为“世界的尽头”。"}, {"t": "p", "v": "它的地标是一个镂空的地球仪雕塑，如果你在极昼期间来到此处，站在辽阔的观景台上，看着午夜仍不落山的太阳以及悬崖下方波澜壮阔的北冰洋，也一定会觉得自己到了世界的尽头。"}, {"t": "p", "v": "挪威位于斯堪的纳维亚半岛西部，国名意为“通往北方之路”。图为挪威北角的午夜。"}]}, {"id": 11, "title": "人能生活在绝对无声的环境中吗？", "emoji": "🤫", "page": 4, "audio": "audio/11.mp3", "image_full": "images/page4.jpg", "parts": [{"t": "p", "v": "人能生活在绝对无声的环境中吗？ 人体科学"}, {"t": "p", "v": "《村晚》中说：“牧童归去横牛背，短笛无腔信口吹。”信口吹笛的小牧童，也许吹出的只是恼人的噪声。我们学习时，通常需要一个安静的环境，那人如果处在绝对无声的环境中又会怎样呢？"}, {"t": "p", "v": "世界上最安静的实验室中，声音响度是约-20分贝。现实生活中，人们正常说话的声音约为60分贝，最敏锐的人耳能听到的声音极限是0分贝。-20分贝意味着，假如有一架飞机从实验室外起飞，实验室中的人听到的是一丝犹如耳语般的声音！"}, {"t": "img", "v": "p4_lab", "cap": "微软公司总部的静音实验室"}, {"t": "p", "v": "如此安静的地方，是人类理想中的乐园吗？令人瞠（chēng）目的事情发生了：一些好奇的游客前来参观体验，但几乎没人能在这里停留超过45分钟！用他们的话讲，在这样的环境中停留极不舒服！"}, {"t": "p", "v": "其实，静音实验室里是有声音的，只是这声音不是来自外界，而是来自体验者自己——吞咽口水的声音、胃肠蠕（rú）动的声音、肺部呼气的声音、心脏跳动的声音……这些声音陡然间被放大到无法忽略的地步，令实验者逐渐丧失安全感，最终迫切想要逃离。"}]}, {"id": 12, "title": "古代小孩一年四季都玩儿啥？", "emoji": "🪁", "page": 5, "audio": "audio/12.mp3", "image_full": "images/page5.jpg", "parts": [{"t": "p", "v": "“也傍桑阴学种瓜”“彩线穿取当银钲”“短笛无腔信口吹”……在没有手机、电脑、漫画书的古代，小朋友们的童年生活一样多姿多彩。一年四季，他们都玩儿些啥呢？"}, {"t": "p", "v": "1 春日：踏青，蹴鞠（cù jù）"}, {"t": "p", "v": "古时候，农历三月三是上巳节。在这一天，人们会相约到水边沐浴踏青，借以消灾祛邪。"}, {"t": "p", "v": "小朋友们到了郊外，就释放了天性，他们捉蝴蝶、采花、放风筝、捞鱼……你追我赶，嬉戏打闹，玩得不亦乐乎。"}, {"t": "p", "v": "蹴鞠也是他们钟爱的游戏。宋代诗人陆游在《晚春感事》中写道：“蹴鞠场边万人看，秋千旗下一春忙。”看来古代的“足球运动”同样拥有大批狂热的粉丝。"}, {"t": "p", "v": "2 夏日：捶丸，斗草"}, {"t": "img", "v": "p5_spring", "cap": "春日踏青"}, {"t": "p", "v": "“城间小儿喜捶丸，一棒横击落青毡。”到了夏天，有些小朋友喜欢玩一种叫作“捶丸”的游戏。捶丸有点儿类似现代的打高尔夫球，是我国古代一种用球杖将球击打进洞的游戏。"}, {"t": "p", "v": "“弄尘复斗草，尽日乐蹉跎。”斗草有“文斗”和“武斗”两种斗法，最常见的是“武斗”。双方各持植物的草茎或者叶柄，将它们交叉成“十”字状，然后使劲往自己的方向拉，谁的先断掉，谁就输了。"}, {"t": "p", "v": "上巳节"}, {"t": "p", "v": "上巳节是一个以祈福消灾为目的的节日。在这一天最重要的习俗是“修禊（xì）”。人们来到郊外的河边沐浴，希望可以用初春的水洗去身上不吉利的东西，往后一直健健康康的。"}, {"t": "p", "v": "人们会在这一天集会，正是在永和九年（353年）的上巳节，王羲之写下了名垂千古的《兰亭集序》。"}, {"t": "p", "v": "上巳节，大人们会玩一种叫作“曲水流觞”的游戏。人们坐在弯曲的水流旁，在上游放置酒杯，任其顺流而下，酒杯停在谁的面前，谁就要将它端起来喝掉。"}, {"t": "img", "v": "p5_autumn", "cap": "秋日推枣磨"}, {"t": "p", "v": "古代的“芭比娃娃”"}, {"t": "p", "v": "在宋朝，一个精巧可爱的磨喝乐，绝对是宋朝最潮玩家的必买玩具。"}, {"t": "p", "v": "磨喝乐其实就是泥娃娃，这个词是梵语的音译，原型是佛教中的一位天神，不知道因为什么被宋朝人拿来命名泥娃娃。"}, {"t": "p", "v": "高级的磨喝乐十分精致，甚至还有活动的机关，能像人一样做表情和动作。平价版的磨喝乐则大多是儿童模样，手里拿着莲花、莲叶，穿红戴绿的，十分可爱。"}, {"t": "p", "v": "磨喝乐的周边产品包括换装的迷你衣服和一些饰品，这不就是古代的“芭比娃娃套装”吗？"}, {"t": "p", "v": "3 秋日：推枣磨，斗蟋蟀"}, {"t": "img", "v": "p5_winter", "cap": "冬日冰嬉"}, {"t": "p", "v": "宋代画家苏汉臣的《秋庭婴戏图》中，一对小姐弟玩起了“推枣磨”的游戏：将一枚鲜枣削去半边，露出枣核，再用三根小木棍插在枣上，作三足立于桌上，枣核朝上；然后选两枚同样重的小枣，将它们插在一根细竹篾（miè）的两端；最后将竹篾小心翼翼地搁在枣核上，轻轻一推，竹篾就会旋转起来。比赛的时候，谁让竹篾转的圈数更多，谁就赢了。"}, {"t": "p", "v": "调皮的小朋友会去斗蟋蟀。他们趁着夜晚蟋蟀活动的时候，用自制的工具捕捉雄蟋蟀，然后和小伙伴们一比高低，看看谁的蟋蟀更加勇猛。"}, {"t": "p", "v": "4 冬日：冰嬉，观皮影"}, {"t": "p", "v": "天寒地冻的冬日，水面结起了厚厚的冰，小朋友们纷纷跑到冰面上撒欢。清代画家金廷标的《冰戏图》中，小朋友或是拉扯着同伴的衣服在冰面上小心翼翼地走着，或是摔了个四仰八叉，或是伸脚跃跃欲试，欢乐极了。"}, {"t": "p", "v": "皮影戏也是小朋友们很喜爱的节目。宋朝的元宵节，为了防止小朋友走失，东京的每一个巷子都会搭一个小棚子放皮影戏，以此来吸引小孩子，避免他们到处乱跑。"}, {"t": "p", "v": "乐人像陶俑"}]}, {"id": 13, "title": "藏在成语中的乐器", "emoji": "🎵", "page": 6, "audio": "audio/13.mp3", "image_full": "images/page6.jpg", "parts": [{"t": "p", "v": "黄钟毁弃，瓦釜雷鸣"}, {"t": "p", "v": "屈原自幼勤奋好学，胸怀大志，年轻时很受楚怀王信任，后来楚怀王因听信谗言而放逐了他。楚襄王即位后，屈原又为谗言所害，再次被放逐。"}, {"t": "p", "v": "经历了人生起落的屈原，写下《九歌》和《卜居》等充满深意的作品，借以表达自己坚定不移的意志和决心。"}, {"t": "p", "v": "他在《卜居》中写道：“黄钟毁弃，瓦釜雷鸣；谗人高张，贤士无名。”黄钟被毁坏丢弃，瓦釜却能发出响亮的声音，正如有才能的贤士被弃置不用，而无才能的平庸之辈却居于高位。"}, {"t": "p", "v": "胶柱鼓瑟"}, {"t": "p", "v": "从前，有个齐国人跟一个赵国人学习鼓瑟。他不愿意刻苦钻研鼓瑟的技术，于是想了一个自以为绝佳的办法。当老师把瑟的音调调整好后，齐国人便将瑟上用于调音的柱用胶粘起来，然后高高兴兴地回到了家乡。"}, {"t": "p", "v": "三年后，齐国人还是无法弹出一支像样的曲子。一天，他又遇到了一个赵国人，便向人家请教到底是哪里出了问题。对方听了他是如何学习鼓瑟的，才知道原来这个齐国人竟然如此愚蠢，调音柱都被胶粘住了，他还怎么能弹奏出千变万化、丰富多样的曲调呢？"}, {"t": "p", "v": "后来，人们便用“胶柱鼓瑟”来比喻生搬硬套、不知灵活变通。司马迁在《史记》中用这个成语来形容纸上谈兵的赵括。"}, {"t": "p", "v": "笙磬同音"}, {"t": "p", "v": "玄武门之变后，唐太宗李世民登上皇位。王朝建立之初，各种规章制度都亟待制定，幸好唐太宗有两个非常得力的助手，他们就是房玄龄和杜如晦。"}, {"t": "p", "v": "《旧唐书》中记载，每当唐太宗和房玄龄商谈国事的时候，房玄龄能够给出非常完善的建议，却总是无法做决定。这个时候，唐太宗就会把杜如晦请来帮忙做决断。人们认为房、杜二人一同辅政，各有所长却又合作无间，因而称赞他们道：“笙磬同音，惟房与杜。”"}, {"t": "p", "v": "“笙磬同音”原是《诗经·小雅·钟鼓》中的一句，人们借来比喻房玄龄和杜如晦彼此齐心协力，就好像笙、磬两种乐器和谐地演奏出美妙的乐曲。"}, {"t": "p", "v": "- （左上角）《卜居》：敢问路在何方？"}, {"t": "p", "v": "“卜居”意为问卜何处可居，然而屈原真正想问的，是立身处世之道。"}, {"t": "img", "v": "p6_bronze", "cap": "古代青铜礼器"}, {"t": "p", "v": "《卜居》全篇以屈原问卜开篇，以詹尹的回答收尾，中间贯穿了数组“宁……将……”的两难句式，表达了屈原对当时黑暗社会的不满与愤懑，对理想中真善美的追求。"}, {"t": "p", "v": "- （左侧）成功“跨界”的孔夫子"}, {"t": "p", "v": "“至圣先师”孔子不仅是我国古代杰出的思想家，还是一位卓越的音乐家呢！"}, {"t": "p", "v": "他会唱歌，而且唱得十分认真，“子与人歌而善，必使反之，而后和之”。"}, {"t": "p", "v": "他会玩乐器，击磬、鼓瑟都不在话下。"}, {"t": "p", "v": "他还会作曲，当他听说赵简子杀害了两位贤大夫后，愤而创作琴曲《陬（zōu）操》以表达自己哀痛的心情。"}, {"t": "p", "v": "他还是个音乐“发烧友”，当他在齐国听到《韶》乐后，便终日难忘，“三月不知肉味”。"}, {"t": "p", "v": "- （右上角插图说明）"}, {"t": "p", "v": "古人认为，金、玉是世间万物中最为精纯的东西，以真金美玉制作钟磬，才能配得上天地神祇。"}, {"t": "p", "v": "- （中间插图说明）"}, {"t": "p", "v": "瑟是一种拨奏弦鸣乐器，盛行于先秦时期。古瑟有五十弦，所以李商隐说“锦瑟无端五十弦”，后来的瑟有二十五弦、十六弦等。"}, {"t": "p", "v": "- （右下角插图说明）"}, {"t": "p", "v": "笙又称芦笙，是世界上现存大多数簧片乐器的鼻祖。传说女娲发明了笙。笙的发音遵循和声原则，声音饱满而悦耳动听。"}, {"t": "p", "v": "- （左下角）趣味挑战"}, {"t": "p", "v": "与乐器有关的成语还有很多呢，试着将下面这些乐器填进括号中，组成成语吧！"}, {"t": "p", "v": "钟 竽 琴 磬"}, {"t": "p", "v": "滥（ ）充数 室如悬（ ）"}, {"t": "p", "v": "（ ）鸣鼎食 焚（ ）煮鹤"}, {"t": "p", "v": "答案请在本期找。"}]}, {"id": 14, "title": "围观！文人们的自我介绍", "emoji": "🖋️", "page": 7, "audio": "audio/14.mp3", "image_full": "images/page7.jpg", "parts": [{"t": "p", "v": "围观！文人们的自我介绍"}, {"t": "p", "v": "同学们有没有向别人做过自我介绍呢？古代那些才华横溢、恃才傲物的文人们，又会怎样介绍自己呢？一起来看看吧！"}, {"t": "p", "v": "图 为清代石涛所画的《西园雅集图》(局部)，古代文人聚会称为“雅集”。西园是北宋驸马都尉王诜（shēn）的花园，王诜曾邀苏轼、苏辙、黄庭坚等16位文人名士在此聚会，李公麟作《西园雅集图》后人景仰宋、黄等人，纷纷以此题材作画。"}, {"t": "p", "v": "“人不轻狂枉少年”组"}, {"t": "p", "v": "这一组出场的诗人，都是很有些才华在身上的，不然也不会将“我简直太优秀了”表达得让人五体投地。"}, {"t": "p", "v": "“诗仙”李白说：“我本楚狂人，凤歌笑孔丘。手持绿玉杖，朝别黄鹤楼。五岳寻仙不辞远，一生好入名山游。”"}, {"t": "p", "v": "李太白尽显狂士本色，连孔老夫子都不放在眼中，一生只喜欢游山玩水，求仙访道。"}, {"t": "p", "v": "“诗圣”杜甫不甘落后，他说：“甫昔少年日，早充观国宾。读书破万卷，下笔如有神。”没想到吧？杜甫竟也有年少轻狂之时。"}, {"t": "p", "v": "晚出生了几百年的宋朝大词人辛弃疾，不遗憾见不到疏狂的前辈，只恨他们见不到自己的疏狂：“不恨古人吾不见，恨古人不见我狂耳。知我者，二三子。”世上的知己还是太少了啊，只有寥寥的两个。"}, {"t": "p", "v": "“别具一格”组"}, {"t": "img", "v": "p7_qingming", "cap": "古代文人雅集"}, {"t": "p", "v": "汉代的东方朔一本正经地写了一篇非常详细的自我介绍：“十五学击剑。十六学诗书，诵二十二万言。十九学孙吴兵法，”"}, {"t": "p", "v": "战阵之具，钲（zhēng）鼓之教，亦诵十二万言。凡臣朔固已诵四十四万言。又常服子路之言。臣朔年二十二，长九尺三寸，目若悬珠，齿若编贝，勇若孟贲（bēn），捷若庆忌，廉若鲍叔，信若尾生。若此，可以为天子大臣矣。”"}, {"t": "p", "v": "这篇自我介绍半真半假而又妙趣横生，恐怕没有人知道，他究竟读了哪些书和兵书，居然都是“二十二万言”。"}, {"t": "p", "v": "“成绩”和“麻烦”是怎么来的？"}, {"t": "p", "v": "“成绩”和“麻烦”这两个我们经常使用的词，竟然都跟“绩麻”有关。前面我们说过，麻曾是人们最主要的纺织原料，但麻织品做起来并不容易。人们首先要通过一系列的工序，从麻类植物中获取麻纤维，再将麻纤维捻（niǎn）接成线，也就是“绩麻”。“成”是指事物发展到一定的状态。只有成“绩”多了，才能做成衣服。而在古代，解决“穿”的问题是大功一件，后来“成绩”便引申为成就之意。将麻类织物变成衣服的过程，是非常烦琐且困难的，由此也滋生了“麻烦”这个词。"}, {"t": "p", "v": "字词：苎麻的原产地是中国，所以国外也称苎麻为“中国草”。"}, {"t": "p", "v": "东方朔自认“廉若鲍叔”，鲍叔是谁？"}, {"t": "p", "v": "鲍叔又称鲍叔牙，他年少的时候有一个好朋友，名叫管仲。两人曾一起经商，由于管仲家里很穷，还有一个老母亲要赡养，所以分钱的时候经常会多拿一些，但鲍叔牙并不因此认为管仲是一个贪财的家伙。而且他十分信任管仲的能力，觉得管仲有一天能干大事。"}, {"t": "p", "v": "齐桓公当上国君后，鲍叔牙便将管仲推荐给他当丞相。后来，管仲果然干了大事，他辅佐齐桓公成了春秋时期的第一个霸主。"}, {"t": "p", "v": "如今，人们用“管鲍之交”来比喻朋友之间的深厚友谊。（原刊配图：记录管仲遗说的《管子》）"}, {"t": "p", "v": "“看破人生”组"}, {"t": "p", "v": "当诗人们经历了人生的起落，心境有了新的变化。"}, {"t": "p", "v": "宋朝词人苏轼说：“不用思量今古，俯仰昔人非。谁似东坡老，白首忘机。”东坡先生看淡了今古，心态愈加超然旷达起来。"}, {"t": "p", "v": "南宋最牛“外交官”范成大晚年隐居石湖时，则说自己“退闲惊客至，衰懒怕书来。日日教浇竹，朝朝遣探梅”。"}, {"t": "p", "v": "为什么我们很少听说“宋诗”？"}, {"t": "p", "v": "说起诗歌，就不得不提唐诗。宋诗成就也很高，不过诗人们更喜欢在诗中讲道理，发议论。"}, {"t": "p", "v": "从数量上来看，今人编写的《全宋诗》中收录了约27万首宋诗，《全宋词》中收录了约2万首宋词，宋词数量远远少于宋诗。"}, {"t": "p", "v": "其实在宋代，写诗仍然是主流，但是宋诗超越了唐诗这座高峰。而词作为一种文体，在宋代得到了充分发展，成就达到顶峰，因此宋词成了宋代文学的标志性体裁。"}]}, {"id": 15, "title": "主题阅读：名著与名家名作", "emoji": "📚", "page": 8, "audio": "audio/15.mp3", "image_full": "images/page8.jpg", "parts": [{"t": "p", "v": "《爱丽丝梦游仙境》"}, {"t": "p", "v": "名著简介"}, {"t": "p", "v": "《爱丽丝梦游仙境》是英国作家刘易斯·卡罗尔创作的一部童话。"}, {"t": "p", "v": "一个叫爱丽丝的小女孩和姐姐在河边看书时睡着了，然后她做了一个梦：她追随着一只穿着背心、揣着怀表、会说话的兔子而掉进了兔子洞，从而来到了另一个世界，展开了一场奇妙的旅行……"}, {"t": "p", "v": "第二部分"}, {"t": "p", "v": "你若可爱，世界就可爱"}, {"t": "img", "v": "p8_alice", "cap": "《爱丽丝梦游仙境》"}, {"t": "p", "v": "名家名作"}, {"t": "p", "v": "华瞻的日记（节选）"}, {"t": "p", "v": "丰子恺"}, {"t": "p", "v": "这“家”的分配法，不知是谁定的，真是无理至极了。想来总是大人们弄出来的。大人们的无理，近来我常常感到，不止这一端：那一天爸爸同我到先施公司去，我看见地上放着许多小汽车、小脚踏车，这分明是我们小孩子用的；但是爸爸一定不肯给我拿一部回家，让它许多空摆在那里。回来的时候，我看见许多汽车停在路旁；我要坐，爸爸一定不给我坐，让它们空停在路旁。又有一次，娘姨抱我到街里去，一个撑着许多小花篮的老太婆，口中吹着笛子，手里拿着一只小花篮，向我看，把手中的花篮递给我；然而娘姨一定不要，急忙抱我走开去。这种小花篮，原是小孩子玩的，况且那老太婆明明表示愿意给我，娘姨何以一定叫我不要接呢？娘姨也无理，这大概是爸爸教她的。"}, {"t": "p", "v": "（插图说明：丰子恺先生的画）"}, {"t": "p", "v": "第三部分"}, {"t": "img", "v": "p8_feng", "cap": "丰子恺漫画《生机》"}, {"t": "p", "v": "城南旧事（节选）"}, {"t": "p", "v": "林海音"}, {"t": "p", "v": "吃完晚饭我到胡同口去接了妞儿来，天气不冷了，我和妞儿到空闲着的西厢房里玩，那里堆着拆下来的炉子、烟筒，不用的桌椅和床铺。一只破藤箱子里，养了最近买的几只刚孵出来的小油鸡，那柔软的小黄绒毛太好玩了，我和妞儿蹲着玩弄箱里的几只小油鸡。看小鸡啄米吃，总是吃，总是吃，怎么不停啊！"}, {"t": "p", "v": "小鸡吃不够，我们可是看够了，盖上藤箱，我们站起来玩别的。拿两个制钱穿在一根细绳子上，手提着，我们玩踢制钱，每一踢，两个制钱打在鞋帮上“咯噔”地响。妞儿踢时腰一扭一扭的，显得那么娇。"}, {"t": "p", "v": "（插图说明：老北京的胡同）"}, {"t": "p", "v": "第四部分"}, {"t": "img", "v": "p8_qianmen", "cap": "老北京前门"}, {"t": "p", "v": "我读一本小书同时又读一本大书（节选）"}, {"t": "p", "v": "沈从文"}, {"t": "p", "v": "若在四月落了点小雨，山地里田塍上各处全是蟋蟀声音，真使人心花怒放。在这些时节，我便觉得学校没有意思，简直坐不住，总得想方设法逃学上山去捉蟋蟀。有时没有什么东西安置这小东西，就走到那里去，把第一只捉到后又捉第二只，两只手各有一只，就放第三只。本地蟋蟀分春秋二季，春季的多在田坝泥草里，秋季的多在人家附近石罅里瓦砾中，如今既然这东西只在泥层里，故或两只手心各有一只小东西后，我总可以想方设法把第三只从泥土中赶出，看看比较手中大的，即开释了手中所有，捕捉新的，如此轮流换去，一整天仅捉回不少小虫。城头上有白色炊烟，街巷里有摇铃铛卖煤油的声音，约当下午三点时，赶忙走到一个刻花板的老师匠那里去，很兴奋地同那木匠说：“师傅师傅，今天可捉到大虫了！”"}, {"t": "p", "v": "（插图说明：沈从文的故乡凤凰古城）"}, {"t": "p", "v": "参考赏析"}, {"t": "p", "v": "温平充敬 室如悬磬 钟鸣鼎食 焚琴煮鹤"}, {"t": "img", "v": "p8_phoenix", "cap": "沈从文故乡凤凰古城"}, {"t": "p", "v": "页脚信息"}, {"t": "p", "v": "主编：冯骥 马德 副主编：郭彪 文字编辑：陈雪 孙雯 史真真 卢星 王煜 张宏虹"}, {"t": "p", "v": "美编：张秀芳 地址：郑州祥盛街27号 印刷：河南大印美印刷有限公司"}, {"t": "p", "v": "开四版 发行电话：(0371) 53610175 68698867(合作热线)"}, {"t": "p", "v": "读者咨询：(0371) 68698015 全年52期 全年定价：206元"}, {"t": "p", "v": "天星教育 全年52期 同步课本 关爱健康 1-6年级任选 大字更护眼 分级阅读更贴心 纸张不刺眼 一课一册好习惯 无怕大豆油墨"}, {"t": "p", "v": "上课认真听 下课练天星"}]}];
+let cur=0;
+const ov=document.getElementById('ov'),panel=document.getElementById('panel');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function openPanel(i){
+ cur=(i+DATA.length)%DATA.length; const a=DATA[cur];
+ document.getElementById('pemoji').textContent=a.emoji;
+ document.getElementById('ptitle').textContent=a.title;
+ document.getElementById('ppage').textContent='📖 原书第 '+a.page+' 版';
+ const au=document.getElementById('paudio'); au.src=a.audio; au.load();
+ document.getElementById('ptext').innerHTML=a.parts.map(x=>x.t==='p'
+   ? '<p>'+esc(x.v)+'</p>'
+   : '<figure><img src="illustrations/'+x.v+'.jpg" alt="'+esc(x.cap)+'" onclick="window.open(this.src)"><figcaption>🖼️ '+esc(x.cap)+'</figcaption></figure>'
+ ).join('');
+ ov.classList.add('show'); panel.scrollTop=0;
+ document.querySelectorAll('.card').forEach((c,k)=>c.style.outline=k===cur?'4px solid #ff8fab':'none');
+}
+function closePanel(){ov.classList.remove('show');document.getElementById('paudio').pause();}
+document.querySelectorAll('.card').forEach((c,i)=>c.addEventListener('click',()=>openPanel(i)));
+document.getElementById('prev').onclick=()=>openPanel(cur-1);
+document.getElementById('next').onclick=()=>openPanel(cur+1);
+document.getElementById('btnImg').onclick=()=>window.open(DATA[cur].image_full,'_blank');
+document.addEventListener('keydown',e=>{if(!ov.classList.contains('show'))return;
+ if(e.key==='Escape')closePanel();if(e.key==='ArrowLeft')openPanel(cur-1);if(e.key==='ArrowRight')openPanel(cur+1);});
+</script></body></html>

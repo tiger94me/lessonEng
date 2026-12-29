@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Unit 5 Look into the future · 教学视频（精讲版）</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width:100%; height:100%; overflow:hidden; background:linear-gradient(160deg,#fff4d6,#ffe4ec 60%,#e7f1ff);
+  font-family:"Comic Sans MS","Arial Rounded MT Bold","Microsoft YaHei","PingFang SC",sans-serif; }
+#rotTip { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:99;
+  display:none; align-items:center; gap:10px; background:rgba(44,53,87,.92); color:#fff;
+  border-radius:999px; padding:9px 14px; font-size:15px; font-weight:700; white-space:nowrap;
+  box-shadow:0 6px 20px rgba(0,0,0,.22); }
+#rotTip button { border:none; background:#ffb92e; color:#4b2500; border-radius:999px;
+  padding:6px 12px; font-size:14px; font-weight:800; cursor:pointer; }
+#viewport { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+#stage { position:relative; width:1920px; height:1080px; transform-origin:center center; overflow:hidden; background:#eef4ff; border-radius:18px; box-shadow:0 18px 50px rgba(60,30,20,.18); }
+.hero { position:absolute; inset:-26px; width:calc(100% + 52px); height:calc(100% + 52px); object-fit:cover; }
+.veil { position:absolute; inset:0; pointer-events:none; }
+.blackboard { position:absolute; inset:0; background:radial-gradient(circle at 50% 18%, #3b337e 0%, #1e1b4b 68%, #12102c 100%);
+  opacity:0; pointer-events:none; }
+.orb { position:absolute; right:120px; top:90px; width:210px; height:210px; border-radius:50%;
+  background:radial-gradient(circle at 36% 34%, #d8fbff, #7dd3fc 62%, #3b82f6);
+  box-shadow:0 0 90px rgba(125,211,252,.6); opacity:0; }
+.spark { position:absolute; font-size:24px; opacity:.7; pointer-events:none; }
+.bookwrap { position:absolute; left:44px; top:40px; width:164px; height:224px; z-index:60;
+  filter:drop-shadow(0 14px 22px rgba(20,10,50,.45)); }
+.bookwrap img { width:100%; height:100%; object-fit:cover; border-radius:8px; border:4px solid #fff; display:block; }
+.bookwrap::before { content:""; position:absolute; left:-11px; top:6px; width:12px; height:212px; border-radius:4px 0 0 4px;
+  background:linear-gradient(#b8322b,#7e1b18); }
+.bookwrap .shine { position:absolute; inset:0; border-radius:8px; pointer-events:none;
+  background:linear-gradient(115deg, transparent 35%, rgba(255,255,255,.55) 48%, transparent 60%); background-size:260% 100%; }
+.book-tag { position:absolute; left:184px; top:52px; z-index:61; padding:6px 14px; border-radius:999px;
+  background:linear-gradient(135deg,#6366f1,#3b82f6); color:#fff; font-size:16px; font-weight:900;
+  box-shadow:0 5px 0 #1d4ed8, 0 10px 18px rgba(30,40,120,.35); white-space:nowrap; }
+#progress { position:absolute; left:0; top:0; height:8px; background:linear-gradient(90deg,#38bdf8,#8b5cf6); z-index:90; width:0; }
+.scene { position:absolute; inset:0; display:none; z-index:20; }
+.hdr { position:absolute; left:440px; top:44px; font-size:26px; font-weight:900; color:#fff;
+  background:linear-gradient(135deg,#6366f1,#3b82f6); padding:9px 26px; border-radius:999px;
+  box-shadow:0 5px 0 #1d4ed8, 0 10px 20px rgba(30,40,120,.3); letter-spacing:1px; }
+.hdr.dark { background:linear-gradient(135deg,#f59e0b,#ef4444); color:#fff; box-shadow:0 5px 0 #b91c1c; }
+.bubble { position:absolute; z-index:30; padding:18px 28px; border-radius:28px; border:5px solid #fff;
+  box-shadow:0 12px 26px rgba(20,10,50,.28), inset 0 3px 0 rgba(255,255,255,.45); max-width:1180px; }
+.bubble .en { font-size:32px; font-weight:900; line-height:1.25; }
+.bubble .zh { margin-top:5px; font-size:20px; font-weight:800; opacity:.9; }
+.b-red { background:linear-gradient(135deg,#ff8a6b,#f2544b); color:#fff; }
+.b-blue { background:linear-gradient(135deg,#60a5fa,#3b82f6); color:#fff; }
+.b-green { background:linear-gradient(135deg,#63d68a,#25b573); color:#fff; }
+.bubble::after { content:""; position:absolute; bottom:-18px; left:42%; width:0; height:0;
+  border-style:solid; border-width:22px 0 0 22px; border-color:#f2544b transparent transparent transparent; }
+.b-blue::after { border-color:#3b82f6 transparent transparent transparent; }
+.b-green::after { border-color:#25b573 transparent transparent transparent; }
+.title-big { position:absolute; left:290px; top:245px; z-index:30; }
+.title-big .badge { display:inline-block; background:#38bdf8; color:#0c2d52; font-size:30px; font-weight:900;
+  padding:8px 26px; border-radius:999px; box-shadow:0 5px 0 #0284c7; }
+.title-big h1 { font-size:92px; line-height:1.15; margin-top:18px; text-shadow:0 6px 0 rgba(30,20,90,.35), 0 12px 24px rgba(0,0,0,.25); }
+.title-big .sub { margin-top:16px; font-size:34px; font-weight:900; color:#fff;
+  background:rgba(59,82,190,.88); display:inline-block; padding:8px 26px; border-radius:999px; }
+.wgrid { position:absolute; left:250px; top:155px; width:1590px; display:grid; gap:14px; }
+.wcard { background:#fff; border:3px solid #cdd9f8; border-radius:16px; padding:12px 6px; text-align:center;
+  box-shadow:0 6px 14px rgba(30,20,90,.10); }
+.wcard .w { font-size:26px; font-weight:900; color:#3b3a9e; white-space:nowrap; }
+.wcard .p { font-size:14px; color:#6a6a9c; margin-top:3px; font-family:Arial,"Segoe UI",sans-serif; }
+.wcard .z { font-size:16px; font-weight:800; color:#2c2a4a; margin-top:5px; }
+.wcard.on { border-color:#3b82f6; background:#e0f2fe; box-shadow:0 0 0 5px rgba(59,130,246,.32), 0 10px 20px rgba(30,80,180,.22); transform:scale(1.04); }
+.wcard.on .w { color:#1d4ed8; }
+.strip { position:absolute; left:250px; right:70px; border-radius:18px; padding:12px 24px; font-size:24px; font-weight:900; }
+.strip.warn { background:#fff1d6; border:3px solid #f59e0b; color:#a62b1a; }
+.strip.info { background:rgba(240,246,255,.96); border:3px solid #a5b4fc; color:#312e81; }
+.sec-tag { position:absolute; left:250px; font-size:22px; font-weight:900; color:#fff;
+  background:#6366f1; padding:5px 18px; border-radius:999px; }
+.ph-list { position:absolute; left:250px; top:145px; width:1590px; display:flex; flex-direction:column; gap:8px; }
+.ph { display:flex; align-items:center; gap:18px; background:#fff; border:3px solid #cdd9f8; border-radius:16px;
+  padding:7px 22px; box-shadow:0 4px 12px rgba(30,20,90,.09); }
+.ph .ico { font-size:30px; width:46px; text-align:center; }
+.ph .en { font-size:29px; font-weight:900; color:#3b3a9e; flex:1; }
+.ph .zh { font-size:24px; font-weight:800; color:#4a445e; }
+.ph.on { border-color:#3b82f6; background:#e0f2fe; transform:translateX(14px); box-shadow:0 0 0 4px rgba(59,130,246,.25), 0 8px 20px rgba(30,80,180,.2); }
+.ai-col { position:absolute; top:190px; width:490px; height:440px; border-radius:26px; padding:22px 26px; border:5px solid #fff; color:#fff; }
+.ai-col.y { left:250px; background:linear-gradient(145deg,#60a5fa,#2563eb); }
+.ai-col.igh { left:770px; background:linear-gradient(145deg,#a78bfa,#7c3aed); }
+.ai-col.ie { left:1290px; background:linear-gradient(145deg,#34d399,#059669); }
+.ai-col .sym { font-size:64px; font-weight:900; line-height:1; text-shadow:0 4px 0 rgba(0,0,0,.18); font-family:Arial,"Segoe UI",sans-serif; }
+.ai-col .tag { font-size:20px; font-weight:800; opacity:.95; margin-top:6px; line-height:1.45; }
+.ai-col .words { margin-top:20px; display:flex; flex-wrap:wrap; gap:12px; }
+.ai-col .word { background:rgba(255,255,255,.94); color:#2c2a4a; border-radius:14px; padding:8px 18px;
+  font-size:30px; font-weight:900; }
+.ai-col .word.on { background:#fef08a; transform:scale(1.09); box-shadow:0 0 0 4px rgba(253,224,71,.75); }
+.rule-box { position:absolute; left:250px; top:660px; width:1530px; background:rgba(240,246,255,.96);
+  border:4px solid #7dd3fc; border-radius:20px; padding:15px 28px; font-size:23px; font-weight:800; color:#312e81; line-height:1.55; }
+.rule-box b { color:#c23820; }
+.board { position:absolute; left:250px; top:160px; width:1590px; background:rgba(255,255,255,.97);
+  border:5px solid #a5b4fc; border-radius:24px; padding:22px 30px; box-shadow:0 14px 40px rgba(0,0,0,.3); }
+.board .line { font-size:26px; font-weight:900; color:#2c2a4a; margin:9px 0; padding:5px 10px; border-radius:10px; line-height:1.35; }
+.board .line.on { background:#e0f2fe; box-shadow:0 0 0 3px rgba(59,130,246,.3); }
+.board .line .en { color:#1d4ed8; }
+.board .line .zh { font-size:17px; color:#6a6a9c; font-weight:700; margin-left:10px; white-space:nowrap; }
+.block { display:inline-block; padding:5px 12px; border-radius:10px; color:#fff; font-weight:900; margin:0 3px;
+  font-size:23px; white-space:nowrap; }
+.block.a { background:#3b82f6; } .block.b { background:#8b5cf6; } .block.c { background:#10b981; } .block.d { background:#f59e0b; }
+.badge3 { display:inline-block; background:#eef2ff; border:3px solid #a5b4fc; color:#3730a3; font-size:18px;
+  font-weight:900; padding:4px 10px; border-radius:999px; margin:3px 4px 3px 0; white-space:nowrap; }
+.qrow { position:absolute; left:250px; width:1590px; background:#fff; border:4px solid #cdd9f8; border-radius:18px;
+  padding:13px 26px; box-shadow:0 6px 16px rgba(30,20,90,.12); opacity:0; }
+.qrow.on { border-color:#3b82f6; background:#eff6ff; box-shadow:0 0 0 4px rgba(59,130,246,.25), 0 8px 18px rgba(30,80,180,.18); }
+.qrow .qt { font-size:26px; font-weight:900; color:#2c2a4a; }
+.qrow .qt .no { display:inline-block; background:#3b82f6; color:#fff; border-radius:999px; padding:2px 14px; margin-right:14px; font-size:22px; }
+.qrow .qa { margin-top:6px; font-size:25px; font-weight:900; color:#059669; }
+.qrow .qa.wait { color:#b06a1a; }
+.big-wish { position:absolute; left:0; right:0; top:800px; text-align:center; z-index:40; opacity:0;
+  font-size:52px; font-weight:900; color:#fff; text-shadow:0 5px 0 #1d4ed8, 0 12px 26px rgba(0,0,0,.4); }
+#subbar { position:absolute; left:0; right:0; bottom:0; height:118px; z-index:80;
+  background:linear-gradient(180deg, rgba(18,16,44,0), rgba(18,16,44,.88) 28%, rgba(18,16,44,.95));
+  display:flex; align-items:center; justify-content:center; padding:0 220px 8px 220px; }
+#subbar .spk { position:absolute; left:44px; bottom:30px; background:#7dd3fc; color:#0c2d52; font-size:22px;
+  font-weight:900; padding:7px 18px; border-radius:999px; }
+#subbar .tag2 { position:absolute; right:44px; bottom:30px; background:rgba(255,255,255,.18); color:#bae6fd;
+  font-size:18px; font-weight:800; padding:6px 14px; border-radius:999px; }
+#subbar .txt { color:#fff; font-size:32px; font-weight:800; text-align:center; line-height:1.28;
+  text-shadow:0 2px 8px rgba(0,0,0,.6); }
+#hint { position:absolute; right:40px; bottom:130px; z-index:85; color:rgba(255,255,255,.8); font-size:18px;
+  background:rgba(18,16,44,.5); padding:4px 12px; border-radius:999px; }
+</style>
+</head>
+<body>
+<div id="rotTip"><span>↻ 横屏观看更清晰</span><button type="button" id="fsBtn">⛶ 全屏</button></div>
+<div id="viewport"><div id="stage">
+  <div id="progress"></div>
+  <img class="hero" id="hero" src="assets/unit5_hero.jpg" alt="">
+  <div class="veil" id="veil"></div>
+  <div class="blackboard" id="bb"></div>
+  <div class="orb" id="orb"></div>
+  <div id="sparks"></div>
+  <div class="bookwrap" id="book"><img src="assets/book_cover.png" alt=""><div class="shine" id="shine"></div></div>
+  <div class="book-tag">外研版五上 · Unit 5 · 精讲版</div>
+
+  <!-- S1 -->
+  <div class="scene" id="s1">
+    <div class="title-big" id="s1_title">
+      <div class="badge">UNIT 5</div>
+      <h1><span style="color:#7dd3fc">Look into</span> <span style="color:#c4b5fd">the</span> <span style="color:#fcd34d">future</span></h1>
+      <div class="sub">展望未来 · 机器人 · 智能科技 · 太空与海底</div>
+    </div>
+    <div class="bubble b-red" id="s1_b" style="left:1150px; top:560px; transform:rotate(-2deg); opacity:0">
+      <div class="en">This robot is so cool!</div><div class="zh">这个机器人太酷啦！</div>
+    </div>
+  </div>
+
+  <!-- S2 词汇① -->
+  <div class="scene" id="s2">
+    <div class="hdr" id="s2_hdr">模块一 · 词汇① 未来与科技（10 词 · 逐词读两遍）</div>
+    <div class="wgrid" id="s2_grid" style="grid-template-columns:repeat(5,1fr)"></div>
+    <div class="strip info" id="s2_tip" style="top:650px">📌 Mars 是火星专名，首字母大写｜space 表示太空时零冠词：in space｜fly 与 sky 都含 /aɪ/</div>
+    <div class="strip warn" id="s2_warn" style="top:745px">⚠️ 区分：<b>future</b> /ˈfjuːtʃə/ 的 u 读 /juː/，不是 /aɪ/；<b>machine</b> /məˈʃiːn/ 注意 ch 读 /ʃ/</div>
+  </div>
+
+  <!-- S3 词汇② -->
+  <div class="scene" id="s3">
+    <div class="hdr" id="s3_hdr">模块一 · 词汇② 生活与动作（11 词 · 逐词读两遍）</div>
+    <div class="wgrid" id="s3_grid" style="grid-template-columns:repeat(6,1fr)"></div>
+    <div class="strip warn" id="s3_warn" style="top:690px">⚠️ <b>housework 不可数</b>：不说 a housework / many houseworks；<b>chores 用复数</b>：do the chores</div>
+    <div class="strip info" id="s3_tip" style="top:785px">📌 help at home 在家帮忙 · live under the sea 住海底 · dream 梦想 · think 想</div>
+  </div>
+
+  <!-- S4 词汇③ -->
+  <div class="scene" id="s4">
+    <div class="hdr" id="s4_hdr">模块一 · 词汇③ 其他高频（10 词 · 逐词读两遍）</div>
+    <div class="wgrid" id="s4_grid" style="grid-template-columns:repeat(5,1fr)"></div>
+    <div class="strip info" id="s4_tip" style="top:650px">📌 <b>will</b> 是情态动词，后接动词原形，无人称变化｜in five years 五年后｜maybe 也许</div>
+    <div class="strip warn" id="s4_warn" style="top:745px">⚠️ <b>bright</b> /braɪt/ 含 /aɪ/（igh 组合）；<b>happy</b> /ˈhæpi/ 的 y 读 /ɪ/，不是 /aɪ/</div>
+  </div>
+
+  <!-- S5 短语① -->
+  <div class="scene" id="s5">
+    <div class="hdr" id="s5_hdr">模块一 · 短语① 时间与家务（前 10 条 · 逐条读两遍）</div>
+    <div class="ph-list" id="s5_list"></div>
+  </div>
+
+  <!-- S6 短语② -->
+  <div class="scene" id="s6">
+    <div class="hdr" id="s6_hdr">模块一 · 短语② 未来出行与生活（后 10 条 · 逐条读两遍）</div>
+    <div class="ph-list" id="s6_list" style="gap:6px"></div>
+    <div class="strip warn" id="s6_syn" style="top:885px; font-size:23px; opacity:0">⭐ 同义考点：<b>take care of = keep an eye on</b>（照顾、照看）</div>
+  </div>
+
+  <!-- S7 语音 /aɪ/ -->
+  <div class="scene" id="s7">
+    <div class="hdr dark" id="s7_hdr">模块二 · 重点发音 /aɪ/（字母组合 y · igh · ie）</div>
+    <div class="ai-col y" id="s7_y">
+      <div class="sym">y → /aɪ/</div><div class="tag">y 在<b>单音节词尾</b>读 /aɪ/，口型由 /a/ 滑向 /ɪ/，饱满到位</div>
+      <div class="words"><div class="word" data-w="sky">sky</div><div class="word" data-w="fly">fly</div></div>
+    </div>
+    <div class="ai-col igh" id="s7_igh">
+      <div class="sym">igh → /aɪ/</div><div class="tag">igh <b>固定</b>读 /aɪ/，三个字母只发一个音，别拆开拼</div>
+      <div class="words"><div class="word" data-w="night">night</div><div class="word" data-w="high">high</div></div>
+    </div>
+    <div class="ai-col ie" id="s7_ie">
+      <div class="sym">ie → /aɪ/</div><div class="tag">ie 在这类词中读 /aɪ/；对比 piece /piːs/ 中读 /iː/</div>
+      <div class="words"><div class="word" data-w="pie">pie</div><div class="word" data-w="lie">lie</div></div>
+    </div>
+    <div class="rule-box" id="s7_rule">① 顺带认读：<b>drive</b> /draɪv/、<b>bright</b> /braɪt/ 也含 /aɪ/　② ⚠️ 反例：<b>happy</b> /ˈhæpi/ 的 y 读 /ɪ/；<b>future</b> /ˈfjuːtʃə/ 的 u 读 /juː/；<b>piece</b> /piːs/ 的 ie 读 /iː/ —— 都不是 /aɪ/</div>
+  </div>
+
+  <!-- S8 课文：7 句气泡依次弹出 -->
+  <div class="scene" id="s8">
+    <div class="hdr" id="s8_hdr">模块三 · Start up 主课文（52 页原文 · 每句读两遍）</div>
+    <div class="bubble b-red" id="s8_b1" style="left:330px; top:220px">
+      <div class="en">This robot is so cool!</div><div class="zh">这个机器人太酷了！</div>
+    </div>
+    <div class="bubble b-blue" id="s8_b2" style="left:560px; top:220px">
+      <div class="en">I still need some time to get it to work. It will help people a lot.</div><div class="zh">我还需要一些时间让它运转起来。它会帮人们很多忙。</div>
+    </div>
+    <div class="bubble b-red" id="s8_b3" style="left:330px; top:220px">
+      <div class="en">What will it do for people?</div><div class="zh">它会为人们做什么？</div>
+    </div>
+    <div class="bubble b-green" id="s8_b4" style="left:430px; top:220px">
+      <div class="en">Will it do our chores? — Yes. We will have more free time.</div><div class="zh">它会做家务吗？—— 会的，我们会有更多空闲时间。</div>
+    </div>
+    <div class="bubble b-green" id="s8_b5" style="left:360px; top:220px">
+      <div class="en">Will it take care of pets? — Yes, it will keep an eye on the pets all day.</div><div class="zh">它会照看宠物吗？—— 会，它会一整天照看宠物。</div>
+    </div>
+    <div class="bubble b-red" id="s8_b6" style="left:330px; top:220px">
+      <div class="en">Will it play with us?</div><div class="zh">它会和我们一起玩吗？</div>
+    </div>
+    <div class="bubble b-blue" id="s8_b7" style="left:410px; top:220px">
+      <div class="en">Will it do my homework? — No, it won't!</div><div class="zh">它会替我做作业吗？—— 不，它不会！</div>
+    </div>
+    <div class="strip info" id="s8_board" style="top:740px; font-size:24px">⭐ 课文核心：<span class="block a">Will + 主语</span> + <span class="block c">动词原形</span>？ → <span class="block c">Yes, it will.</span> / <span class="block d">No, it won't.</span>　｜　<span class="block b">will + 动原</span> 表将来</div>
+    <div class="strip warn" id="s8_warn" style="top:835px">⚠️ will 后接动词原形（✅ It will help. ❌ It will helps.）｜won't = will not，不写 willn't｜回答不用 Yes, it is.</div>
+  </div>
+
+  <!-- S9 五大句型 + 语法 -->
+  <div class="scene" id="s9">
+    <div class="hdr dark" id="s9_hdr">模块三 + 四 · 五大核心句型（逐组两遍）与 will 语法</div>
+    <div class="board" id="s9_left" style="left:250px; top:155px; width:980px">
+      <div class="line" id="s9_q1"><b>① 肯定</b> <span class="en">It will help people a lot.</span><span class="zh">它会帮人们很多忙</span></div>
+      <div class="line" id="s9_q2"><b>② 否定</b> <span class="en">They won't need to worry about food at all.</span><span class="zh">根本不必担心食物</span></div>
+      <div class="line" id="s9_q3"><b>③ 一般疑问</b> <span class="en">Will it take care of pets? — Yes, it will.</span></div>
+      <div class="line" id="s9_q4"><b>④ 特殊疑问</b> <span class="en">What will it do for people?</span><br><span style="margin-left:110px" class="en">It will do our housework.</span></div>
+      <div class="line" id="s9_q5"><b>⑤ There will be</b> <span class="en">There will be more robots in the future.</span><span class="zh">将来会有更多机器人</span></div>
+    </div>
+    <div class="board" id="s9_right" style="left:1260px; top:155px; width:590px">
+      <div class="line" style="font-size:24px;color:#1d4ed8">⭐ will 四句式积木</div>
+      <div class="line" style="font-size:23px;white-space:nowrap"><span class="block a">主语</span> + <span class="block b">will / won't</span> + <span class="block c">动原</span></div>
+      <div class="line" style="font-size:23px;white-space:nowrap"><span class="block b">Will</span> + <span class="block a">主语</span> + <span class="block c">动原</span>？</div>
+      <div class="line" style="font-size:23px;white-space:nowrap"><span class="block d">What</span> + <span class="block b">will</span> + <span class="block a">主语</span> + <span class="block c">do</span>？</div>
+      <div class="line" style="font-size:23px;white-space:nowrap"><span class="block d">There will be</span> + <span class="block c">名词</span></div>
+      <div class="line" style="margin-top:10px">
+        <span class="badge3">in the future</span><span class="badge3">in five years</span><span class="badge3">next week</span><span class="badge3">tomorrow</span><span class="badge3">some day</span>
+      </div>
+      <div class="line" style="font-size:17px;color:#a62b1a;margin-top:8px;line-height:1.6">⚠️ will 无人称变化 · will 后用动原<br>won't=will not · There will be≠will have<br>housework 不可数 · on Mars / on the moon / in space</div>
+    </div>
+    <div class="strip warn" id="s9_tip" style="top:800px; font-size:21px">📌 时间状语：in + 一段时间表示"……之后"（in five years 五年后）｜What will the future be like? — It will be clean and convenient.</div>
+  </div>
+
+  <!-- S10 写作 + 考点 -->
+  <div class="scene" id="s10">
+    <div class="hdr dark" id="s10_hdr">模块四 · 写作范文（5 句逐句两遍）与核心考点 8 条</div>
+    <div class="board" id="s10_left" style="left:250px; top:155px; width:960px">
+      <div class="line" style="font-size:23px;color:#1d4ed8">✍️ 写作范文 · My future life（逐句高亮）</div>
+      <div class="line" id="s10_w1" style="font-size:25px">1 <span class="en">In the future, people will live on Mars.</span><span class="zh">人们将住在火星上</span></div>
+      <div class="line" id="s10_w2" style="font-size:25px">2 <span class="en">Robots will help us do the housework.</span><span class="zh">机器人帮我们做家务</span></div>
+      <div class="line" id="s10_w3" style="font-size:25px">3 <span class="en">There will be special underwater farms.</span><span class="zh">会有特别的海底农场</span></div>
+      <div class="line" id="s10_w4" style="font-size:25px">4 <span class="en">We will travel in space and see the moon.</span><span class="zh">我们将太空旅行看月亮</span></div>
+      <div class="line" id="s10_w5" style="font-size:25px">5 <span class="en">The future will be clean, safe and convenient.</span><span class="zh">未来干净安全又便捷</span></div>
+    </div>
+    <div class="board" id="s10_right" style="left:1240px; top:155px; width:610px">
+      <div class="line" style="font-size:23px;color:#1d4ed8">🎯 核心考点 8 条</div>
+      <div class="line" style="font-size:20px">1. will + 动词原形（肯定/否定/疑问及回答）</div>
+      <div class="line" style="font-size:20px">2. What will ... do? 询问未来动作</div>
+      <div class="line" style="font-size:20px">3. What will the future be like? 描述未来</div>
+      <div class="line" style="font-size:20px">4. There will be ... 表示将来存在</div>
+      <div class="line" style="font-size:20px">5. take care of = keep an eye on 同义</div>
+      <div class="line" style="font-size:20px">6. in + 时间段 表示"……之后"</div>
+      <div class="line" style="font-size:20px">7. 拼写与不可数名词 housework</div>
+      <div class="line" style="font-size:20px">8. 句型转换（肯定↔否定↔疑问简答）</div>
+    </div>
+    <div class="strip info" id="s10_tip" style="top:795px; font-size:21px">📌 写作模板：In the future, ... will ... / There will be ... / The future will be ...（三句成段，套用即得分）</div>
+  </div>
+
+  <!-- S11 三题小测 -->
+  <div class="scene" id="s11">
+    <div class="hdr" id="s11_hdr">课堂小测 · 3 题（出题后停 3 秒公布答案）</div>
+    <div class="qrow" id="s11_q1" style="top:145px"></div>
+    <div class="qrow" id="s11_q2" style="top:290px"></div>
+    <div class="qrow" id="s11_q3" style="top:435px"></div>
+    <div class="big-wish" id="s11_wish">🚀 The future will be bright! 未来一片光明！</div>
+    <div class="strip info" id="s11_sum" style="top:880px; font-size:21px; opacity:0">今日总结：31 词 ＋ 20 短语 ｜ /aɪ/：sky·fly·night·high·pie·lie ｜ will + 动原 · There will be</div>
+  </div>
+
+  <div id="subbar"><div class="spk" id="sub_spk">旁白</div><div class="txt" id="sub_txt"></div><div class="tag2" id="sub_tag"></div></div>
+  <div id="hint">点击画面 播放 / 暂停</div>
+</div></div>
+<audio id="aud" src="assets/mix_all.m4a" preload="auto"></audio>
+<script>
+const TL = {"total": 689.32, "shots": [{"id": 1, "start": 0.0, "end": 14.2, "duration": 14.2, "items": [{"spk": "旁白", "text": "未来世界长什么样？一起学 Unit 5，Look into the future！", "repeat": 1, "tag": null, "start": 0.0, "end": 5.26}, {"spk": "Daming", "text": "This robot is so cool!", "repeat": 2, "tag": "bubble:s1", "start": 5.5, "end": 11.9}], "audio": "assets/shot1.mp3"}, {"id": 2, "start": 14.2, "end": 64.61, "duration": 50.41, "items": [{"spk": "旁白", "text": "第一组，未来与科技类单词，跟我慢慢读两遍：", "repeat": 1, "tag": null, "start": 0.0, "end": 4.68}, {"spk": "英文", "text": "future", "repeat": 2, "tag": "w:future", "start": 4.92, "end": 9.21}, {"spk": "英文", "text": "robot", "repeat": 2, "tag": "w:robot", "start": 9.45, "end": 13.6}, {"spk": "英文", "text": "machine", "repeat": 2, "tag": "w:machine", "start": 13.84, "end": 17.94}, {"spk": "英文", "text": "computer", "repeat": 2, "tag": "w:computer", "start": 18.18, "end": 22.42}, {"spk": "英文", "text": "space", "repeat": 2, "tag": "w:space", "start": 22.66, "end": 26.9}, {"spk": "英文", "text": "travel", "repeat": 2, "tag": "w:travel", "start": 27.14, "end": 31.19}, {"spk": "英文", "text": "fly", "repeat": 2, "tag": "w:fly", "start": 31.43, "end": 35.48}, {"spk": "英文", "text": "sky", "repeat": 2, "tag": "w:sky", "start": 35.72, "end": 39.72}, {"spk": "英文", "text": "moon", "repeat": 2, "tag": "w:moon", "start": 39.96, "end": 43.77}, {"spk": "英文", "text": "Mars", "repeat": 2, "tag": "w:Mars", "start": 44.01, "end": 48.11}], "audio": "assets/shot2.mp3"}, {"id": 3, "start": 64.61, "end": 124.01, "duration": 59.4, "items": [{"spk": "旁白", "text": "第二组，生活与动作类单词，跟我读两遍：", "repeat": 1, "tag": null, "start": 0.0, "end": 4.27}, {"spk": "英文", "text": "help", "repeat": 2, "tag": "w:help", "start": 4.51, "end": 8.32}, {"spk": "英文", "text": "home", "repeat": 2, "tag": "w:home", "start": 8.56, "end": 12.37}, {"spk": "英文", "text": "housework", "repeat": 2, "tag": "w:housework", "start": 12.61, "end": 17.0}, {"spk": "英文", "text": "chores", "repeat": 2, "tag": "w:chores", "start": 17.24, "end": 21.39}, {"spk": "英文", "text": "work", "repeat": 2, "tag": "w:work", "start": 21.63, "end": 25.54}, {"spk": "英文", "text": "live", "repeat": 2, "tag": "w:live", "start": 25.78, "end": 29.83}, {"spk": "英文", "text": "sea", "repeat": 2, "tag": "w:sea", "start": 30.07, "end": 33.88}, {"spk": "英文", "text": "city", "repeat": 2, "tag": "w:city", "start": 34.12, "end": 38.12}, {"spk": "英文", "text": "country", "repeat": 2, "tag": "w:country", "start": 38.36, "end": 42.51}, {"spk": "英文", "text": "dream", "repeat": 2, "tag": "w:dream", "start": 42.75, "end": 46.61}, {"spk": "英文", "text": "think", "repeat": 2, "tag": "w:think", "start": 46.85, "end": 50.8}, {"spk": "旁白", "text": "注意：housework 是不可数名词，不说 a housework；chores 用复数！", "repeat": 1, "tag": null, "start": 51.04, "end": 57.11}], "audio": "assets/shot3.mp3"}, {"id": 4, "start": 124.02, "end": 172.53, "duration": 48.51, "items": [{"spk": "旁白", "text": "第三组，其他高频单词，跟我读两遍：", "repeat": 1, "tag": null, "start": 0.0, "end": 3.98}, {"spk": "英文", "text": "will", "repeat": 2, "tag": "w:will", "start": 4.22, "end": 7.98}, {"spk": "英文", "text": "year", "repeat": 2, "tag": "w:year", "start": 8.22, "end": 12.13}, {"spk": "英文", "text": "many", "repeat": 2, "tag": "w:many", "start": 12.37, "end": 16.28}, {"spk": "英文", "text": "maybe", "repeat": 2, "tag": "w:maybe", "start": 16.52, "end": 20.47}, {"spk": "英文", "text": "soon", "repeat": 2, "tag": "w:soon", "start": 20.71, "end": 24.62}, {"spk": "英文", "text": "clever", "repeat": 2, "tag": "w:clever", "start": 24.86, "end": 28.91}, {"spk": "英文", "text": "strong", "repeat": 2, "tag": "w:strong", "start": 29.15, "end": 33.34}, {"spk": "英文", "text": "happy", "repeat": 2, "tag": "w:happy", "start": 33.58, "end": 37.53}, {"spk": "英文", "text": "bright", "repeat": 2, "tag": "w:bright", "start": 37.77, "end": 41.82}, {"spk": "英文", "text": "danger", "repeat": 2, "tag": "w:danger", "start": 42.06, "end": 46.21}], "audio": "assets/shot4.mp3"}, {"id": 5, "start": 172.53, "end": 232.61, "duration": 60.08, "items": [{"spk": "旁白", "text": "二十条重点短语分两屏，先读前十条，每条读两遍：", "repeat": 1, "tag": null, "start": 0.0, "end": 5.23}, {"spk": "英文", "text": "look into the future", "repeat": 2, "tag": "ph:look into the future", "start": 5.47, "end": 10.91}, {"spk": "英文", "text": "in the future", "repeat": 2, "tag": "ph:in the future", "start": 11.15, "end": 15.92}, {"spk": "英文", "text": "in one hundred years", "repeat": 2, "tag": "ph:in one hundred years", "start": 16.16, "end": 21.84}, {"spk": "英文", "text": "in the year 2080", "repeat": 2, "tag": "ph:in the year 2080", "start": 22.08, "end": 27.67}, {"spk": "英文", "text": "help at home", "repeat": 2, "tag": "ph:help at home", "start": 27.91, "end": 32.63}, {"spk": "英文", "text": "do the chores", "repeat": 2, "tag": "ph:do the chores", "start": 32.87, "end": 37.74}, {"spk": "英文", "text": "do the dishes", "repeat": 2, "tag": "ph:do the dishes", "start": 37.98, "end": 42.89}, {"spk": "英文", "text": "take care of", "repeat": 2, "tag": "ph:take care of", "start": 43.13, "end": 47.76}, {"spk": "英文", "text": "keep an eye on", "repeat": 2, "tag": "ph:keep an eye on", "start": 48.0, "end": 52.82}, {"spk": "英文", "text": "help you out", "repeat": 2, "tag": "ph:help you out", "start": 53.06, "end": 57.78}], "audio": "assets/shot5.mp3"}, {"id": 6, "start": 232.61, "end": 299.39, "duration": 66.78, "items": [{"spk": "旁白", "text": "后十条短语，跟我读两遍：", "repeat": 1, "tag": null, "start": 0.0, "end": 2.9}, {"spk": "英文", "text": "fly in the sky", "repeat": 2, "tag": "ph:fly in the sky", "start": 3.14, "end": 8.29}, {"spk": "英文", "text": "travel to the moon", "repeat": 2, "tag": "ph:travel to the moon", "start": 8.53, "end": 13.73}, {"spk": "英文", "text": "travel in space", "repeat": 2, "tag": "ph:travel in space", "start": 13.97, "end": 19.41}, {"spk": "英文", "text": "work on computers", "repeat": 2, "tag": "ph:work on computers", "start": 19.65, "end": 25.14}, {"spk": "英文", "text": "live on Mars", "repeat": 2, "tag": "ph:live on Mars", "start": 25.38, "end": 30.49}, {"spk": "英文", "text": "live under the sea", "repeat": 2, "tag": "ph:live under the sea", "start": 30.73, "end": 35.79}, {"spk": "英文", "text": "drive a flying car", "repeat": 2, "tag": "ph:drive a flying car", "start": 36.03, "end": 41.52}, {"spk": "英文", "text": "grow food in space", "repeat": 2, "tag": "ph:grow food in space", "start": 41.76, "end": 47.54}, {"spk": "英文", "text": "have a pet robot dog", "repeat": 2, "tag": "ph:have a pet robot dog", "start": 47.78, "end": 53.61}, {"spk": "英文", "text": "worry about", "repeat": 2, "tag": "ph:worry about", "start": 53.85, "end": 58.48}, {"spk": "旁白", "text": "同义考点：take care of 等于 keep an eye on，都表示照顾、照看！", "repeat": 1, "tag": null, "start": 58.72, "end": 64.48}], "audio": "assets/shot6.mp3"}, {"id": 7, "start": 299.39, "end": 353.35, "duration": 53.96, "items": [{"spk": "旁白", "text": "语音重点：字母组合发 /aɪ/，口型由 /a/ 滑向 /ɪ/，饱满到位。先看 y 在单音节词尾：", "repeat": 1, "tag": null, "start": 0.0, "end": 8.16}, {"spk": "英文", "text": "sky", "repeat": 2, "tag": "ai:sky", "start": 8.4, "end": 12.4}, {"spk": "英文", "text": "fly", "repeat": 2, "tag": "ai:fly", "start": 12.64, "end": 16.69}, {"spk": "旁白", "text": "再看 igh，三个字母固定只读一个 /aɪ/，别拆开拼：", "repeat": 1, "tag": null, "start": 16.93, "end": 21.66}, {"spk": "英文", "text": "night", "repeat": 2, "tag": "ai:night", "start": 21.9, "end": 25.85}, {"spk": "英文", "text": "high", "repeat": 2, "tag": "ai:high", "start": 26.09, "end": 29.85}, {"spk": "旁白", "text": "最后 ie 在这类词里也读 /aɪ/：", "repeat": 1, "tag": null, "start": 30.09, "end": 33.21}, {"spk": "英文", "text": "pie", "repeat": 2, "tag": "ai:pie", "start": 33.45, "end": 37.21}, {"spk": "英文", "text": "lie", "repeat": 2, "tag": "ai:lie", "start": 37.45, "end": 41.31}, {"spk": "旁白", "text": "易错提醒：happy 的 y 读 /ɪ/，future 的 u 读 /juː/，都不是 /aɪ/；piece 里的 ie 读 /iː/。顺带认读 drive、bright，也含 /aɪ/！", "repeat": 1, "tag": null, "start": 41.55, "end": 51.65}], "audio": "assets/shot7.mp3"}, {"id": 8, "start": 353.34, "end": 439.07, "duration": 85.73, "items": [{"spk": "旁白", "text": "来看 Start up 主课文，Daming 和爸爸聊家用机器人，每句读两遍：", "repeat": 1, "tag": null, "start": 0.0, "end": 6.41}, {"spk": "Daming", "text": "This robot is so cool!", "repeat": 2, "tag": "bubble:s8_1", "start": 6.65, "end": 13.05}, {"spk": "爸爸", "text": "I still need some time to get it to work. It will help people a lot.", "repeat": 2, "tag": "bubble:s8_2", "start": 13.29, "end": 25.79}, {"spk": "Daming", "text": "What will it do for people?", "repeat": 2, "tag": "bubble:s8_3", "start": 26.03, "end": 32.29}, {"spk": "英文", "text": "Will it do our chores? — Yes. We will have more free time.", "repeat": 2, "tag": "bubble:s8_4", "start": 32.53, "end": 46.8}, {"spk": "英文", "text": "Will it take care of pets? — Yes, it will keep an eye on the pets all day.", "repeat": 2, "tag": "bubble:s8_5", "start": 47.04, "end": 60.69}, {"spk": "Daming", "text": "Will it play with us?", "repeat": 2, "tag": "bubble:s8_6", "start": 60.93, "end": 66.28}, {"spk": "英文", "text": "Will it do my homework? — No, it won't!", "repeat": 2, "tag": "bubble:s8_7", "start": 66.52, "end": 76.81}, {"spk": "旁白", "text": "记住：will 后接动词原形；will 没有人称变化；won't 等于 will not！", "repeat": 1, "tag": null, "start": 77.05, "end": 83.43}], "audio": "assets/shot8.mp3"}, {"id": 9, "start": 439.07, "end": 511.95, "duration": 72.88, "items": [{"spk": "旁白", "text": "五大核心句型，逐组跟我读两遍：", "repeat": 1, "tag": null, "start": 0.0, "end": 3.55}, {"spk": "英文", "text": "It will help people a lot.", "repeat": 2, "tag": "s9:1", "start": 3.79, "end": 9.76}, {"spk": "英文", "text": "They won't need to worry about food at all.", "repeat": 2, "tag": "s9:2", "start": 10.0, "end": 17.22}, {"spk": "英文", "text": "Will it take care of pets? Yes, it will.", "repeat": 2, "tag": "s9:3", "start": 17.46, "end": 28.18}, {"spk": "英文", "text": "What will it do for people? It will do our housework.", "repeat": 2, "tag": "s9:4", "start": 28.42, "end": 39.0}, {"spk": "英文", "text": "There will be more robots in the future.", "repeat": 2, "tag": "s9:5", "start": 39.24, "end": 46.46}, {"spk": "旁白", "text": "语法盯六点：will 后动词原形；I、He、They 后面都用 will，不加 s；won't 不写 willn't；回答用 Yes, it will 或 No, it won't，不用 Yes, it is；There will be 不写 There will have；housework 不可数；介词用 on Mars、on the moon、in space，in 加一段时间表示多久之后！", "repeat": 1, "tag": null, "start": 46.7, "end": 70.58}], "audio": "assets/shot9.mp3"}, {"id": 10, "start": 511.95, "end": 591.88, "duration": 79.93, "items": [{"spk": "旁白", "text": "写作范文五句，描述未来生活，逐句读两遍：", "repeat": 1, "tag": null, "start": 0.0, "end": 4.7}, {"spk": "英文", "text": "In the future, people will live on Mars.", "repeat": 2, "tag": "wr:1", "start": 4.94, "end": 12.97}, {"spk": "英文", "text": "Robots will help us do the housework.", "repeat": 2, "tag": "wr:2", "start": 13.21, "end": 20.28}, {"spk": "英文", "text": "There will be special underwater farms.", "repeat": 2, "tag": "wr:3", "start": 20.52, "end": 27.88}, {"spk": "英文", "text": "We will travel in space and see the moon.", "repeat": 2, "tag": "wr:4", "start": 28.12, "end": 35.77}, {"spk": "英文", "text": "The future will be clean, safe and convenient.", "repeat": 2, "tag": "wr:5", "start": 36.01, "end": 45.1}, {"spk": "旁白", "text": "核心考点八条：一，will 加动词原形的肯定、否定、疑问及回答；二，What will 加主语 do 问未来动作；三，What will the future be like 描述未来样子；四，There will be 表将来存在；五，take care of 等于 keep an eye on；六，in 加时间段表示之后；七，future、robot、space、chores、housework 拼写与不可数名词；八，肯定、否定、一般疑问及简答转换。", "repeat": 1, "tag": null, "start": 45.34, "end": 77.62}], "audio": "assets/shot10.mp3"}, {"id": 11, "start": 591.87, "end": 689.32, "duration": 97.45, "items": [{"spk": "旁白", "text": "课堂小测！每题读完后，给你三秒想一想，再公布答案。", "repeat": 1, "tag": null, "start": 0.0, "end": 5.78}, {"spk": "旁白", "text": "第一题，补全句子：它会帮人们很多忙。", "repeat": 1, "tag": "q:1", "start": 6.02, "end": 10.08}, {"spk": "英文", "text": "It will ___ people a lot.", "repeat": 2, "tag": "q:1", "start": 10.32, "end": 19.46}, {"spk": "旁白", "text": "答案是 help，will 后面必须接动词原形。", "repeat": 1, "tag": "ans:1", "start": 22.7, "end": 26.83}, {"spk": "旁白", "text": "第二题：未来会有更多机器人。", "repeat": 1, "tag": "q:2", "start": 27.07, "end": 30.29}, {"spk": "英文", "text": "There ___ more robots in the future.", "repeat": 2, "tag": "q:2", "start": 30.53, "end": 40.82}, {"spk": "旁白", "text": "答案是 will be，There will be 表示将来存在，不能写成 There will have。", "repeat": 1, "tag": "ans:2", "start": 44.06, "end": 50.04}, {"spk": "旁白", "text": "第三题：它会替我做作业吗？不，它不会！", "repeat": 1, "tag": "q:3", "start": 50.28, "end": 55.01}, {"spk": "英文", "text": "Will it do my homework? — No, it ___.", "repeat": 2, "tag": "q:3", "start": 55.25, "end": 68.42}, {"spk": "旁白", "text": "答案是 won't，will not 的缩写，回答不能用 doesn't。", "repeat": 1, "tag": "ans:3", "start": 71.66, "end": 76.46}, {"spk": "全体", "text": "The future will be bright!", "repeat": 2, "tag": "wish", "start": 76.7, "end": 82.48}, {"spk": "旁白", "text": "今日总结：31 个单词、20 条短语；语音 /aɪ/：sky、fly、night、high、pie、lie；语法 will 加动词原形，There will be 表将来存在。展望未来，加油！", "repeat": 1, "tag": null, "start": 82.72, "end": 97.17}], "audio": "assets/shot11.mp3"}], "quiz": [{"id": 1, "q": "It will ___ people a lot.", "ask_at": 10.32, "think_at": 19.46, "wait_end": 22.46, "answer_at": 22.7}, {"id": 2, "q": "There ___ more robots in the future.", "ask_at": 30.53, "think_at": 40.82, "wait_end": 43.82, "answer_at": 44.06}, {"id": 3, "q": "Will it do my homework? — No, it ___.", "ask_at": 55.25, "think_at": 68.42, "wait_end": 71.42, "answer_at": 71.66}], "voice": "assets/voice_all.wav", "version": 1};
+const DUR = TL.total;
+const QUIZ = [{"id": 1, "q": "It will ___ people a lot.", "ask_at": 10.32, "think_at": 19.46, "wait_end": 22.46, "answer_at": 22.7}, {"id": 2, "q": "There ___ more robots in the future.", "ask_at": 30.53, "think_at": 40.82, "wait_end": 43.82, "answer_at": 44.06}, {"id": 3, "q": "Will it do my homework? — No, it ___.", "ask_at": 55.25, "think_at": 68.42, "wait_end": 71.42, "answer_at": 71.66}];
+const $ = id => document.getElementById(id);
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+const ease = x => 1 - Math.pow(1 - clamp(x,0,1), 3);
+function pop(el, lt, at, dur=0.45, dy=22){
+  const p = ease((lt-at)/dur);
+  el.style.opacity = p;
+  el.style.transform = `translateY(${dy*(1-p)}px) scale(${0.82+0.18*p})`;
+}
+
+// 科技粒子
+(function(){
+  const box = $('sparks');
+  const chars = ['✨','⭐','🚀','🛸','🪐','🤖'];
+  for(let i=0;i<22;i++){
+    const s = document.createElement('div');
+    s.className='spark'; s.textContent = chars[i%chars.length];
+    s.style.left = (40 + (i*137)%1820)+'px';
+    s.style.top = (30 + (i*211)%900)+'px';
+    s.style.fontSize = (16 + (i%4)*7)+'px';
+    s.dataset.phase = (i*0.7).toFixed(2);
+    box.appendChild(s);
+  }
+})();
+
+const WORDS = [
+  ['future','/ˈfjuːtʃə/','n. 未来'],['robot','/ˈrəʊbɒt/','n. 机器人'],
+  ['machine','/məˈʃiːn/','n. 机器'],['computer','/kəmˈpjuːtə/','n. 电脑'],
+  ['space','/speɪs/','n. 太空'],['travel','/ˈtrævl/','v. 旅行'],
+  ['fly','/flaɪ/','v. 飞'],['sky','/skaɪ/','n. 天空'],
+  ['moon','/muːn/','n. 月亮'],['Mars','/mɑːz/','n. 火星'],
+  ['help','/help/','v. 帮助'],['home','/həʊm/','n. 家'],
+  ['housework','/ˈhaʊswɜːk/','n. 家务(不可数)'],['chores','/tʃɔːz/','n. 家务(复)'],
+  ['work','/wɜːk/','v. 工作'],['live','/lɪv/','v. 居住'],
+  ['sea','/siː/','n. 海'],['city','/ˈsɪti/','n. 城市'],
+  ['country','/ˈkʌntri/','n. 国家'],['dream','/driːm/','n. 梦想'],
+  ['think','/θɪŋk/','v. 想'],
+  ['will','/wɪl/','modal v. 将；会'],['year','/jɪə/','n. 年'],
+  ['many','/ˈmeni/','adj. 许多'],['maybe','/ˈmeɪbi/','adv. 也许'],
+  ['soon','/suːn/','adv. 不久'],['clever','/ˈklevə/','adj. 聪明的'],
+  ['strong','/strɒŋ/','adj. 强壮的'],['happy','/ˈhæpi/','adj. 快乐的'],
+  ['bright','/braɪt/','adj. 光明的'],['danger','/ˈdeɪndʒə/','n. 危险'],
+];
+const PHRASES_A = [
+  ['🔭','look into the future','展望未来'],['⏳','in the future','在未来'],
+  ['100','in one hundred years','一百年后'],['📅','in the year 2080','在 2080 年'],
+  ['🏠','help at home','在家帮忙'],['🧹','do the chores','做家务'],
+  ['🍽️','do the dishes','洗碗'],['🐶','take care of','照顾'],
+  ['👀','keep an eye on','照看；留意'],['🆘','help you out','帮助你摆脱困境'],
+];
+const PHRASES_B = [
+  ['☁️','fly in the sky','在天空中飞'],['🌕','travel to the moon','去月球旅行'],
+  ['🛸','travel in space','在太空旅行'],['💻','work on computers','用电脑工作'],
+  ['🔴','live on Mars','住在火星上'],['🌊','live under the sea','住在海底'],
+  ['🚗','drive a flying car','驾驶飞行汽车'],['🌱','grow food in space','在太空种植食物'],
+  ['🐕','have a pet robot dog','养一只宠物机器狗'],['😟','worry about','担心'],
+];
+const QUIZ_Q = {
+  1: 'It will ___ people a lot.',
+  2: 'There ___ more robots in the future.',
+  3: 'Will it do my homework? — No, it ___.',
+};
+const QUIZ_A = {
+  1: '✅ help —— will 后面必须接动词原形',
+  2: '✅ will be —— There will be 表将来存在，不写 will have',
+  3: "✅ won't —— will not 的缩写，不用 doesn't",
+};
+function mkCards(target, rows){
+  rows.forEach(w=>{
+    const d=document.createElement('div'); d.className='wcard'; d.dataset.w=w[0];
+    d.innerHTML=`<div class="w">${w[0]}</div><div class="p">${w[1]}</div><div class="z">${w[2]}</div>`;
+    $(target).appendChild(d);
+  });
+}
+mkCards('s2_grid', WORDS.slice(0,10));
+mkCards('s3_grid', WORDS.slice(10,21));
+mkCards('s4_grid', WORDS.slice(21,31));
+function mkPhrases(target, rows){
+  rows.forEach(p=>{
+    const d=document.createElement('div'); d.className='ph'; d.dataset.p=p[1];
+    d.innerHTML=`<div class="ico">${p[0]}</div><div class="en">${p[1]}</div><div class="zh">${p[2]}</div>`;
+    $(target).appendChild(d);
+  });
+}
+mkPhrases('s5_list', PHRASES_A);
+mkPhrases('s6_list', PHRASES_B);
+
+function fit(){
+  const sc = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+  $('stage').style.transform = `scale(${sc})`;
+  const tip = document.getElementById('rotTip');
+  if(tip) tip.style.display = (window.innerHeight > window.innerWidth * 1.05 && !document.fullscreenElement) ? 'flex' : 'none';
+}
+window.addEventListener('resize', fit); fit();
+document.getElementById('fsBtn').addEventListener('click', ()=>{
+  const el = document.documentElement;
+  if(!document.fullscreenElement){ el.requestFullscreen && el.requestFullscreen().then(()=>{
+    if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{});
+  }).catch(()=>{}); }
+  else document.exitFullscreen && document.exitFullscreen();
+});
+document.addEventListener('fullscreenchange', fit);
+
+function render(t){
+  t = clamp(t, 0, DUR);
+  $('progress').style.width = (t/DUR*100).toFixed(2)+'%';
+  $('hero').style.transform = `scale(${1.012 + 0.012*Math.sin(t*0.7)})`;
+  $('book').style.transform = `translateY(${Math.sin(t*1.2)*7}px) rotate(-2deg)`;
+  $('shine').style.backgroundPosition = `${((t%4)/4*260-80).toFixed(1)}% 0`;
+  document.querySelectorAll('.spark').forEach(s=>{
+    const ph=parseFloat(s.dataset.phase);
+    s.style.transform=`translateY(${Math.sin(t*1.1+ph)*10}px) rotate(${Math.sin(t+ph)*12}deg)`;
+    s.style.opacity=0.45+0.4*(0.5+0.5*Math.sin(t*1.7+ph));
+  });
+
+  let si = TL.shots.findIndex(s => t >= s.start && t < s.end);
+  if(si < 0) si = t <= 0 ? 0 : TL.shots.length-1;
+  const shot = TL.shots[si];
+  const lt = t - shot.start;
+  for(let i=1;i<=11;i++) $('s'+i).style.display = (i===shot.id)?'block':'none';
+
+  let item = shot.items[0], idx = 0;
+  for(let j=0;j<shot.items.length;j++){
+    if(lt >= shot.items[j].start) { item = shot.items[j]; idx = j; }
+  }
+  const tag = item ? (item.tag || '') : '';
+  $('sub_spk').textContent = item ? item.spk : '';
+  $('sub_txt').textContent = item ? item.text : '';
+  $('sub_txt').style.fontSize = item && item.text.length > 85 ? '23px' : (item.text.length > 60 ? '27px' : '32px');
+  $('sub_tag').textContent = item && item.repeat === 2 ? '🔊 读两遍' : '';
+  const spkColor = ({Daming:'#e83b3b',爸爸:'#f0932b',全体:'#8b5cf6'})[item?.spk] || '#7dd3fc';
+  $('sub_spk').style.background = spkColor;
+  $('sub_spk').style.color = (item?.spk==='旁白')?'#0c2d52':'#fff';
+
+  const dark = (shot.id===7 || shot.id===9 || shot.id===10);
+  $('bb').style.opacity = dark ? 0.96 : 0;
+  $('orb').style.opacity = dark ? 0.9 : 0;
+  $('veil').style.background = dark ? 'transparent' :
+    (shot.id>=2 && shot.id<=6) ? 'rgba(238,244,255,.82)' :
+    (shot.id===1 ? 'rgba(20,12,60,.22)' : 'rgba(238,244,255,.36)');
+
+  // 通用高亮
+  document.querySelectorAll('.wcard').forEach(c=>c.classList.toggle('on', tag==='w:'+c.dataset.w));
+  document.querySelectorAll('.ph').forEach(c=>c.classList.toggle('on', tag==='ph:'+c.dataset.p));
+  document.querySelectorAll('.ai-col .word').forEach(w=>w.classList.toggle('on', tag==='ai:'+w.dataset.w));
+  document.querySelectorAll('#s9_left .line').forEach((el,i)=>el.classList.toggle('on', tag==='s9:'+(i+1)));
+  document.querySelectorAll('#s10_left .line[id^="s10_w"]').forEach((el,i)=>el.classList.toggle('on', tag==='wr:'+(i+1)));
+
+  if(shot.id===1){
+    pop($('s1_title'), lt, 0.15, 0.55, 36);
+    $('s1_b').style.opacity = tag==='bubble:s1' ? 1 : (lt > (shot.items[1]?.end||99) ? 0.9 : 0);
+  }
+  else if(shot.id===2){
+    pop($('s2_hdr'), lt, 0.1, 0.4, 20);
+    pop($('s2_tip'), lt, 0.4, 0.4, 16);
+    pop($('s2_warn'), lt, 0.6, 0.4, 16);
+  }
+  else if(shot.id===3){
+    pop($('s3_hdr'), lt, 0.1, 0.4, 20);
+    pop($('s3_warn'), lt, 0.4, 0.4, 16);
+    pop($('s3_tip'), lt, 0.6, 0.4, 16);
+  }
+  else if(shot.id===4){
+    pop($('s4_hdr'), lt, 0.1, 0.4, 20);
+    pop($('s4_tip'), lt, 0.4, 0.4, 16);
+    pop($('s4_warn'), lt, 0.6, 0.4, 16);
+  }
+  else if(shot.id===5){ pop($('s5_hdr'), lt, 0.1, 0.4, 20); }
+  else if(shot.id===6){
+    pop($('s6_hdr'), lt, 0.1, 0.4, 20);
+    const synAt = shot.items.find(i=>i.spk==='旁白' && i!==shot.items[0])?.start ?? 999;
+    pop($('s6_syn'), lt, synAt, 0.45, 16);
+  }
+  else if(shot.id===7){
+    pop($('s7_hdr'), lt, 0.1, 0.4, 20);
+  }
+  else if(shot.id===8){
+    pop($('s8_hdr'), lt, 0.1, 0.4, 20);
+    pop($('s8_board'), lt, 0.4, 0.4, 16);
+    pop($('s8_warn'), lt, 0.6, 0.4, 16);
+    for(let k=1;k<=7;k++){
+      const el = $('s8_b'+k);
+      const at = shot.items.find(i=>i.tag==='bubble:s8_'+k)?.start ?? 999;
+      const next = shot.items.find(i=>i.tag==='bubble:s8_'+(k+1))?.start ?? 9999;
+      if(lt < at || lt >= next){ el.style.opacity = 0; continue; }
+      pop(el, lt, at, 0.4, 18);
+    }
+  }
+  else if(shot.id===9){
+    pop($('s9_hdr'), lt, 0.1, 0.4, 20);
+    pop($('s9_left'), lt, 0.25, 0.45, 20);
+    pop($('s9_right'), lt, 0.45, 0.45, 20);
+    pop($('s9_tip'), lt, 0.65, 0.4, 16);
+  }
+  else if(shot.id===10){
+    pop($('s10_hdr'), lt, 0.1, 0.4, 20);
+    pop($('s10_left'), lt, 0.25, 0.45, 20);
+    pop($('s10_right'), lt, 0.45, 0.45, 20);
+    pop($('s10_tip'), lt, 0.65, 0.4, 16);
+  }
+  else if(shot.id===11){
+    pop($('s11_hdr'), lt, 0.1, 0.4, 20);
+    QUIZ.forEach(q=>{
+      const el = $('s11_q'+q.id);
+      if(lt < q.ask_at) { el.style.opacity = 0; return; }
+      pop(el, lt, q.ask_at, 0.4, 14);
+      const answered = lt >= q.answer_at;
+      const thinking = !answered && lt >= q.think_at;
+      el.classList.toggle('on', lt >= q.ask_at && lt < q.answer_at + 0.6);
+      el.innerHTML = `<div class="qt"><span class="no">第 ${q.id} 题</span>${QUIZ_Q[q.id]}</div>` +
+        `<div class="qa ${answered?'':'wait'}">${answered ? QUIZ_A[q.id] : (thinking ? '⏳ 想一想…… 答案马上揭晓' : '🎧 听题 + 跟读两遍')}</div>`;
+    });
+    pop($('s11_wish'), lt, (shot.items.find(i=>i.tag==='wish')?.start||999), 0.55, 24);
+    pop($('s11_sum'), lt, (shot.items[shot.items.length-1]?.start||999), 0.45, 16);
+  }
+}
+
+const aud = $('aud');
+const params = new URLSearchParams(location.search);
+const fixed = params.get('t');
+if(fixed !== null){
+  render(parseFloat(fixed));
+  document.getElementById('hint').style.display='none';
+}else{
+  render(0);
+  let raf;
+  function loop(){ render(aud.currentTime); raf=requestAnimationFrame(loop); }
+  $('stage').addEventListener('click', ()=>{
+    if(aud.paused){ aud.play().then(loop); } else { aud.pause(); }
+  });
+  aud.addEventListener('play', loop);
+  aud.addEventListener('ended', ()=>render(DUR));
+}
+window.render = render;
+</script>
+</body>
+</html>

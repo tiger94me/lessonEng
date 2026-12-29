@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🌈 五年级语文 · 梅花魂</title>
+<style>
+:root{--ink:#3b2f2f;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+ background:linear-gradient(180deg,#fff4d6,#ffe8f0 50%,#e6f7ff);min-height:100vh;color:var(--ink);overflow-x:hidden;}
+.bubble{position:fixed;border-radius:50%;opacity:.35;pointer-events:none;animation:float 9s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-28px) rotate(12deg)}}
+.sun{position:fixed;top:-40px;right:-40px;width:220px;height:220px;border-radius:50%;
+ background:radial-gradient(circle,#ffe680,#ffd166 60%,transparent 72%);opacity:.6;animation:pulse 5s ease-in-out infinite;}
+@keyframes pulse{50%{transform:scale(1.08)}}
+header{text-align:center;padding:46px 20px 22px;position:relative;z-index:2;}
+h1{font-size:clamp(28px,5vw,48px);color:#ff6b8a;text-shadow:2px 3px 0 #fff,4px 6px 0 #ffd166;animation:bounceIn 1s cubic-bezier(.68,-.55,.27,1.55);}
+@keyframes bounceIn{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.sub{margin-top:12px;font-size:16px;color:#7a6a68;}
+.badge{display:inline-block;background:#fff;border:2px dashed #ffb3c6;border-radius:99px;
+ padding:6px 16px;margin-top:14px;font-size:14px;color:#e0567a;box-shadow:0 4px 0 #ffe0e9;}
+.grid{max-width:1120px;margin:20px auto 80px;padding:0 20px;display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:22px;position:relative;z-index:2;}
+.card{position:relative;cursor:pointer;border:none;border-radius:26px;padding:24px 18px 20px;
+ background:linear-gradient(145deg,var(--c) 0%,#fffdf8 88%);text-align:left;border:2px solid rgba(255,255,255,.95);
+ box-shadow:0 10px 0 rgba(0,0,0,.08),0 18px 30px rgba(0,0,0,.1);
+ transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s;animation:rise .5s ease both;}
+.card:nth-child(n){animation-delay:calc(var(--i,0)*.03s)}
+@keyframes rise{from{opacity:.5;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card,.sun,.bubble,.sparkle{animation:none!important}}
+.card:hover{transform:translateY(-10px) rotate(-1.5deg);box-shadow:0 18px 0 rgba(0,0,0,.08),0 26px 40px rgba(0,0,0,.15);}
+.card:active{transform:translateY(-2px) scale(.97);}
+.card-emoji{font-size:44px;line-height:1;filter:drop-shadow(2px 3px 0 rgba(255,255,255,.8));}
+.card-num{font-size:12px;font-weight:700;color:#fff;background:rgba(120,70,90,.55);display:inline-block;padding:3px 10px;border-radius:99px;margin:14px 0 8px;}
+.card-title{font-size:16px;font-weight:800;line-height:1.4;color:#3b2f2f;min-height:2.8em;text-wrap:balance;}
+.card-foot{font-size:12.5px;font-weight:600;color:#5b4a4a;margin-top:14px;}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#fff5e6}::-webkit-scrollbar-thumb{background:#ffc2d6;border-radius:99px}
+.sparkle{position:absolute;top:14px;right:16px;font-size:20px;color:#fff;animation:twinkle 2s infinite;}
+@keyframes twinkle{50%{opacity:.2;transform:scale(.6) rotate(90deg)}}
+.overlay{position:fixed;inset:0;background:rgba(40,20,40,.55);backdrop-filter:blur(6px);
+ display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.overlay.show{display:flex;animation:fade .3s;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{background:#fffdf7;border-radius:30px;max-width:860px;width:100%;max-height:92vh;overflow:auto;
+ box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(.85) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.panel-head{position:sticky;top:0;background:linear-gradient(90deg,#ffd6e5,#fff0c2,#d4f5e9);
+ padding:16px 24px;display:flex;align-items:center;gap:12px;z-index:3;border-bottom:3px dashed #ffc2d6;}
+.panel-head h2{font-size:21px;flex:1;}
+.close{cursor:pointer;border:none;background:#ff6b8a;color:#fff;font-size:20px;font-weight:700;width:40px;height:40px;border-radius:50%;box-shadow:0 4px 0 #d94e6c;}
+.btn{cursor:pointer;border:none;border-radius:99px;padding:9px 16px;font-size:14px;font-weight:700;
+ background:#ffe3ec;color:#d94e6c;box-shadow:0 4px 0 #ffc2d6;transition:.15s;}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.blue{background:#e0f2ff;color:#2b7ab8;box-shadow:0 4px 0 #b3dfff;}
+.panel-body{padding:20px 30px 34px;}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+audio{width:100%;margin:4px 0 20px;}
+.article{font-size:17px;line-height:1.95;}
+.article p{margin:0 0 12px;text-indent:2em;}
+.article p:first-child{text-indent:0;}
+figure{margin:18px auto;text-align:center;background:#fff;border:3px solid #ffe0e9;border-radius:20px;
+ padding:10px 10px 8px;box-shadow:0 6px 18px rgba(0,0,0,.08);animation:rise .5s;max-width:460px;}
+figure img{max-width:100%;border-radius:12px;cursor:zoom-in;display:block;margin:auto;transition:transform .3s;}
+figure img:hover{transform:scale(1.03);}
+figcaption{font-size:13px;color:#a06b7c;margin-top:8px;font-weight:700;}
+.nav{display:flex;justify-content:space-between;margin-top:24px;gap:12px;}
+footer{text-align:center;color:#9b8b89;font-size:13px;padding:20px;}
+</style></head><body>
+<div class="sun"></div>
+<div class="bubble" style="width:70px;height:70px;background:#ffb3c6;top:12%;left:6%"></div>
+<div class="bubble" style="width:46px;height:46px;background:#a0e7ff;top:28%;right:9%;animation-delay:2s"></div>
+<div class="bubble" style="width:90px;height:90px;background:#c7f0bd;bottom:10%;left:4%;animation-delay:4s"></div>
+<header><h1>🌈 五年级语文 · 第 04 期 梅花魂</h1>
+<div class="sub">第一单元 · 梅花魂（陈慧瑛）同步拓展 &amp; 趣味阅读</div>
+<div class="badge">✨ 点开卡片，看全篇、听朗读、看原版插图 ✨</div></header>
+<main class="grid">
+        <button class="card" data-id="1" style="--c:#FF9A9E">
+      <div class="card-emoji">🌸</div>
+      <div class="card-num">第 01 篇</div>
+      <div class="card-title">一起来赏“梅”</div>
+      <div class="card-foot">📖 第 1 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="2" style="--c:#FECFEF">
+      <div class="card-emoji">💄</div>
+      <div class="card-num">第 02 篇</div>
+      <div class="card-title">古代女子也化妆：梅花妆</div>
+      <div class="card-foot">📖 第 1 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="3" style="--c:#A18CD1">
+      <div class="card-emoji">📚</div>
+      <div class="card-num">第 03 篇</div>
+      <div class="card-title">“饱读诗书”读的是什么书？</div>
+      <div class="card-foot">📖 第 2 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="4" style="--c:#84FAB0">
+      <div class="card-emoji">📜</div>
+      <div class="card-num">第 04 篇</div>
+      <div class="card-title">一部《尚书》一世守护</div>
+      <div class="card-foot">📖 第 2 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="5" style="--c:#8FD3F4">
+      <div class="card-emoji">🧮</div>
+      <div class="card-num">第 05 篇</div>
+      <div class="card-title">爱国儒商</div>
+      <div class="card-foot">📖 第 2 版 · 🖼️ 0张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="6" style="--c:#FBC2EB">
+      <div class="card-emoji">❄️</div>
+      <div class="card-num">第 06 篇</div>
+      <div class="card-title">为什么“岁寒三友”不怕冷？</div>
+      <div class="card-foot">📖 第 3 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="7" style="--c:#FDCB82">
+      <div class="card-emoji">🪑</div>
+      <div class="card-num">第 07 篇</div>
+      <div class="card-title">交椅：坐的就是尊严</div>
+      <div class="card-foot">📖 第 3 版 · 🖼️ 0张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="8" style="--c:#A0E6C8">
+      <div class="card-emoji">🚤</div>
+      <div class="card-num">第 08 篇</div>
+      <div class="card-title">神奇的气垫船</div>
+      <div class="card-foot">📖 第 4 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="9" style="--c:#F9D423">
+      <div class="card-emoji">🕊️</div>
+      <div class="card-num">第 09 篇</div>
+      <div class="card-title">为什么海鸥喜欢跟着轮船飞？</div>
+      <div class="card-foot">📖 第 4 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="10" style="--c:#C2E9FB">
+      <div class="card-emoji">🌴</div>
+      <div class="card-num">第 10 篇</div>
+      <div class="card-title">为什么说热带雨林是“物种王国”？</div>
+      <div class="card-foot">📖 第 4 版 · 🖼️ 0张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="11" style="--c:#FFDAC1">
+      <div class="card-emoji">🧱</div>
+      <div class="card-num">第 11 篇</div>
+      <div class="card-title">走，一起去看世界的长城</div>
+      <div class="card-foot">📖 第 5 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="12" style="--c:#D4FC79">
+      <div class="card-emoji">👨‍👧‍👦</div>
+      <div class="card-num">第 12 篇</div>
+      <div class="card-title">外祖父称呼的中英文差异</div>
+      <div class="card-foot">📖 第 5 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="13" style="--c:#E0C3FC">
+      <div class="card-emoji">🖌️</div>
+      <div class="card-num">第 13 篇</div>
+      <div class="card-title">梅还可以这样画</div>
+      <div class="card-foot">📖 第 6 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="14" style="--c:#FDCB82">
+      <div class="card-emoji">🌿</div>
+      <div class="card-num">第 14 篇</div>
+      <div class="card-title">草必称“王孙”，梅必称“驿使”</div>
+      <div class="card-foot">📖 第 6 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="15" style="--c:#B2FEFA">
+      <div class="card-emoji">🦢</div>
+      <div class="card-num">第 15 篇</div>
+      <div class="card-title">林逋：以梅为妻，以鹤为子</div>
+      <div class="card-foot">📖 第 7 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="16" style="--c:#F6D365">
+      <div class="card-emoji">🎨</div>
+      <div class="card-num">第 16 篇</div>
+      <div class="card-title">国画为什么被称为丹青？</div>
+      <div class="card-foot">📖 第 7 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="17" style="--c:#A1C4FD">
+      <div class="card-emoji">🌺</div>
+      <div class="card-num">第 17 篇</div>
+      <div class="card-title">名家笔下的花儿</div>
+      <div class="card-foot">📖 第 8 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="18" style="--c:#FFAFBD">
+      <div class="card-emoji">🍂</div>
+      <div class="card-num">第 18 篇</div>
+      <div class="card-title">故都的秋</div>
+      <div class="card-foot">📖 第 8 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button></main>
+<div class="overlay" id="ov" onclick="if(event.target===this)closePanel()">
+<div class="panel" id="panel">
+ <div class="panel-head"><span id="pemoji" style="font-size:30px"></span><h2 id="ptitle"></h2>
+  <button class="btn blue" id="btnImg">🗞️ 整版原图</button><button class="close" onclick="closePanel()">×</button></div>
+ <div class="panel-body"><div class="toolbar"><span class="badge" id="ppage" style="margin:0"></span>
+  <span class="badge" style="margin:0;background:#e8f9e8;color:#3c8a4a;border-color:#a9dfa9">🎧 点播放听朗读</span></div>
+  <audio id="paudio" controls preload="none"></audio>
+  <div class="article" id="ptext"></div>
+  <div class="nav"><button class="btn" id="prev">⬅️ 上一篇</button><button class="btn" id="next">下一篇 ➡️</button></div>
+ </div></div></div>
+<footer>📚 五年级语文第04期 · 梅花魂 · 18 篇文章 · 原版插图穿插 · 逐篇朗读音频</footer>
+<script>
+const DATA=[{"id": 1, "title": "一起来赏“梅”", "emoji": "🌸", "page": 1, "parts": [{"t": "p", "v": "在校园的角落、公园的小径或是中国传统水墨画中，你应该都见过梅花的身影。梅花是我国的传统花卉，你知道梅的历史吗？"}, {"t": "p", "v": "我国的梅树种植至少有3000多年的历史了。1975年，考古学家在河南安阳商代墓葬中出土的铜鼎里，发现了一颗梅核。那时候，人们对梅的关注点还在吃上面，主要是把梅的果实——梅子作为调味品。《尚书》中说：“若作和羹，尔惟盐梅。”意思是说如果要制作美味的羹汤，盐和梅子是必不可少的调味品。"}, {"t": "p", "v": "春秋战国时期，人们已经开始把注意力从梅的果实转移到梅的花朵上。传说楚襄王有一次在云梦泽附近游玩，看到野外的梅花，惊叹于梅花之美，久久不忍离去。他的臣子宋玉看到后说：“梅花美则美矣，可惜生长在荒野，无人观赏，实在是太遗憾了。大王如果喜欢梅花，为什么不把它移栽到自己的宫苑中，时时欣赏，直到花落结果呢？”"}, {"t": "p", "v": "魏晋南北朝时期，梅作为江南一种常见的植物，多见于文人笔下，梅以其独特的风姿，迅速赢得了人们的喜爱。这一时期的文人不仅栽培梅花，而且开始关注梅花的耐寒特征，并加以赞美。"}, {"t": "p", "v": "宋代是梅花文化的鼎盛时期，出现了大量以梅花为主题的诗词歌赋。同时，梅花还被赋予更多的人格象征，如坚韧不拔、高洁孤傲等。"}, {"t": "p", "v": "岁月悠悠，梅花的魅力却从未衰减。时至今日，梅花依然是中国人心中不可或缺的文化符号，它不仅代表着坚韧与希望，更是中华民族不畏严寒、自强不息精神的生动写照。"}, {"t": "p", "v": "梅果之乡：云南省洱源县盛产梅子，这里的梅子，果肉饱满厚实，梅核小，果皮也比较薄，深受人们喜爱。洱源县也因此被称为梅果之乡。"}, {"t": "img", "v": "p1_ill1", "cap": "原版插图"}, {"t": "img", "v": "p1_ill2", "cap": "原版插图"}], "audio": "audio/01.mp3", "image_full": "images/page1.jpg"}, {"id": 2, "title": "古代女子也化妆：梅花妆", "emoji": "💄", "page": 1, "parts": [{"t": "p", "v": "梅花妆始于南朝宋武帝刘裕的女儿寿阳公主。"}, {"t": "p", "v": "一天，寿阳公主仰卧在屋檐下，一阵微风吹过，梅花飘落，正好有一朵黏在公主的额头上，却怎么都揭不下来。直到三天之后，梅花才被清洗了下来，却留下一块印记。"}, {"t": "p", "v": "宫中女子看见公主额头上的梅花印非常美丽，纷纷效仿，于是一种新的妆容诞生了——梅花妆。"}, {"t": "p", "v": "后来人们常用梅花点妆、梅妆、寿阳妆等形容女子华贵艳美的面额妆饰，或写梅花的俏丽。"}, {"t": "img", "v": "p1_ill3", "cap": "原版插图"}, {"t": "img", "v": "p1_ill4", "cap": "原版插图"}], "audio": "audio/02.mp3", "image_full": "images/page1.jpg"}, {"id": 3, "title": "“饱读诗书”读的是什么书？", "emoji": "📚", "page": 2, "parts": [{"t": "p", "v": "我们常用“饱读诗书”来形容一个人读书多，博学多才。那你知道在古代，“饱读诗书”中的“诗”“书”分别指的是什么书吗？"}, {"t": "p", "v": "其实，“诗”“书”分别指的是《诗经》和《尚书》。《尚书》，即上古之书，亦称《书》或《书经》，儒家经典之一，也是我国最早的一部历史文献，其内容大多是有关政治的言论和历史事件。"}, {"t": "p", "v": "华侨、华人、华裔都是什么人？华侨指定居在国外的中国公民。出国留学（包括公派和自费）期间，或因公务出国工作（包括外派劳务人员）期间的中国公民，均不称作“华侨”。"}, {"t": "p", "v": "华人是中国人的统称。取得所在国国籍而有中国血统的外国公民称作“外籍华人”。华裔指原是华侨或华侨后裔，后来加入居住国国籍者。"}, {"t": "p", "v": "厦门大学，1921年创办，是中国近代教育史上第一所华侨创办的大学。图中雕塑为厦门大学创办者、著名华侨陈嘉庚先生。1960年创办于福建省泉州市的华侨大学是一所为方便华侨青年回国升学而设的大学，如今有两大校区，厦门校区位于福建省厦门市集美区，于2006年正式投入使用。"}, {"t": "img", "v": "p2_ill1", "cap": "原版插图"}, {"t": "img", "v": "p2_ill2", "cap": "原版插图"}], "audio": "audio/03.mp3", "image_full": "images/page2.jpg"}, {"id": 4, "title": "一部《尚书》一世守护", "emoji": "📜", "page": 2, "parts": [{"t": "p", "v": "课文中说：“外祖父年轻时读了不少经、史、诗、词，又能书善画，在星岛文坛颇负盛名。”在古代，也有这样一位爱读书的人，他甚至舍命护书，一起来看看他的故事吧！"}, {"t": "p", "v": "秦始皇一统天下后，为了加强思想控制、维护专制统治，颁布了“焚书”的诏令。诏令上说，除宫廷藏书外，民间所藏《诗经》《尚书》等，全部送到所在郡县官府，统一焚毁。三十天内还未烧毁者，一律“黥（qíng）为城旦（指刺字、服劳役）”。"}, {"t": "p", "v": "有一个大儒名叫伏生，他是秦朝的博士，家里就藏有《尚书》。他不忍心《尚书》被烧毁，于是偷偷凿开自家的墙壁，将《尚书》藏于其中。"}, {"t": "p", "v": "很多年后，秦朝灭亡，汉朝建立，《尚书》得以重见天日。可是，当伏生满怀期待地凿开墙壁，却发现书简已经遭到了虫蚁的蛀蚀，仅剩下二十九篇。伏生心痛不已，但他深知不能让这部珍贵的古籍就此失传。"}, {"t": "p", "v": "于是，伏生把仅存的《尚书》重新抄录整理，并在齐鲁一带开坛讲学，广收门徒，将《尚书》的精髓传授给更多的人。渐渐地，伏生讲经的事迹传遍了四方。"}, {"t": "p", "v": "汉文帝闻讯后，便想召伏生入朝讲学，然而，那时伏生已经九十多岁，无法远行，于是，汉文帝便派晁（cháo）错前去学习。因伏生年老，口齿不清，晁错根本听不懂他的讲解，只能由伏生的女儿羲娥在一边转述解说。"}, {"t": "p", "v": "就这样，伏生讲授，羲娥转述，晁错笔录，终于将《尚书》记录下来，这就是传世的《今文尚书》。"}, {"t": "img", "v": "p2_ill3", "cap": "原版插图"}, {"t": "img", "v": "p2_ill4", "cap": "原版插图"}], "audio": "audio/04.mp3", "image_full": "images/page2.jpg"}, {"id": 5, "title": "爱国儒商", "emoji": "🧮", "page": 2, "parts": [{"t": "p", "v": "课文中说：“一年一度，那朵朵冷艳、缕缕幽芳的梅花，总让我想起漂泊他乡、葬身异国的外祖父。”同学们知道作者的外祖父是谁吗？"}, {"t": "p", "v": "课文作者陈慧瑛的外祖父是洪镜湖老先生。洪镜湖出生于福建的一个书香世家，从小就博览群书，精通诗词歌赋、工笔丹青。"}, {"t": "p", "v": "1918年，洪镜湖南渡新加坡，并在新加坡安顿下来，经营橡胶种植、贸易商行、船务和邮局等业务。"}, {"t": "p", "v": "他以“一手持《论语》，一手拿算盘”的理念，用自己出色的管理能力使生意日益兴隆，并拥有源顺街整条街的商铺，被誉为“南洋商界巨子”。"}, {"t": "p", "v": "洪镜湖不但是新加坡商界翘楚，还是一颗文坛之星。他曾为《怀溪楼诗稿》题诗，其中《题月梅图》写道：“惟梅与月，高洁超越。中有幽人，芳心未歇。花难长好，月难长圆……”诗作颇为清逸，越品越有味道。"}, {"t": "p", "v": "抗战期间，洪镜湖除了自己慷慨解囊支持抗战事业，还积极发动当地华侨募（mù）捐，为抗日战争的胜利做出了卓越的贡献。"}, {"t": "p", "v": "源顺街现在叫直落亚逸街，新加坡最古老的庙宇之一天福宫就在这条街上。"}], "audio": "audio/05.mp3", "image_full": "images/page2.jpg"}, {"id": 6, "title": "为什么“岁寒三友”不怕冷？", "emoji": "❄️", "page": 3, "parts": [{"t": "p", "v": "课文中说梅花“愈是寒冷，愈是风欺雪压，花开得愈精神，愈秀气”。梅和松、竹并称“岁寒三友”，那你知道“岁寒三友”为什么不怕冷吗？"}, {"t": "p", "v": "松、竹、梅这三种植物之所以能在寒冷的季节中生存，并展现出独特的生命力，是因为它们各自有其独特的生理特性和适应机制。"}, {"t": "p", "v": "松：我的叶子足够尖。松树的叶子细小、尖锐，我们常叫它“松针”。如果你仔细观察，会发现松针上还包裹着像蜡一样的物质，这种物质不仅能让松树减少水分流失，还会更加耐寒。此外，松树的树皮也很厚实，起到了很好的保温作用。"}, {"t": "p", "v": "竹：我的根系很发达。大部分的竹子都属于耐寒植物，竹子的根系盘根错节，极为发达，且在土壤中扎得很深。这使得竹子能够高效地汲取土壤中的水分与养分，为其生长提供充足的能量。正因如此，有些竹子展现出了惊人的耐寒能力，通常能够在-20℃的严寒环境中安然无恙。"}, {"t": "p", "v": "梅：我的花上有“蜡”。梅既能在40℃的高温下生长，也能在-20℃的环境下存活，可以说，梅的适应能力超强。为什么梅这么耐寒呢？"}, {"t": "p", "v": "这是因为梅的树枝木质较为紧实，能够减少水分的蒸发，而且梅花要经过一定阶段的低温才会形成花芽。梅花的花瓣上还有一种特殊的蜡质，这种独特的蜡质就像是“保暖衣”一样帮助梅花抵御寒冷的冬季。"}, {"t": "p", "v": "蜡梅不是梅花。蜡梅名字中也带梅字，那它是梅花吗？其实，从植物学的角度来说，蜡梅并不是梅花哟。蜡梅属于蜡梅科落叶灌木，而梅花是蔷薇科多年生落叶乔木。蜡梅花以黄色为主，而梅花有白、粉红、紫红等多种颜色。蜡梅在寒冬时开花，而梅花则通常在早春2月至3月开放，故又称“春梅”。蜡梅的花瓣颜色和蜜蜡颜色很像，所以得名。"}, {"t": "p", "v": "趣味挑战1：下面都是关于岁寒三友（梅、竹、松）的成语，快试着把它们补充完整吧：势如破竹、望梅止渴、踏雪寻梅、胸有成竹、岁寒知松柏。"}, {"t": "img", "v": "p3_ill1", "cap": "原版插图"}, {"t": "img", "v": "p3_ill2", "cap": "原版插图"}], "audio": "audio/06.mp3", "image_full": "images/page3.jpg"}, {"id": 7, "title": "交椅：坐的就是尊严", "emoji": "🪑", "page": 3, "parts": [{"t": "p", "v": "课文中说：“外祖父常常抱着我，坐在花梨木大交椅上，一遍又一遍、不厌其烦地教我读唐诗宋词。”同学们知道交椅长什么样吗？它是怎么来的呢？"}, {"t": "p", "v": "汉朝时期，随着中原与北方少数民族交流的加深，中原人发现他们的一种外形很像马扎的坐具坐起来特舒服。这种坐具就是“胡床”。"}, {"t": "p", "v": "最初，由于并非人人都能够享用它，它便成为身份地位的象征。譬如（pì）如在行军打仗或打猎时，只有最高长官才能使用胡床。"}, {"t": "p", "v": "在《三国志》中就记录了这样一幕：“公将过河，前队适渡，超等奄至，公犹坐胡床不起。”意思是曹操将过河，前队到了渡口，马超等突然杀来，曹操还坐在胡床上不起身。"}, {"t": "p", "v": "后来，胡床这种坐具被改名为“交床”，并得以不断改良。唐朝时期，唐玄宗尤为喜爱交床，出巡的时候必定带上它。但交床没有靠背，皇帝想小憩（qì）一会儿都没有依靠。于是，人们在交床上设计了一个靠背，称“逍遥座”。之后，这种“逍遥座”有了更专业的称呼，叫“交依”或“交椅”。"}, {"t": "p", "v": "时至今日，交椅已不再是权力的象征。"}, {"t": "p", "v": "这把椅子居然用官职命名。有一种椅子居然以官职命名，是什么椅子呢？没错，就是太师椅。太师椅最早使用于宋代，是我国家具中唯一用官职来命名的椅子。在古代，太师椅可是身份的象征。其外形宽大，椅背高耸，椅足粗壮，结实耐用。"}], "audio": "audio/07.mp3", "image_full": "images/page3.jpg"}, {"id": 8, "title": "神奇的气垫船", "emoji": "🚤", "page": 4, "parts": [{"t": "p", "v": "有没有一种船可以像两栖动物一样，既能在水里“游”，也能在陆地上“跑”呢？当然有，那就是气垫船。"}, {"t": "p", "v": "气垫船在军事上多用作登陆艇、导弹艇、巡逻艇等。在民用中，有气垫客船、气垫货船等多种船型。“野牛”级气垫登陆艇，长约57米，单载士兵量可达500名。"}, {"t": "img", "v": "p4_ill1", "cap": "原版插图"}, {"t": "img", "v": "p4_ill2", "cap": "原版插图"}], "audio": "audio/08.mp3", "image_full": "images/page4.jpg"}, {"id": 9, "title": "为什么海鸥喜欢跟着轮船飞？", "emoji": "🕊️", "page": 4, "parts": [{"t": "p", "v": "课文中描述了在回国之际，外祖父亲自送“我”登上那艘大客轮的场景。如果我们观察过轮船航行，就会发现经常会有一群海鸥环绕轮船飞行，你知道这是为什么吗？"}, {"t": "p", "v": "海鸥的骨骼是空心管状的，里面充满空气，这不仅有利于海鸥飞行，还能使海鸥及时感受气压的变化，预测天气。海鸥是鸥亚科鸟类的通称，在我国沿海，可以看到普通海鸥、黑尾鸥、银鸥等种类。鸥类的飞行能力很强，它们的身体呈流线型，翅膀狭长，被誉为“自由的飞行家”。海鸥喜欢跟着轮船飞，有两方面的原因，我们一起来看一下吧。"}, {"t": "p", "v": "节省体力。当空气在流动过程中遇到障碍物时，流动的空气就会上升，形成一股强大的气流。轮船航行时产生的上升气流能托住海鸥的身体，海鸥利用这股气流，不用费力扇动翅膀，便能悠然自得地在轮船上空翱翔。"}, {"t": "p", "v": "方便捕食。海鸥主要以小型鱼类为食，然而这些鱼类通常都在海洋的中下层活动，需要潜水才能捕捉到，可惜鸥类并不擅长潜水。"}, {"t": "p", "v": "轮船开过时，螺旋桨会扰动水域，同时将部分小鱼搅得晕头转向，最终漂浮在水面上。海鸥的视力很好，只需要跟着轮船飞行，就可以轻松发现目标，“守株待兔”般获得食物。"}, {"t": "img", "v": "p4_ill3", "cap": "原版插图"}, {"t": "img", "v": "p4_ill4", "cap": "原版插图"}], "audio": "audio/09.mp3", "image_full": "images/page4.jpg"}, {"id": 10, "title": "为什么说热带雨林是“物种王国”？", "emoji": "🌴", "page": 4, "parts": [{"t": "p", "v": "课文中说：“虽然热带是无所谓隆冬的。”热带这样的自然环境，孕育出了美丽的热带雨林，热带雨林中有多种多样的生物，被誉为“物种王国”。"}, {"t": "p", "v": "在地球的赤道附近，分布着大片的森林景观，它们就是热带雨林。热带雨林是地球上稳定性最高的生态系统。在这里，没有凛冽的寒风、皑皑的白雪，唯有炎热的气候，年平均气温始终维持在24℃以上，即便在最冷的月份，气温也能达到18℃。大量的阳光和丰沛的雨水，为这片土地上的生物创造了得天独厚的生存条件。"}, {"t": "p", "v": "在这片生机勃勃的土地上，植物竞相生长，形成了层次分明的植被结构。从地面的苔藓、草本到灌木，再到高耸入云的乔木，它们相互依存，共同构建了一个复杂而和谐的生态系统。而在这片植被茂密的生态系统中，食物资源充沛，吸引着无数动物在此繁衍生息，使得热带雨林成了真正的“物种王国”。"}, {"t": "p", "v": "据统计，热带雨林中生活着世界一半以上的动植物种类。它们的存在不仅丰富了地球的生物多样性，还为地球生态平衡和人类生存提供了重要的支持。亚马孙雨林是世界上最大的热带雨林，被称为“地球之肺”。"}, {"t": "p", "v": "高寒地区居然也有热带雨林。在西藏墨脱，有地球上最北端的热带雨林。你肯定很好奇，这么高寒的地方怎么会有热带雨林呢？这是因为墨脱位于雅鲁藏布大峡谷，这里热量条件好，另外西南季风沿着狭长的山谷深入，为这片土地带来了丰沛的降水，从而孕育出了热带雨林景观。"}, {"t": "p", "v": "蚂蚁也会种植！在南美洲的热带雨林里，有一种切叶蚁，它们和人类一样，会自己种植食物。不过，它们种植的是真菌，这些蚂蚁也被称为“植菌蚂蚁”。它们一边种，一边吃，真菌与切叶蚁之间形成了独特的共生关系。"}], "audio": "audio/10.mp3", "image_full": "images/page4.jpg"}, {"id": 11, "title": "走，一起去看世界的长城", "emoji": "🧱", "page": 5, "parts": [{"t": "p", "v": "课文中说：“祖国，就是那拥有长江、黄河、万里长城的地方吗？”是的，我们的祖国山川秀美，风光无限！万里长城更是闻名世界。其实，世界上很多国家都有长城，我们一起去探索一下吧。"}, {"t": "p", "v": "长城已有两千多年的历史了。春秋战国时期，各个诸侯国为了增强防御能力，纷纷在各自边界修建长城。所以，那时的长城多是一段一段的，没有连在一起。秦始皇统一中国以后，对秦、赵、燕三国的旧长城进行修补、加固，并把它们依次连接起来，于是有了“万里长城”。之后多个朝代，都不同规模地修筑过长城。"}, {"t": "p", "v": "我国的万里长城有多长？万里长城到底有多长？根据文物和测绘部门的调查，明长城的总长度为8851.8千米，秦长城的长度超过1万千米，加上历代修筑，总长超过2.1万千米。“万里长城”名不虚传！"}, {"t": "p", "v": "长城是我国珍贵的历史文化遗产，1987年被联合国教科文组织列入《世界遗产名录》。"}, {"t": "p", "v": "哈德良长城。公元43年，罗马军团入侵了不列颠岛，占领了当时的英格兰地区。之后，强大的罗马军团的攻势就停了下来，北方的游牧民族趁此机会，时常南下进犯罗马帝国的领地。公元122年，罗马帝国皇帝哈德良下令在不列颠北部边界修筑一系列防御工事，用于监视和抵御北方游牧民族的入侵。于是，罗马帝国花了6年时间，修筑了一座长城，后人称其为哈德良长城。相比我国的万里长城，哈德良长城又矮又短，因此有人戏称其为“没有什么价值的长墙”。实际上，它是由城墙、瞭望塔和城堡等组成的军事防御工程，作用巨大，在很长一段时期内，北方游牧民族都无法越过哈德良长城。哈德良长城全长约117.5千米，于1987年被联合国教科文组织列入《世界遗产名录》。"}, {"t": "p", "v": "德国长城。在如今的德国，也有一条长城，即上日耳曼—雷蒂安边墙，也被称为德国长城。这条长城虽然在德国境内，但并不是由日耳曼人修建的，甚至在最初，它防御的就是日耳曼人。德国长城与哈德良长城一样，是罗马帝国边界的一部分。2000多年前，罗马帝国疆域辽阔。罗马征服日耳曼地区时，日耳曼人仍是罗马人口中的“野蛮人”。条顿堡森林战役后，罗马帝国和日耳曼人的边界，维持在了莱茵河、多瑙河一带。为了防止日耳曼人的入侵，德国长城应运而生。它的总长度只有约550千米，不全是石砖结构，还有用木栅栏搭建起来的部分。2005年，联合国教科文组织正式将“德国长城”列入《世界遗产名录》。"}, {"t": "p", "v": "世界上最长的“围墙”。在澳大利亚，有一道长约5321千米的围墙。这道长长的围墙也是为了防止“外敌”入侵而建的，不过这个外敌可不是人类，而是野狗等凶猛的动物。澳大利亚的养羊业发达，但是总有一些凶猛的野生动物侵扰羊群，因此澳大利亚修建了这道围墙。如今，这道围墙在发挥它原有作用的同时，还是澳大利亚的一道旅游风景。"}, {"t": "img", "v": "p5_ill1", "cap": "原版插图"}, {"t": "img", "v": "p5_ill2", "cap": "原版插图"}], "audio": "audio/11.mp3", "image_full": "images/page5.jpg"}, {"id": 12, "title": "外祖父称呼的中英文差异", "emoji": "👨‍👧‍👦", "page": 5, "parts": [{"t": "p", "v": "我们平时称呼外祖父为姥爷或外公，祖父为爷爷。在英语中，祖父和外祖父的称呼是一样的，都称为“grandfather”或“grandpa”，祖母和外祖母则都称为“grandmother”或“grandma”。"}, {"t": "p", "v": "那如果在需要区分的场合，怎么办呢？一般会用on my father's/mother's side来区分。比如：She is my grandma on my mother's side.（她是我外婆。）"}, {"t": "p", "v": "趣味挑战2：课文中说“我出生在东南亚的星岛”，星岛指的是新加坡，新加坡还被称为狮城。在我国，也有很多城市有别称，你能把它们连起来吗？广州—羊城，济南—泉城，拉萨—日光之城，昆明—春城。"}, {"t": "img", "v": "p5_ill3", "cap": "原版插图"}, {"t": "img", "v": "p5_ill4", "cap": "原版插图"}], "audio": "audio/12.mp3", "image_full": "images/page5.jpg"}, {"id": 13, "title": "梅还可以这样画", "emoji": "🖌️", "page": 6, "parts": [{"t": "p", "v": "明朝时期，刘侗（tóng）、于奕正所写的《帝京景物略》中记载：“冬至，画素梅一枝，为瓣八十有一，日染一瓣，瓣尽而九九出，则春深矣，曰九九消寒图。”"}, {"t": "p", "v": "冬至日，先画一枝有八十一片花瓣的梅花，并从这天开始，每天涂色一片花瓣，涂满八十一天，天气就暖和了，这就是九九消寒图。九九消寒图也叫“九九消寒画”，是古人根据民间的“数九”习俗绘制的图式，一般有画梅、画圆圈、填文字等形式，流行于我国各地。"}, {"t": "p", "v": "踏雪寻梅。传说诗人孟浩然常在冬日骑着一头毛驴，踏着厚厚的积雪，前往山中寻觅梅花，还说：“吾诗思在灞（bà）桥风雪中驴背上。”意思是当“我”骑着毛驴行走在灞桥上的风雪中时，创作灵感就产生了。后来，人们常用踏雪寻梅来形容文人雅士在冬日里观赏风景、寻觅诗兴的情致。"}, {"t": "p", "v": "趣味挑战3：你能用植物名把下面的成语补充完整吗？人面桃花、顺藤摸瓜、梨花带雨、囫囵吞枣、瓜熟蒂落。"}, {"t": "img", "v": "p6_ill1", "cap": "原版插图"}, {"t": "img", "v": "p6_ill2", "cap": "原版插图"}], "audio": "audio/13.mp3", "image_full": "images/page6.jpg"}, {"id": 14, "title": "草必称“王孙”，梅必称“驿使”", "emoji": "🌿", "page": 6, "parts": [{"t": "p", "v": "课文中提到的“春草明年绿，王孙归不归”出自王维的《山中送别》。古代诗人常把“草”和“王孙”这两个不同的意象关联在一起，这是为什么呢？南宋大诗人陆游曾就诗词中的意象做总结。他说，在北宋初期，文人们受《文选》的影响，“草必称‘王孙’，梅必称‘驿使’”。"}, {"t": "p", "v": "“草”和“王孙”。《楚辞》中有一句诗：“王孙游兮不归，春草生兮萋萋。”受此影响，唐代诗歌中大量出现“草”和“王孙”的意象组合，“王孙”在古代文学中主要指代贵族的后代或隐居的贤者，它们组合起来用以表现远游、送别、离情等主题，如王维《山中送别》中的“春草明年绿，王孙归不归”。这组意象在古诗中应用得非常广泛，甚至还出现了“王孙草”，如陆游《晚春东园作》中的“女郎花开春事阑，王孙草长思妇叹”。"}, {"t": "p", "v": "“梅”和“驿使”。“梅”和“驿使”的意象组合据说源于一个故事。魏晋南北朝时期，陆凯与范晔（yè）是好友，但因距离较远，二人不能频繁见面，就常常书信来往。有一次，陆凯从江南寄了一枝梅花到长安给范晔，并赠诗一首：“折梅逢驿使，寄与陇头人。江南无所有，聊赠一枝春。”此诗在宋代广为流传，由此“梅”与“驿使”便常一起出现，用来表达对异乡亲友的问候和思念，如司马光《梅花三首》中的“驿使何时发，凭君寄一枝”。与“王孙草”类似，“梅”和“驿使”还进一步结合成了“驿使梅”的新意象，如宋代郑獬（xiè）的《和汪正夫梅》：“诗人鸡林白傅才，当年曾佩左符来。尊前依旧江山好，不见章台驿使梅。”"}, {"t": "p", "v": "望梅止渴。东汉末年，曹操率领大军南征北战。这一天，天气炎热，曹操的军队走了很长时间也没有找到水源，大家都口干舌燥，甚至有的人已经出现了中暑的症状。曹操看到这种情况，心里非常焦急，心想：“如果再找不到水喝，士兵们口渴难耐，疲惫不堪，可能会贻误战机。”曹操深知如果继续这样下去，军队将难以继续前行，这时他灵机一动，想到了一个办法。他登上高处，眺望远方，冲着将士们喊道：“前面不远处有一大片梅林，树上结满了又酸又甜的梅子，大家再坚持一下，走到那里，就可以吃梅子解渴了。”士兵们一听，纷纷想象起梅子的美味，不由自主地流出了口水，仿佛已经吃到了梅子，也没有那么渴了。于是，大家振作起来，马不停蹄地向前，最终找到了水源。后来人们常用这个成语来比喻用空想和假象安慰自己。这个成语最早出自南朝宋刘义庆所撰《世说新语·假谲（jué）》。"}, {"t": "p", "v": "小古文：望梅止渴是一个富有哲理的成语典故。魏武行役，失汲道，军皆渴，乃令曰：“前有大梅林，饶子，甘酸，可以解渴。”士卒闻之，口皆出水，乘此得及前源。【注】①魏武：指曹操。②汲（jí）：取水。③饶：富足，多。④闻：听说。"}, {"t": "img", "v": "p6_ill3", "cap": "原版插图"}, {"t": "img", "v": "p6_ill4", "cap": "原版插图"}], "audio": "audio/14.mp3", "image_full": "images/page6.jpg"}, {"id": 15, "title": "林逋：以梅为妻，以鹤为子", "emoji": "🦢", "page": 7, "parts": [{"t": "p", "v": "林逋（bū）是北宋时期著名的诗人，他学识渊博，才华横溢。早年，林逋遍游江淮之地，后来就在杭州西湖的孤山隐居，长达二十年没有去过杭州城，靠卖书画维持生活。"}, {"t": "p", "v": "在孤山上，林逋亲手栽种梅花，并精心饲养了两只鹤。他以梅为伴，与鹤共舞，享受着这份超凡脱俗的乐趣，甚至自比为“梅妻鹤子”。"}, {"t": "p", "v": "林逋的这份风雅，吸引了众多文人墨客前来孤山探访。闲暇时，林逋会划着小船，前往西湖周边的寺院，拜访那些德高望重的高僧，与他们诗歌唱和。有时家中来了客人，书童便会将鹤放飞，让其作为信使前往湖上寻找林逋。林逋一见到有鹤飞来，便知道有客来访，随即划船回家。放鹤亭坐落在杭州孤山之北，初建于元代，是为纪念林逋而建的。"}, {"t": "p", "v": "林逋爱梅成痴，创作了许多咏梅的佳作，《山园小梅（其一）》便是他的传世名篇：众芳摇落独暄妍，占尽风情向小园。疏影横斜水清浅，暗香浮动月黄昏。霜禽欲下先偷眼，粉蝶如知合断魂。幸有微吟可相狎，不须檀板共金樽。"}, {"t": "p", "v": "百花凋零的时候，只有梅花迎着寒风昂然盛开，那明媚艳丽的景色把小园的风光占尽。它那稀疏的影子，横斜地倒映在清浅的池水中，清幽的芬芳浮动在黄昏的月光之下。鹤想飞落下来时，先偷看梅花一眼；蝴蝶如果知道世上还有这样美的花朵，应该也会痴迷神往。还好我能低声吟诵，这样和梅花亲近时，就不用敲着檀（tán）板唱歌，执着金杯饮酒来欣赏它了。"}, {"t": "p", "v": "诗词集锦·咏梅：“梅须逊雪三分白，雪却输梅一段香。”——卢钺（yuè）《雪梅》；“零落成泥碾作尘，只有香如故。”——陆游《卜算子·咏梅》；“不要人夸好颜色，只留清气满乾坤。”——王冕《墨梅》；“已是悬崖百丈冰，犹有花枝俏。”——毛泽东《卜算子·咏梅》。"}, {"t": "img", "v": "p7_ill1", "cap": "原版插图"}, {"t": "img", "v": "p7_ill2", "cap": "原版插图"}], "audio": "audio/15.mp3", "image_full": "images/page7.jpg"}, {"id": 16, "title": "国画为什么被称为丹青？", "emoji": "🎨", "page": 7, "parts": [{"t": "p", "v": "课文中说：“我带走的，岂止是我慈爱的外祖父珍藏的一幅丹青、几朵血梅？”这里的丹青指的是国画。同学们知道国画为什么被称为丹青吗？"}, {"t": "p", "v": "国画是我国的传统绘画形式，主要指的是画在绢、宣纸、帛上并加以装裱的卷轴画。那国画为什么被称为丹青呢？"}, {"t": "p", "v": "很久以前，古人还没有发明出五颜六色的颜料。在铅粉、雄黄、赭（zhě）石、石青、朱砂等为数不多的几种颜料中，“丹”（朱砂的颜色）和“青”（石青的颜色）是古人画画常用的颜色，这两种颜色在画面上能够产生鲜明的对比，所以，古人就用“丹青”来指代绘画中的所有色彩。"}, {"t": "p", "v": "后来，人们还用“丹青”指代由各种色彩绘出的图画，一些杰出画家也被称为“丹青手”“丹青妙手”。"}, {"t": "p", "v": "不过，丹青除了代指国画，还被古人赋予很多其他的含义，比如阮籍在《咏怀诗（其十二）》中说：“丹青著明誓，永世不相忘。”李善为此作注，称“丹青不渝，故以方誓”。此处的丹青比喻坚贞不渝。丹青颜色鲜艳，且不易褪色，由此延伸出这种比喻义。"}, {"t": "p", "v": "竹林七贤：魏晋时，社会动荡，民生凋敝，士人难以施展抱负，其中有七个文人名士常常结伴游于竹林，吟诗作对，畅谈风月。这七个人分别为嵇康、阮籍、山涛、向秀、阮咸、王戎与刘伶，他们被称为“竹林七贤”。竹林七贤的作品多以比兴、象征、神话等手法，隐晦地表达自己对现实的不满以及对理想生活的追求。"}, {"t": "img", "v": "p7_ill3", "cap": "原版插图"}, {"t": "img", "v": "p7_ill4", "cap": "原版插图"}], "audio": "audio/16.mp3", "image_full": "images/page7.jpg"}, {"id": 17, "title": "名家笔下的花儿", "emoji": "🌺", "page": 8, "parts": [{"t": "p", "v": "叶圣陶笔下的牵牛花，缠绕着对生命的坚韧与希望；朱自清眼中的荷花，则轻摇着对宁静美好的向往。让我们一同品味名家笔下的自然之美吧。"}, {"t": "p", "v": "叶圣陶的牵牛花。那藤蔓缠着麻线卷上去，嫩绿的头看似静止，并不动弹；实际却无时不回旋向上，先朝这边，停一歇再看，它便朝那边了。前一晚只是一粒绿豆般大的嫩头，早起看时，便已透出二三寸长的新条，缀一两张长满细白绒毛的小叶子，叶柄处是仅能辨认形状的小花蕾，而末梢又有了绿豆般大一粒嫩头。"}, {"t": "p", "v": "朱自清的荷花。曲曲折折的荷塘上面，弥望的是田田的叶子。叶子出水很高，像亭亭的舞女的裙。层层的叶子中间，零星地点缀着些白花，有袅娜地开着的，有羞涩地打着朵儿的；正如一粒粒的明珠，又如碧天里的星星，又如刚出浴的美人。"}, {"t": "img", "v": "p8_ill1", "cap": "原版插图"}, {"t": "img", "v": "p8_ill2", "cap": "原版插图"}], "audio": "audio/17.mp3", "image_full": "images/page8.jpg"}, {"id": 18, "title": "故都的秋", "emoji": "🍂", "page": 8, "parts": [{"t": "p", "v": "课文中的外祖父身在新加坡，思念祖国。本文的作者身在我国南方，思念“北国之秋”。下面我们一起来读郁达夫的这篇《故都的秋》吧。"}, {"t": "p", "v": "秋天，无论在什么地方的秋天，总是好的；可是啊，北国的秋，却特别地来得清，来得静，来得悲凉。我的不远千里，要从杭州赶上青岛，更要从青岛赶上北平来的理由，也不过想饱尝一尝这“秋”，这故都的秋味。"}, {"t": "p", "v": "不逢北国之秋，已将近十年了。在南方每年到了秋天，总要想起陶然亭的芦花，钓鱼台的柳影，西山的虫唱，玉泉的夜月，潭柘（zhè）寺的钟声。在北平即使不出门去吧，就是在皇城人海之中，租人家一椽破屋来住着，早晨起来，泡一碗浓茶，向院子一坐，你也能看得到很高很高的碧绿的天色，听得到青天下驯鸽的飞声。从槐树叶底，朝东细数着一丝一丝漏下来的日光，或在破壁腰中，静对着像喇叭似的牵牛花（朝荣）的蓝朵，自然而然地也能够感觉到十分的秋意。"}, {"t": "p", "v": "北国的槐树，也是一种能使人联想起秋来的点缀。像花而又不是花的那一种落蕊，早晨起来，会铺得满地。脚踏上去，声音也没有，气味也没有，只能感出一点点极微细极柔软的触觉。扫街的在树影下一阵扫后，灰土上留下来的一条条扫帚的丝纹，看起来既觉得细腻，又觉得清闲，潜意识下并且还觉得有点儿落寞，古人所说的梧桐一叶而天下知秋的遥想，大约也就在这些深沉的地方。"}, {"t": "p", "v": "秋蝉的衰弱的残声，更是北国的特产；因为北平处处全长着树，屋子又低，所以无论在什么地方，都听得见它们的啼唱。在南方是非要上郊外或山上去才听得到的。这嘶叫的秋蝉，在北平可和蟋蟀耗子一样，简直像是家家户户都养在家里的家虫。"}, {"t": "p", "v": "还有秋雨哩，北方的秋雨，也似乎比南方的下得奇，下得有味，下得更像样。在灰沉沉的天底下，忽而来一阵凉风，便息列索落地下起雨来了。一层雨过，云渐渐地卷向了西去，天又青了，太阳又露出脸来了。"}, {"t": "p", "v": "北方的果树，到秋来，也是一种奇景。第一是枣子树；屋角，墙头，茅房边上，灶房门口，它都会一株株地长大起来。像橄榄又像鸽蛋似的这枣子颗儿，在小椭圆形的细叶中间，显出淡绿微黄的颜色的时候，正是秋的全盛时期；等枣树叶落，枣子红完，西北风就要起来了，北方便是尘沙灰土的世界，只有这枣子、柿子、葡萄，成熟到八九分的七八月之交，是北国的清秋的佳日，是一年之中最好也没有的Golden Days。"}, {"t": "p", "v": "秋天，这北国的秋天，若留得住的话，我愿意把寿命的三分之二折去，换得一个三分之一的零头。"}, {"t": "img", "v": "p8_ill3", "cap": "原版插图"}, {"t": "img", "v": "p8_ill4", "cap": "原版插图"}], "audio": "audio/18.mp3", "image_full": "images/page8.jpg"}];
+let cur=0;
+const ov=document.getElementById('ov'),panel=document.getElementById('panel');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function openPanel(i){
+ cur=(i+DATA.length)%DATA.length; const a=DATA[cur];
+ document.getElementById('pemoji').textContent=a.emoji;
+ document.getElementById('ptitle').textContent=a.title;
+ document.getElementById('ppage').textContent='📖 原书第 '+a.page+' 版';
+ const au=document.getElementById('paudio'); au.src=a.audio; au.load();
+ document.getElementById('ptext').innerHTML=a.parts.map(x=>x.t==='p'
+   ? '<p>'+esc(x.v)+'</p>'
+   : '<figure><img src="illustrations/'+x.v+'.jpg" alt="'+esc(x.cap)+'" onclick="window.open(this.src)"><figcaption>🖼️ '+esc(x.cap)+'</figcaption></figure>'
+ ).join('');
+ ov.classList.add('show'); panel.scrollTop=0;
+ document.querySelectorAll('.card').forEach((c,k)=>c.style.outline=k===cur?'4px solid #ff8fab':'none');
+}
+function closePanel(){ov.classList.remove('show');document.getElementById('paudio').pause();}
+document.querySelectorAll('.card').forEach((c,i)=>c.addEventListener('click',()=>openPanel(i)));
+document.getElementById('prev').onclick=()=>openPanel(cur-1);
+document.getElementById('next').onclick=()=>openPanel(cur+1);
+document.getElementById('btnImg').onclick=()=>window.open(DATA[cur].image_full,'_blank');
+document.addEventListener('keydown',e=>{if(!ov.classList.contains('show'))return;
+ if(e.key==='Escape')closePanel();if(e.key==='ArrowLeft')openPanel(cur-1);if(e.key==='ArrowRight')openPanel(cur+1);});
+</script></body></html>

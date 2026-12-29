@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🌈 五年级语文 · 快乐阅读乐园（第02期）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+ background:linear-gradient(180deg,#fff4d6,#ffe8f0 50%,#e6f7ff);min-height:100vh;color:#3b2f2f;overflow-x:hidden;}
+.bubble{position:fixed;border-radius:50%;opacity:.35;pointer-events:none;animation:float 9s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-28px) rotate(12deg)}}
+.sun{position:fixed;top:-40px;right:-40px;width:220px;height:220px;border-radius:50%;
+ background:radial-gradient(circle,#ffe680,#ffd166 60%,transparent 72%);opacity:.6;animation:pulse 5s ease-in-out infinite;}
+@keyframes pulse{50%{transform:scale(1.08)}}
+header{text-align:center;padding:46px 20px 22px;position:relative;z-index:2;}
+h1{font-size:clamp(28px,5vw,48px);color:#ff6b8a;text-shadow:2px 3px 0 #fff,4px 6px 0 #ffd166;animation:bounceIn 1s cubic-bezier(.68,-.55,.27,1.55);}
+@keyframes bounceIn{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.sub{margin-top:12px;font-size:16px;color:#7a6a68;}
+.badge{display:inline-block;background:#fff;border:2px dashed #ffb3c6;border-radius:99px;padding:6px 16px;margin-top:14px;font-size:14px;color:#e0567a;box-shadow:0 4px 0 #ffe0e9;}
+.grid{max-width:1120px;margin:20px auto 80px;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:22px;position:relative;z-index:2;}
+.card{position:relative;cursor:pointer;border:none;border-radius:26px;padding:24px 18px 20px;
+ background:linear-gradient(145deg,var(--c) 0%,#fffdf8 88%);text-align:left;border:2px solid rgba(255,255,255,.95);
+ box-shadow:0 10px 0 rgba(0,0,0,.08),0 18px 30px rgba(0,0,0,.1);
+ transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s;animation:rise .5s ease both;}
+@keyframes rise{from{opacity:.5;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card,.sun,.bubble,.sparkle{animation:none!important}}
+.card:hover{transform:translateY(-10px) rotate(-1.5deg);box-shadow:0 18px 0 rgba(0,0,0,.08),0 26px 40px rgba(0,0,0,.15);}
+.card:active{transform:translateY(-2px) scale(.97);}
+.card-emoji{font-size:44px;line-height:1;filter:drop-shadow(2px 3px 0 rgba(255,255,255,.8));}
+.card-num{font-size:12px;font-weight:700;color:#fff;background:rgba(120,70,90,.55);display:inline-block;padding:3px 10px;border-radius:99px;margin:14px 0 8px;}
+.card-title{font-size:16px;font-weight:800;line-height:1.4;color:#3b2f2f;min-height:2.8em;text-wrap:balance;}
+.card-foot{font-size:12.5px;font-weight:600;color:#5b4a4a;margin-top:14px;}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#fff5e6}::-webkit-scrollbar-thumb{background:#ffc2d6;border-radius:99px}
+.sparkle{position:absolute;top:14px;right:16px;font-size:20px;color:#fff;animation:twinkle 2s infinite;}
+@keyframes twinkle{50%{opacity:.2;transform:scale(.6) rotate(90deg)}}
+.overlay{position:fixed;inset:0;background:rgba(40,20,40,.55);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.overlay.show{display:flex;animation:fade .3s;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{background:#fffdf7;border-radius:30px;max-width:860px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(.85) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.panel-head{position:sticky;top:0;background:linear-gradient(90deg,#ffd6e5,#fff0c2,#d4f5e9);padding:16px 24px;display:flex;align-items:center;gap:12px;z-index:3;border-bottom:3px dashed #ffc2d6;}
+.panel-head h2{font-size:21px;flex:1;}
+.close{cursor:pointer;border:none;background:#ff6b8a;color:#fff;font-size:20px;font-weight:700;width:40px;height:40px;border-radius:50%;box-shadow:0 4px 0 #d94e6c;}
+.btn{cursor:pointer;border:none;border-radius:99px;padding:9px 16px;font-size:14px;font-weight:700;background:#ffe3ec;color:#d94e6c;box-shadow:0 4px 0 #ffc2d6;transition:.15s;}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.blue{background:#e0f2ff;color:#2b7ab8;box-shadow:0 4px 0 #b3dfff;}
+.panel-body{padding:20px 30px 34px;}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+audio{width:100%;margin:4px 0 20px;}
+.article{font-size:17px;line-height:1.95;}
+.article p{margin:0 0 12px;text-indent:2em;}
+.article p:first-child{text-indent:0;}
+figure{margin:18px auto;text-align:center;background:#fff;border:3px solid #ffe0e9;border-radius:20px;padding:10px 10px 8px;box-shadow:0 6px 18px rgba(0,0,0,.08);animation:rise .5s;max-width:460px;}
+figure img{max-width:100%;border-radius:12px;cursor:zoom-in;display:block;margin:auto;transition:transform .3s;}
+figure img:hover{transform:scale(1.03);}
+figcaption{font-size:13px;color:#a06b7c;margin-top:8px;font-weight:700;}
+.nav{display:flex;justify-content:space-between;margin-top:24px;gap:12px;}
+footer{text-align:center;color:#9b8b89;font-size:13px;padding:20px;}
+</style></head><body>
+<div class="sun"></div>
+<div class="bubble" style="width:70px;height:70px;background:#ffb3c6;top:12%;left:6%"></div>
+<div class="bubble" style="width:46px;height:46px;background:#a0e7ff;top:28%;right:9%;animation-delay:2s"></div>
+<div class="bubble" style="width:90px;height:90px;background:#c7f0bd;bottom:10%;left:4%;animation-delay:4s"></div>
+<header><h1>🌈 五年级语文 · 快乐阅读乐园</h1>
+<div class="sub">第一单元 · 2 祖父的园子同步拓展 &amp; 趣味阅读（第02期）</div>
+<div class="badge">✨ 点开卡片，看全篇、听朗读、看原版插图 ✨</div></header>
+<main class="grid">
+    <button class="card" data-id="1" style="--c:#FF9A9E">
+      <div class="card-emoji">👩‍🦰</div>
+      <div class="card-num">第 01 篇</div>
+      <div class="card-title">萧红和她的朋友们</div>
+      <div class="card-foot">📖 第 1 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="2" style="--c:#FECFEF">
+      <div class="card-emoji">📖</div>
+      <div class="card-num">第 02 篇</div>
+      <div class="card-title">萧红的“名字”与洛神是谁？</div>
+      <div class="card-foot">📖 第 1 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="3" style="--c:#A18CD1">
+      <div class="card-emoji">🦋</div>
+      <div class="card-num">第 03 篇</div>
+      <div class="card-title">大自然中的“伪装者”</div>
+      <div class="card-foot">📖 第 2 版 · 🖼️ 3张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="4" style="--c:#84FAB0">
+      <div class="card-emoji">🐝</div>
+      <div class="card-num">第 04 篇</div>
+      <div class="card-title">蜜蜂：舞蹈是我的语言</div>
+      <div class="card-foot">📖 第 2 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="5" style="--c:#8FD3F4">
+      <div class="card-emoji">🍜</div>
+      <div class="card-num">第 05 篇</div>
+      <div class="card-title">来了就是中国味的进口美食</div>
+      <div class="card-foot">📖 第 3 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="6" style="--c:#FBC2EB">
+      <div class="card-emoji">🦒</div>
+      <div class="card-num">第 06 篇</div>
+      <div class="card-title">“麒麟”原来在非洲</div>
+      <div class="card-foot">📖 第 3 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="7" style="--c:#FDCB82">
+      <div class="card-emoji">🔤</div>
+      <div class="card-num">第 07 篇</div>
+      <div class="card-title">as busy as a bee（蜜蜂）</div>
+      <div class="card-foot">📖 第 3 版 · 🖼️ 0张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="8" style="--c:#A0E6C8">
+      <div class="card-emoji">🌾</div>
+      <div class="card-num">第 08 篇</div>
+      <div class="card-title">谷子的祖先竟是狗尾草？</div>
+      <div class="card-foot">📖 第 3 版 · 🖼️ 0张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="9" style="--c:#89CFF0">
+      <div class="card-emoji">❄️</div>
+      <div class="card-num">第 09 篇</div>
+      <div class="card-title">冰雪“梦幻王国”</div>
+      <div class="card-foot">📖 第 4 版 · 🖼️ 2张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="10" style="--c:#FFB7B2">
+      <div class="card-emoji">🏔️</div>
+      <div class="card-num">第 10 篇</div>
+      <div class="card-title">这就是“东北三省”！</div>
+      <div class="card-foot">📖 第 4 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="11" style="--c:#FF9A9E">
+      <div class="card-emoji">👒</div>
+      <div class="card-num">第 11 篇</div>
+      <div class="card-title">古人夏季防晒有奇招</div>
+      <div class="card-foot">📖 第 4 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="12" style="--c:#FECFEF">
+      <div class="card-emoji">🪲</div>
+      <div class="card-num">第 12 篇</div>
+      <div class="card-title">这些小可爱，竟然都是猎食者！</div>
+      <div class="card-foot">📖 第 5 版 · 🖼️ 4张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="13" style="--c:#A18CD1">
+      <div class="card-emoji">🌿</div>
+      <div class="card-num">第 13 篇</div>
+      <div class="card-title">有些植物天生是“冤家”</div>
+      <div class="card-foot">📖 第 5 版 · 🖼️ 1张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="14" style="--c:#84FAB0">
+      <div class="card-emoji">🎨</div>
+      <div class="card-num">第 14 篇</div>
+      <div class="card-title">太美了！古人的颜色词</div>
+      <div class="card-foot">📖 第 6 版 · 🖼️ 4张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="15" style="--c:#8FD3F4">
+      <div class="card-emoji">🦟</div>
+      <div class="card-num">第 15 篇</div>
+      <div class="card-title">沈复的小时候</div>
+      <div class="card-foot">📖 第 6 版 · 🖼️ 0张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="16" style="--c:#FBC2EB">
+      <div class="card-emoji">🥬</div>
+      <div class="card-num">第 16 篇</div>
+      <div class="card-title">中国文人的“种菜基因”</div>
+      <div class="card-foot">📖 第 7 版 · 🖼️ 4张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="17" style="--c:#FDCB82">
+      <div class="card-emoji">🔍</div>
+      <div class="card-num">第 17 篇</div>
+      <div class="card-title">成语“火眼金睛”</div>
+      <div class="card-foot">📖 第 7 版 · 🖼️ 0张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button>
+    <button class="card" data-id="18" style="--c:#A0E6C8">
+      <div class="card-emoji">🌹</div>
+      <div class="card-num">第 18 篇</div>
+      <div class="card-title">我和春天，只隔一个园子·《呼兰河传》</div>
+      <div class="card-foot">📖 第 8 版 · 🖼️ 3张图 · 点我看全篇</div>
+      <span class="sparkle">✦</span>
+    </button></main>
+<div class="overlay" id="ov" onclick="if(event.target===this)closePanel()">
+<div class="panel" id="panel">
+ <div class="panel-head"><span id="pemoji" style="font-size:30px"></span><h2 id="ptitle"></h2>
+  <button class="btn blue" id="btnImg">🗞️ 整版原图</button><button class="close" onclick="closePanel()">×</button></div>
+ <div class="panel-body"><div class="toolbar"><span class="badge" id="ppage" style="margin:0"></span>
+  <span class="badge" style="margin:0;background:#e8f9e8;color:#3c8a4a;border-color:#a9dfa9">🎧 点播放听朗读</span></div>
+  <audio id="paudio" controls preload="none"></audio>
+  <div class="article" id="ptext"></div>
+  <div class="nav"><button class="btn" id="prev">⬅️ 上一篇</button><button class="btn" id="next">下一篇 ➡️</button></div>
+ </div></div></div>
+<footer>📚 五年级语文第02期 · 童趣电子版 · 18 篇文章 · 原版插图穿插 · 逐篇朗读音频</footer>
+<script>
+const DATA=[{"id": 1, "title": "萧红和她的朋友们", "emoji": "👩‍🦰", "page": 1, "audio": "audio/01.mp3", "image_full": "images/page1.jpg", "parts": [{"t": "p", "v": "萧红和她的朋友们"}, {"t": "p", "v": "作家故事"}, {"t": "p", "v": "萧红，是民国四大才女之一，也是“20世纪30年代的文学洛神”。她一生颠沛流离，在动荡不安中挣扎，却始终在抗争，赢得了众多文坛巨匠的青睐。她的朋友圈群星闪耀，熠熠生辉。"}, {"t": "p", "v": "萧军：曾经的知己与人生伴侣"}, {"t": "p", "v": "萧军原名刘鸿霖，他是萧红文学之路的领路人，也曾是她的知己与人生伴侣。"}, {"t": "p", "v": "萧红成年后，为了反抗包办婚姻而离家出走。1932年，困居在哈尔滨一家旅馆中的萧红写信向《国际协报》求助，萧军被派去看望她。二人被彼此所吸引，后来走到了一起。与萧军在一起时，萧红迎来了创作上的黄金时期，然而好景不长，二人最终因为种种矛盾分道扬镳。"}, {"t": "img", "v": "p1_photo", "cap": "萧红肖像"}, {"t": "p", "v": "鲁迅：是伯乐，是恩师，是知己"}, {"t": "p", "v": "1934年，萧红和萧军南下到了上海，并结识了鲁迅。鲁迅非常欣赏萧红的才华，时常邀请萧红和萧军到家里做客。"}, {"t": "p", "v": "这一年，萧红的《生死场》横空出世。鲁迅亲自为其作序，还不遗余力地向朋友推荐萧红。"}, {"t": "p", "v": "1936年，美国记者埃德加·斯诺采访鲁迅时问他：“最优秀的‘左翼’作家有哪些？”鲁迅毫不犹豫地告诉斯诺：“……萧红，是当今中国最有前途的女作家，很有可能成为丁玲的后继者。”除她之外，没有哪位作家能得到鲁迅如此高的评价。"}, {"t": "p", "v": "丁玲：才女之间的惺惺相惜"}, {"t": "p", "v": "丁玲原名蒋伟，亦是著名女作家，毛主席这样评价她：“昨天文小姐，今日武将军。”"}, {"t": "p", "v": "1938年春，因为抗日救亡，萧红与丁玲在抗日前线山西临汾相遇了。后来，她们又辗转到达西安。在一起的时光里，二人“尽情地在一块儿唱歌，每夜谈到很晚才睡觉”，一起痛饮过，度过风雨之夕，互相倾诉。萧红病逝后，丁玲特别怀念与萧红一起度过的欢乐时光，写下了《风雨中忆萧红》。"}]}, {"id": 2, "title": "萧红的“名字”与洛神是谁？", "emoji": "📖", "page": 1, "audio": "audio/02.mp3", "image_full": "images/page1.jpg", "parts": [{"t": "p", "v": "萧红的“名字”"}, {"t": "p", "v": "萧红其实只是一个笔名，她很小的时候叫张秀环，后来改名叫“张迺（nǎi）莹”。她还有一个乳名叫“荣华”，小名是荣子。"}, {"t": "p", "v": "1933年，萧红发表第一篇小说《弃儿》的时候，用了“悄吟”的笔名。出版《生死场》之时，又根据鲁迅的建议，改用笔名“萧红”。"}, {"t": "p", "v": "萧军会给萧红起一些外号，比如“小鹁”，意思是指萧红一遇到惊愕或高兴的事情，两只手就左右张开，活像一只受惊的白鹁或企鹅。鲁迅则经常称呼萧红为“悄女士”。"}, {"t": "p", "v": "洛神是谁？"}, {"t": "p", "v": "洛神是洛水的女神洛嫔，传说她是伏羲之女，称为宓（fú）妃，因渡水溺亡而成为水神。"}, {"t": "img", "v": "p1_right", "cap": "萧红与文坛友人"}, {"t": "p", "v": "她是文学家和艺术家眼中绝世美丽却爱而不得的化身，屈原、司马相如、扬雄都用文字描绘她的美丽，三国时期的曹植在《洛神赋》中说她“翩若惊鸿，婉若游龙”。"}]}, {"id": 3, "title": "大自然中的“伪装者”", "emoji": "🦋", "page": 2, "audio": "audio/03.mp3", "image_full": "images/page2.jpg", "parts": [{"t": "p", "v": "大自然中的“伪装者”"}, {"t": "p", "v": "生物习性"}, {"t": "p", "v": "课文中说：“我不认得哪个是苗，哪个是草，往往把韭菜当作野蒜择掉，把狗尾草当作谷穗留着。”大自然中，让人傻傻分不清楚的“伪装者”其实并不少。在一些“伪装技术”高超的动植物面前，狗尾草也是甘拜下风了。"}, {"t": "p", "v": "科学名词：拟态"}, {"t": "img", "v": "p2_butterfly", "cap": "枯叶蝶"}, {"t": "p", "v": "自然界中，一些动植物在进化过程中，形成了外表或色泽纹理等和其他生物或者非生物非常相似的形态，科学家称这种现象为“拟态”。拟态能有效地帮助生物隐蔽和保护自身。"}, {"t": "p", "v": "因为造物者真的太偏爱它了。它的身体颜色鲜艳，四肢就像兰花的花瓣，趴在植物的叶子上一动不动时，就像一朵绽放的兰花。"}, {"t": "p", "v": "长成这样可不是因为兰花螳螂爱美，它的外形是它捕食的绝佳武器。当其他小昆虫被“兰花”吸引过来，想要吸食花蜜或者休息的时候，兰花螳螂就会迅速伸出它那带着尖刺的捕捉足，一下子抓住猎物。"}, {"t": "p", "v": "穿着蜜蜂马甲的兰花"}, {"t": "img", "v": "p2_seadragon", "cap": "叶海龙"}, {"t": "p", "v": "“伪装者”蜂兰的技术堪称天衣无缝。为了吸引蜜蜂来帮它传粉，蜂兰将自己也长成了蜜蜂的样子。它的花朵看上去就像一只眯着眼睛、咧着嘴笑的小蜜蜂，无论是斑块、颜色还是线条，就连上面密生的茸毛，都与真正的蜜蜂别无二致。"}, {"t": "p", "v": "更令人叫绝的是，单单长得像也就算了，蜂兰甚至还是个“细节控”。它能模仿雌蜂的气味，通过释放利己素（性激素）来吸引雄蜂帮自己传粉。"}, {"t": "p", "v": "穿着兰花马甲的螳螂"}, {"t": "p", "v": "有一种动物反其道而行之，让自己长得像植物，它就是兰花螳螂。"}, {"t": "img", "v": "p2_orchid", "cap": "蜂兰"}, {"t": "p", "v": "兰花螳螂多分布于东南亚热带雨林地区，有着“世界上进化得最完美的生物之一”的美称，"}, {"t": "p", "v": "高仿品制造者"}, {"t": "p", "v": "为了生存，动植物们花样百出，甚至学会了“造假”。一种生活在南非的兰科迪萨属植物堪称“造假高手”。它的花没有花蜜可以提供给传粉的昆虫，为了“骗”到昆虫帮它传粉，它将自己变成了一种寄蝇科喇叭兰属植物的“高仿品”。"}, {"t": "p", "v": "树木竟然会“害羞”"}, {"t": "p", "v": "在一些热带地区，有一种奇怪的植物现象："}, {"t": "p", "v": "不管树木的枝叶如何伸展，邻近的树冠既不互相“打架”，也不互相遮挡。树冠与树冠之间总是保持着一定的距离，看起来好像被盖章于和其他树木接触一样。科学家把这种现象称作“树冠羞避”。"}, {"t": "p", "v": "一种主流观点认为：如果树冠之间的距离过小，树木生长所需要的光照就会不足，这样会影响树木自身的生长，因此，为了获得充足的光照，树木们会互相避开。"}]}, {"id": 4, "title": "蜜蜂：舞蹈是我的语言", "emoji": "🐝", "page": 2, "audio": "audio/04.mp3", "image_full": "images/page2.jpg", "parts": [{"t": "p", "v": "蜜蜂：舞蹈是我的语言"}, {"t": "p", "v": "昆虫知识"}, {"t": "p", "v": "课文中说：“蜜蜂则嗡嗡地飞着，满身绒毛，落到一朵花上，胖乎乎，圆滚滚，就像一个小毛球似的不动了。”当一只蜜蜂发现了很多可以采蜜的花朵时，它要怎么告诉小伙伴们呢？"}, {"t": "p", "v": "蜜蜂一族有着自己独特的语言，那就是舞蹈。工蜂回到蜂巢后，会通过跳舞的方式，将自己发现的蜜源的质量、方向、距离等信息传递给社群内的其他工蜂，以此告诉它们“有活要干啦”。"}, {"t": "p", "v": "蜂群使用最多的舞蹈之一是“摇摆舞”。当舞蹈蜂摇摆持续的时间长而缓慢时，说明蜜源距离比较远，质量也比较差；相反，如果舞蹈蜂跳起了短而快速的舞蹈，说明它们附近就有一个高质量的蜜源。舞蹈蜂跳舞的时候，“追随者”们不仅会用眼睛看，还会利用触角不断触碰舞蹈蜂，以进一步获取信息。"}, {"t": "p", "v": "蜜蜂是天生就会这样的“舞蹈语言”吗？科学家研究发现，就像小朋友们需要学习才会说话一样，幼蜂想要跳出一组完美的舞蹈，也得向有经验的成蜂学习。这也说明了脑容量很小的无脊椎动物，也具备“言传身教”的能力。"}, {"t": "img", "v": "p2_bee", "cap": "蜜蜂的舞蹈语言"}, {"t": "p", "v": "枯叶蛾蝶"}, {"t": "p", "v": "蜂兰"}, {"t": "p", "v": "兰花螳螂"}, {"t": "p", "v": "叶海龙又称藻龙，身体由骨质板组成，且延伸出一株株海藻叶瓣状的附肢。"}, {"t": "p", "v": "蜜蜂的舞蹈语言"}, {"t": "p", "v": "树冠羞避"}]}, {"id": 5, "title": "来了就是中国味的进口美食", "emoji": "🍜", "page": 3, "audio": "audio/05.mp3", "image_full": "images/page3.jpg", "parts": [{"t": "p", "v": "来了就是中国味的进口美食"}, {"t": "p", "v": "历史文化"}, {"t": "p", "v": "课文中说：“倭瓜愿意爬上架就爬上架……黄瓜愿意开一朵花，就开一朵花……玉米愿意长多高就长多高……”倭瓜、黄瓜、玉米，其实都是古代从国外“进口”来的。然后慢慢地在中华大地上安了家。"}, {"t": "p", "v": "中原、西域文化交流示意图"}, {"t": "p", "v": "原始农耕时代的中国人只能吃到本土食物。北方人的主食是粟或黍，南方人则以稻米为主。面食的主要原料小麦是进口食物的先驱，它来自西亚，4000多年前才落地黄河流域。"}, {"t": "img", "v": "p3_silkroad", "cap": "中原、西域文化交流示意图"}, {"t": "p", "v": "汉代是进口食物的第一个黄金时代。这得感谢张骞，他两次出使西域，让中原从此开启了享受西域美食的好日子。"}, {"t": "p", "v": "西汉王朝一度征服中亚的大宛国，然后引进了优良的饲草苜蓿（mù xu）以及葡萄等水果。"}, {"t": "p", "v": "西瓜和中国古代文献中带有“胡”字的物种，如胡桃、胡瓜、胡葱、胡椒、胡萝卜，原产自西亚、中亚、南亚等地，它们基本都是通过西域传入我国的。"}, {"t": "p", "v": "隋唐五代时期是外来食物人驻我国的第二个黄金时代。菠菜、无花果、开心果、巴旦木、莴苣等，光听名字就充满了中西亚风格。《唐会要》上明确记载：菠菜是唐代贞观年间尼泊尔进献给我国的贡品。"}, {"t": "p", "v": "15、16世纪的物种交换空前热烈，郑和下西洋带回了自像。新航路的开辟，使得原产于美洲的物种，被西班牙人和葡萄牙人带到欧洲，后来又传播到亚洲、非洲等其他洲。今天我们常吃的道主食“五谷丰登”里的“五谷”——南瓜、玉米、番薯、花生，都来自太平洋对岸的“新大陆”。而现代餐桌上常见的辣椒、土豆、苦瓜、菠萝、番茄等也是从海外而来的……"}, {"t": "p", "v": "趣味挑战：假如你是一个无辣不欢的美食爱好者，有一天你突然穿越到了唐朝，请问你还能痛快地吃辣椒吗？A. 能；B. 不能。（答案请在本期找。）"}, {"t": "p", "v": "小贴士：一般认为，中国最早有关辣椒的文献记载见于明代高濂所著的《遵生八笺》。高濂是杭州人，他说辣椒的果实就像秃秃的笔头，颜色红艳，非常好看。"}, {"t": "p", "v": "民以食为天，无论是本土美味还是外来美食，融合在一起，成就了我们今日独具特色的中国味道。"}]}, {"id": 6, "title": "“麒麟”原来在非洲", "emoji": "🦒", "page": 3, "audio": "audio/06.mp3", "image_full": "images/page3.jpg", "parts": [{"t": "p", "v": "“麒麟”原来在非洲"}, {"t": "p", "v": "明朝永乐年间，郑和的手下从海外带了一只麒麟，皇帝龙颜大悦。当时举国上下都争相去看麒麟，有画师还为它画了像。"}, {"t": "img", "v": "p3_qilin", "cap": "明代《麒麟图》（局部）"}, {"t": "p", "v": "今天我们看到画卷之后才恍然大悟，原来这个麒麟就是长颈鹿。长颈鹿的形态、习性与中国古籍中描述的麒麟太过吻合，当地的索马里语又称之为“基林”，发音与麒麟也非常相近，使得明朝人确信长颈鹿就是上古传说中的麒麟。"}, {"t": "p", "v": "明代《麒麟图》（局部）"}]}, {"id": 7, "title": "as busy as a bee（蜜蜂）", "emoji": "🔤", "page": 3, "audio": "audio/07.mp3", "image_full": "images/page3.jpg", "parts": [{"t": "p", "v": "as busy as a bee(蜜蜂)"}, {"t": "p", "v": "这个英文短语的字面意思是“像蜜蜂一样忙碌”，引申表示一个人非常忙碌，工作勤奋且努力不懈。"}, {"t": "p", "v": "蜜蜂中的工蜂在自然界中以勤劳和忙碌著称，它们不断地飞行，采集花蜜，为整个蜂群提供食物。"}]}, {"id": 8, "title": "谷子的祖先竟是狗尾草？", "emoji": "🌾", "page": 3, "audio": "audio/08.mp3", "image_full": "images/page3.jpg", "parts": [{"t": "p", "v": "谷子的祖先竟是狗尾草？"}, {"t": "p", "v": "生物演化"}, {"t": "p", "v": "课文中，小时候的萧红因分不清谷子和狗尾草而闹了笑话。谷子和狗尾草的确比较相似，原来是因为它俩具有“血缘”关系！"}, {"t": "p", "v": "狗尾草是一种生命力极强的禾本科植物，无论山间小路还是田野角落，我们都能看到它细长的果穗随风摇曳，就像小狗的尾巴，狗尾草也因此得名。"}, {"t": "p", "v": "其实，狗尾草也曾有过优雅的“芳名”。《诗经·小雅》有云“既坚既好，不稂（láng）不莠（yǒu）”，其中“莠”指的就是狗尾草。"}, {"t": "p", "v": "谷子"}, {"t": "p", "v": "狗尾草"}, {"t": "p", "v": "谷子是重要的粮食作物之一，和狗尾草同一科属。科学家们分析了谷子和狗尾草的杂交后代，最终确定狗尾草就是谷子的“野生祖先”。"}, {"t": "p", "v": "原来，从远古时期开始，古人就学会了采集植物的种子、果实和块茎，用于食用和饲养牲畜，在这个过程中发现了野生狗尾草的食用价值。而后，我们的祖先经过不懈努力，培育出了谷子。"}]}, {"id": 9, "title": "冰雪“梦幻王国”", "emoji": "❄️", "page": 4, "audio": "audio/09.mp3", "image_full": "images/page4.jpg", "parts": [{"t": "p", "v": "冰雪“梦幻王国”"}, {"t": "p", "v": "哈尔滨冰雪大世界是全球最大的冰雪艺术展览之一，每年冬季都会吸引来自世界各地的游客前来观赏。1999年，为庆祝新中国成立50周年暨迎接新世纪的到来，哈尔滨市政府举办了一场盛大的冰雪节活动，这就是冰雪大世界的前身。"}, {"t": "img", "v": "p4_a", "cap": "冰雪大世界·摩天轮"}, {"t": "p", "v": "冰雪“魔术师”"}, {"t": "p", "v": "冰雕的制作是一场神奇的“魔法”。人们从松花江等河流中采集冰块，然后运至施工现场，再由艺术家们根据设计图纸对冰块进行切割、雕琢、打磨，之后嵌人灯光等照明设备，完成后再将其放置在特定环境中保存。"}, {"t": "img", "v": "p4_b", "cap": "冰雪城堡"}]}, {"id": 10, "title": "这就是“东北三省”！", "emoji": "🏔️", "page": 4, "audio": "audio/10.mp3", "image_full": "images/page4.jpg", "parts": [{"t": "p", "v": "这就是“东北三省”！"}, {"t": "p", "v": "长白山天池"}, {"t": "p", "v": "课文后的“阅读链接”中说：“呼兰河这小城里边，以前住着我的祖父。在萧红的笔下，“祖父的园子”是她童年记忆中最温暖的一隅，而东北三省这片广袤的土地则是萧红生命的底色。"}, {"t": "p", "v": "中国地图的东北角，就是充满人文魅力和自然风光的宝地——东北三省。这里的冬天冷得让人怀疑人生，但正是这种极致的寒冷，凸显了东北独一无二的热情与魅力。"}, {"t": "p", "v": "到了东北，一定要直奔长白山——传说中“神仙也爱来打卡”的地方。远看山脉绵亘蜿蜒，似银色巨龙横卧大地，还以为是座“高冷”的雪山，没想到人家是座“热情”的火山，最近一次小规模喷发在300多年前，目前处于休眠状态。峰顶的天池其实是火山喷发后形成的火山口湖，池边碧波荡漾，云雾缭绕，宛如仙境，让人忍不住想大喊：“人间值得！”"}, {"t": "img", "v": "p3_tianchi", "cap": "长白山天池"}, {"t": "p", "v": "然后一起去松花江，玩一场刺激的“冰上漂移”吧！夏季，松花江宛如一条蜿蜒的玉带，自长白山奔腾而下，一路汇聚众多支流，滋养着广袤无垠的黑土地，被誉为东北大地的“母亲河”。一到冬天，松花江就成了天然的滑冰场。游人穿着厚厚的羽绒服，带着一身专业的装备，化身“冰上飞人”，在冰面上划出完美的弧线。也有些技术不到家的，摆最酷炫的姿势，摔最狠的“屁股蹲儿”，笑声和热情却不减半毫。"}, {"t": "p", "v": "玩累了，当然要去吃一顿“铁锅炖”，当然你也可以叫它“东北乱炖”。所谓“一锅炖尽天下鲜”，热气腾腾的大铁锅，新鲜的鹅肉、鸡肉、排骨，刚切好的土豆、白菜、粉条，再加上锅边一圈金黄酥脆的玉米饼子，简直是“碳水+蛋白质”的豪华盛宴，让你直呼过瘾。"}, {"t": "p", "v": "东北三宝"}, {"t": "p", "v": "东北有三种珍贵的物产，分别是人参、貂皮和鹿茸。人参被誉为“百草之王”，具有极高的药用价值，可以补气养血、增强免疫力；貂皮柔软保暖，是制作高档皮草的优质材料；鹿茸指的是鹿角未完全骨化时的幼角，含有丰富的氨基酸和微量元素。"}, {"t": "p", "v": "长白山掌貂"}]}, {"id": 11, "title": "古人夏季防晒有奇招", "emoji": "👒", "page": 4, "audio": "audio/11.mp3", "image_full": "images/page4.jpg", "parts": [{"t": "p", "v": "古人夏季防晒有奇招"}, {"t": "p", "v": "文化中"}, {"t": "p", "v": "课文中“我”玩累了，把草帽遮在脸上就睡了。草帽除了遮光，还可以防晒，那同学们知道古人是怎么防晒的吗？"}, {"t": "p", "v": "在古代，帽子是最普遍的防晒装备。古人的遮阳帽有席帽、帷帽、油帽等种类。席帽是男性常戴的凉帽。帷帽是装了薄纱的防晒帽，防晒又防尘。唐代流行的油帽又称“苏幕遮”，来自西域，传入中原后，男女皆可戴。"}, {"t": "img", "v": "p4_horse", "cap": "彩绘骑马戴帷帽仕女俑"}, {"t": "p", "v": "古代遮阳伞中的“顶配配置”必须是帝王专属的华盖。华盖其实是帝王车驾的伞形顶盖，好像一把巨大的绸伞。"}, {"t": "p", "v": "除了帝王，全民也都有自己的防晒装备：古代官员出行时带有遮阳扇、遮阳伞；街市店铺门口设遮阳棚或遮阳伞以招徕顾客；书生们外出，则会随身背一个自带防晒伞的多功能书箱。"}, {"t": "p", "v": "古代女子甚至是“防晒霜”可用。她们化妆的第一步就是大量敷粉，粉既能提亮肤色，也能起到一定的防晒作用。其中，珍珠粉绝对是防晒系列中的王牌，杨贵妃、慈禧太后等人都是珍珠粉的拥护者。"}, {"t": "p", "v": "彩绘骑马戴帷帽仕女泥俑"}]}, {"id": 12, "title": "这些小可爱，竟然都是猎食者！", "emoji": "🪲", "page": 5, "audio": "audio/12.mp3", "image_full": "images/page5.jpg", "parts": [{"t": "p", "v": "这些小可爱，竟然都是猎食者！"}, {"t": "p", "v": "生物特性"}, {"t": "p", "v": "作者家的花园里，有各种各样的动物，而在大自然中，动物和植物的种类更是纷繁复杂。你知道吗，有一些你意想不到的动物和植物，竟然都是猎食者。"}, {"t": "img", "v": "p5_dragonfly", "cap": "水虿在捕食小虫"}, {"t": "p", "v": "1 不折不扣的猎食者——水蚤（chǒi）"}, {"t": "p", "v": "蜻蜓的稚虫——水蚤刚从卵中孵化出来时，只能以浮游生物为食。每完成一次蜕皮，体形就增大一圈。伴随着身体的成长，红虫、小虾、蝌蚪、小鱼，都可能成为水蚤的盘中餐。水蚤的下颚（è）像螳螂的“镰刀”一般锋利，体色往往与栖息环境相契合。凭着这两种独特的先天条件，水蚤埋伏在水中，当猎物靠近时，它们会迅速弹出“镰刀”，精准地锁住猎物。"}, {"t": "p", "v": "蜻蜓的稚虫——水虿在捕捉小鱼"}, {"t": "img", "v": "p5_cobra", "cap": "眼镜蛇瓶子草"}, {"t": "p", "v": "2 善于伪装的“特工猎手”——眼镜蛇瓶子草"}, {"t": "p", "v": "如果我不告诉你这是一种植物，你会不会把它吓一跳？它长得实在太像一条吐出红信子的眼镜蛇了。虽然是植物，但眼镜蛇瓶子草是“肉食主义者”。"}, {"t": "p", "v": "眼镜蛇瓶子草拥有几个透明的网格纹理，对昆虫具有很强的迷惑性。同时，它通过“信子”上的蜜腺吸引贪吃的昆虫，等昆虫一步一步爬进它的瓶状叶后，眼镜蛇瓶子草就能饱餐一顿了。"}, {"t": "img", "v": "p5_firefly", "cap": "萤火虫幼虫捕食蜗牛"}, {"t": "p", "v": "3 会发光的猎食者——萤火虫"}, {"t": "p", "v": "萤火虫是一种能发光的甲虫，看起来十分可爱，事实上，它是实打实的肉食者。"}, {"t": "p", "v": "萤火虫生命的大部分时间是以幼虫的形式存在的。这时，它们主要吃蜗牛、蛞蝓（kuò yú）、螺类等软体动物，甚至有一种萤火虫会采用迷惑同类的手段来捕食其他萤火虫。"}, {"t": "img", "v": "p5_utricularia", "cap": "狸藻"}, {"t": "p", "v": "小小的萤火虫是怎么吞食比自己还大的猎物的呢？它们有“独门绝技”：将猎物麻醉后，再将消化液注入猎物体内，等其身体组织液化后再进行吸食。"}, {"t": "p", "v": "萤火虫的幼虫在捕食蜗牛"}, {"t": "p", "v": "4 天生的“捕猎高手”——猪笼草"}, {"t": "p", "v": "猪笼草是天生的“捕猎高手”。它的囊口分布着许多蜜腺，能分泌蜜汁引诱昆虫；囊的内壁如同打过蜡一样，十分光滑，且向下倾斜，容易让昆虫因站不稳而跌入“死底”。"}, {"t": "p", "v": "囊的中部到底部的内壁上有大量的消化腺，它们能够分泌无色透明、略带香味的酸性液体。这种液体含有多种化学物质，能够让误入囊内的昆虫麻痹（bì）和中毒。在消化液的作用下，昆虫慢慢被分解吸收。"}, {"t": "p", "v": "猪笼草"}]}, {"id": 13, "title": "有些植物天生是“冤家”", "emoji": "🌿", "page": 5, "audio": "audio/13.mp3", "image_full": "images/page5.jpg", "parts": [{"t": "p", "v": "有些植物天生是“冤家”"}, {"t": "p", "v": "榆树和葡萄如果种在一起，那葡萄就遭殃了。"}, {"t": "p", "v": "榆树的根系扎根深且分布广，在生长过程中会与葡萄竞争土壤中的水分和养分。另外，榆树会分泌一些化学物质，干扰葡萄对养分的吸收和利用，阻碍葡萄的生长和发育。长期下来，葡萄可能会出现枯萎死亡的现象。"}, {"t": "img", "v": "p5_lily", "cap": "铃兰"}, {"t": "p", "v": "榆树枝叶"}, {"t": "p", "v": "铃兰和水仙种植在一起时，铃兰分泌的某些生物碱类物质可能会干扰水仙细胞的正常生理功能，而水仙产生的一些化学物质也会对铃兰的生长发育产生负面效应。"}, {"t": "p", "v": "铃兰"}]}, {"id": 14, "title": "太美了！古人的颜色词", "emoji": "🎨", "page": 6, "audio": "audio/14.mp3", "image_full": "images/page6.jpg", "parts": [{"t": "p", "v": "沈复的小时候"}, {"t": "p", "v": "小古文"}, {"t": "p", "v": "沈复说他小的时候，可以张开眼睛看着太阳，并且能明察秋毫，看清最细微的东西。"}, {"t": "p", "v": "每当他看见微小的东西，一定会去仔细观察它，因此常常能获得超出事物本身的乐趣。"}, {"t": "p", "v": "夏天，蚊子的声响仿若雷鸣，他就把蚊子比作在天空中飞舞的群鹤。"}, {"t": "p", "v": "心里这么想着，那成百上千的蚊子果然都变成仙鹤了。沈复抬头看着它们，脖子都僵硬了。"}, {"t": "p", "v": "他又将一些蚊子留在素帐中，然后慢慢地对着它们喷出烟雾，让它们冲着烟雾边飞边叫。"}, {"t": "p", "v": "沈复把眼前的景象想象成白鹤在青云中盘旋，果然如鹤唳云端，他禁不住拍手叫好。"}, {"t": "p", "v": "夏天蚊成雷，私拟作群鹤舞空。心之所向，则或千或百果然鹤也。昂首观之，项为之强（jiǎng）。又留蚊于素帐中，徐喷以烟，使其冲烟飞鸣，作青云白鹤观，果如鹤唳云端，怡然称快。"}, {"t": "p", "v": "——清代沈复《浮生六记》"}, {"t": "p", "v": "【注】①拟：比作。②项为之强：颈，同“僵”；脖子发僵"}, {"t": "img", "v": "p6_palace", "cap": "故宫宫墙"}, {"t": "p", "v": "太美了！古人的颜色词"}, {"t": "p", "v": "字词知识"}, {"t": "p", "v": "颜色词中的“窃”和“盗”"}, {"t": "p", "v": "“窃蓝”是浅蓝色。在颜色词里，“窃”字很有趣，它表示浅色。它还有同义词词“盗”，用在颜色词里同样表示浅色。《穆天子传》中说：“天子之骏，赤骥、盗骊……”传说周穆王有八匹骏马，其中一匹叫“盗骊”，盗骊即浅黑色。"}, {"t": "p", "v": "清代郎世宁《八骏图》（局部）"}, {"t": "img", "v": "p6_horses", "cap": "清代郎世宁《八骏图》（局部）"}, {"t": "p", "v": "明察秋毫，秋毫是啥？"}, {"t": "p", "v": "秋毫即秋天鸟兽身上新长的细毛，比喻微小的事物。“明察秋毫”形容为人非常精明，任何小问题都看得很清楚。这个成语出自《孟子·梁惠王上》。"}, {"t": "p", "v": "春秋战国时期，有一天，齐宣王向孟子询问称霸之事。孟子问：“如果一个人说他能举起三千斤重的东西，但举不起一根羽毛；能看清秋天鸟兽身上新长出的细毛，却看不见满车的木柴。大王您相信吗？”齐宣王回答道：“我不信。”"}, {"t": "p", "v": "孟子接着说：“是啊，如今大王您能做到善待动物，却做不到爱护老百姓，这也同样令人难以相信。所以，大王您不能一统天下，不是因为不能，而是您不去做啊！”"}, {"t": "p", "v": "祖父的园子里，“白蝴蝶有白蝴蝶、黄蝴蝶”“好看的是大红蝴蝶，浑身带着金粉”“蜻蜓是金的，蚂蚱是绿的”，一切都新鲜漂亮。颜色，让世界丰富多彩。老祖宗们体悟天地万物，用诗意的笔触描摹色彩，创造了一个个美到窒息的颜色词。"}, {"t": "p", "v": "白 可以是东方既白，“相与枕藉乎舟中，不知东方之既白”，是黎明时分淡蒙蒙的天空中透着的白；是月影白，“月影昏昏半墙白”，白中染着浅浅的青灰；是云峰白，山巅云雾缭绕，与苍穹相映，呈现出一种浸了几分淡蓝色的白。还可以是雪白、鱼肚白、荷花白……"}, {"t": "p", "v": "土是五行的根本，黄色因为土的关系而成了代表皇权的颜色。"}, {"t": "p", "v": "黄 可以是土黄，是中国大地上黄土的颜色；是缃（xiāng）黄，是太阳即将落山前那最后一丝余光的颜色；是秋香色，是介于黄、绿之间的秋天的颜色；还可以是鹅黄、橙草黄、古黄、橙黄……"}, {"t": "p", "v": "黄色是皇权之色，而明朝国姓为“朱”，崇尚红色，因此北京故宫的营建常用以黄、红二色为主。"}, {"t": "p", "v": "红 可以是绛色，传统的中国红；是海棠红，“欲晓初闻长乐钟，一庭残月海棠红”，是艳丽的海棠花的颜色；是小红，明媚可爱的浅红色；是朱颜酡，“落花纷纷觉妙多，美人欲醉朱颜酡”，是醉酒的美人脸上泛出的红晕；还可以是朱砂红、桃红、银红、樱桃红……"}, {"t": "p", "v": "绿 可以是天青色，“雨过天青云破处，这般颜色做将来”，是大雨过后云朵之间粉粉嫩嫩的青色；是碧绿，“碧玉之青美者世”，是青绿色的玉石的颜色；是天水碧，“夜雨染成天水碧”，是经露水之手修饰过的碧色；还可以是庭芜绿、千山翠……"}, {"t": "p", "v": "蓝 可以是碧蓝、藏青、黛蓝、窃蓝，黑可以是乌黑、灰黑、黛色……古人从不限制自己的想象力，每个颜色都承载着他们对自然瑰丽的想象，蕴含着中国传统色彩独有的朦胧诗意。"}, {"t": "p", "v": "可能像白鹤这样的白色动物在古代很难见到。“白”又有洁净之意，所以白鹤在古代是祥瑞之兆。"}, {"t": "img", "v": "p6_ribbon", "cap": "天王手中的飘带"}, {"t": "p", "v": "因为宋代的汝窑有天青釉。天青色是汝窑瓷器的典型特征，据说是因为釉料里面加了玛瑙石。"}, {"t": "img", "v": "p6_bowl", "cap": "宋代汝窑天青釉碗"}]}, {"id": 15, "title": "沈复的小时候", "emoji": "🦟", "page": 6, "audio": "audio/15.mp3", "image_full": "images/page6.jpg", "parts": [{"t": "p", "v": "沈复的小时候"}, {"t": "p", "v": "小古文"}, {"t": "p", "v": "沈复说他小的时候，可以张开眼睛看着太阳，并且能明察秋毫，看清最细微的东西。"}, {"t": "p", "v": "每当他看见微小的东西，一定会去仔细观察它，因此常常能获得超出事物本身的乐趣。"}, {"t": "p", "v": "夏天，蚊子的声响仿若雷鸣，他就把蚊子比作在天空中飞舞的群鹤。"}, {"t": "p", "v": "心里这么想着，那成百上千的蚊子果然都变成仙鹤了。沈复抬头看着它们，脖子都僵硬了。"}, {"t": "p", "v": "他又将一些蚊子留在素帐中，然后慢慢地对着它们喷出烟雾，让它们冲着烟雾边飞边叫。"}, {"t": "p", "v": "沈复把眼前的景象想象成白鹤在青云中盘旋，果然如鹤唳云端，他禁不住拍手叫好。"}, {"t": "p", "v": "夏天蚊成雷，私拟作群鹤舞空。心之所向，则或千或百果然鹤也。昂首观之，项为之强（jiǎng）。又留蚊于素帐中，徐喷以烟，使其冲烟飞鸣，作青云白鹤观，果如鹤唳云端，怡然称快。"}, {"t": "p", "v": "——清代沈复《浮生六记》"}, {"t": "p", "v": "【注】①拟：比作。②项为之强：颈，同“僵”；脖子发僵。"}]}, {"id": 16, "title": "中国文人的“种菜基因”", "emoji": "🥬", "page": 7, "audio": "audio/16.mp3", "image_full": "images/page7.jpg", "parts": [{"t": "p", "v": "中国文人的“种菜基因” 趣味国学"}, {"t": "p", "v": "拙政园，中国四大名园之一，苏州古典园林的代表，占地面积51950平方米。全国重点文物保护单位，1997年被列入《世界遗产名录》。"}, {"t": "p", "v": "苏拭：菜蔬颇丰，足以遣怀"}, {"t": "img", "v": "p7_garden", "cap": "拙政园"}, {"t": "p", "v": "大文豪苏轼对种菜十分热衷。他在《次韵杨褒早春》中写：“蔓菁宿根已生叶，韭芽戴土拳如蕨（jué）。”"}, {"t": "p", "v": "种菜于他而言，不仅能自给自足、解决温饱，更是一件陶冶情操的乐事。他在给友人的信中写道：“吾园虽小，菜蔬颇丰，足以遣怀。”"}, {"t": "p", "v": "左宗棠：人到七十，努力种菜"}, {"t": "img", "v": "p7_calligraphy", "cap": "苏轼《寒食帖》（局部）"}, {"t": "p", "v": "晚清名臣左宗棠曾领兵驻守新疆，在军营中推广耕种。光绪六年（1880年）的夏天，他给儿子写信说：“速买红白萝卜子及天鹅蛋种子寄来，以便散给各营哨，愈多愈妙。”"}, {"t": "p", "v": "左宗棠非常喜欢种菜，年过七旬仍每天天不亮就去菜园查看，忙完一天的公事后，下午五六点钟再跑去菜园查看灌溉情况。热爱种菜的他甚至还创作了一副“菜畦联”——闭门种菜；开阁延宾。"}, {"t": "p", "v": "王献臣：拙者之为政"}, {"t": "img", "v": "p7_cotton", "cap": "新疆棉花"}, {"t": "p", "v": "拙政园是我国最著名的古典园林之一，它的主人明代御史王献臣仕途失意，归隐苏州，买下了这座园子。很少有人知道，“拙政园”的名称其实源于西晋潘岳的《闲居赋》：“筑室种树，逍遥自得……灌园鬻（yù）蔬……此亦拙者之为政也。”王献臣给园子取名“拙政”，是想借潘岳的这番话来自嘲——自己在这里浇园种菜，干的都是一些“拙”者的“政”事罢了。"}, {"t": "p", "v": "苏东坡的“坡”是种菜的坡"}, {"t": "p", "v": "“乌台诗案”后，苏轼被贬黄州，居住在城东的一片山坡上。因为位置在城东，所以这片山坡被称为“东坡”。东坡地势较高，光照充足，非常适合种植作物。于是苏轼在东坡上开垦了一块荒地，还给自己取了个“东坡居士”的号。"}, {"t": "img", "v": "p7_epang", "cap": "阿房宫"}, {"t": "p", "v": "苏轼不仅是文学大家，还是书法家，十分擅长行书、楷书。因为他给写好发友淳（dún）的信。"}, {"t": "p", "v": "左宗棠在督办新疆军务期间，十分重视在新疆推广棉花种植，为西北地区的经济发展做出了重要贡献。"}, {"t": "p", "v": "潘岳是谁？"}, {"t": "p", "v": "潘岳，字安仁，就是传说中的古代第一美男潘安。他不仅人长得帅，还文采斐然，是西晋著名文学家，擅写赋、诗，以辞藻华丽著称。他的《悼亡诗》感人至深，开中国悼亡诗赋之先河。"}, {"t": "p", "v": "古代文学的老大难？"}, {"t": "p", "v": "唉不，天花板"}, {"t": "p", "v": "赋是中国古代文学体裁之一，以辞藻华丽、气势恢宏、意象丰富著称。起源于战国时期的楚辞，成熟于汉代。赋非常讲究铺陈排比，看重对仗和韵律，著名的赋有《上林赋》《洛神赋》《阿房宫赋》等。"}]}, {"id": 17, "title": "成语“火眼金睛”", "emoji": "🔍", "page": 7, "audio": "audio/17.mp3", "image_full": "images/page7.jpg", "parts": [{"t": "p", "v": "成语“火眼金睛”"}, {"t": "p", "v": "下面这堆汉字里藏着12个和《祖父的园子》这篇课文有关的成语，你能把它们全都找出来吗？"}, {"t": "p", "v": "水 芒 瓢 长 相 草 点"}, {"t": "p", "v": "争 花 蜻 尖 雨 尾"}, {"t": "p", "v": "桃 蜂 语 良 鹂 锦 李"}, {"t": "p", "v": "针 齐 锄 不 蝶 强 簇"}, {"t": "p", "v": "续 狗 花 团 飞 泼 弱"}, {"t": "p", "v": "满 大 香 稻 麦 莠 莺"}, {"t": "p", "v": "飞 蜓 舞 扶 蚌 园 鸟"}, {"t": "p", "v": "答案：鸟语花香；鸡飞狗跳；瓢泼大雨；针尖麦芒；弱不禁风；鹅（yú）毛大雪；蜂飞蝶舞；蝴蝶找蚂；蝴蝶找蚂；良莠不齐；桃李满园；草长莺飞。"}, {"t": "p", "v": "阿房宫是秦朝宫殿，规模宏大，秦亡时尚未完工。唐代诗人杜牧创作《阿房宫赋》，是为了警示当时的统治者要吸取秦朝灭亡的教训。"}]}, {"id": 18, "title": "我和春天，只隔一个园子·《呼兰河传》", "emoji": "🌹", "page": 8, "audio": "audio/18.mp3", "image_full": "images/page8.jpg", "parts": [{"t": "p", "v": "我和春天，只隔一个园子"}, {"t": "p", "v": "“不必说碧绿的菜畦，光滑的石井栏，高大的皂荚树，紫红的桑葚；也不必说鸣蝉在树叶里长吟，肥胖的黄蜂伏在菜花上，轻捷的叫天子（云雀）忽然从草间直窜向云霄里去了。”鲁迅笔下的百草园，让人心向往之。名家笔下还有哪些让人心动的园子呢？我们一起来浏览一下吧。"}, {"t": "p", "v": "《呼兰河传》是萧红创作的长篇小说。作品以萧红的童年生活为线索，既展现了萧红与祖父在后花园的快乐时光，那是她童年为数不多的温暖亮色，又展示了呼兰河城的社会风貌和人们的生存状态，深刻地揭示了旧中国社会的种种弊病和人民的苦难。"}, {"t": "p", "v": "呼兰河传（节选） 萧红"}, {"t": "p", "v": "后园中有一棵玫瑰。一到五月就开花的。一直开到六月。花朵和酱油碟那么大。开得很茂盛，满树都是，因为花香，招来了很多的蜂子，嗡嗡地在玫瑰树那儿闹着。"}, {"t": "img", "v": "p8_hulan", "cap": "呼兰河"}, {"t": "p", "v": "别的一切都可玩厌了的时候，我就想起来去摘玫瑰花，摘了一大堆把草帽脱下来用帽兜子盛着。在摘那花的时候，有两种恐惧，一种是怕蜂子的钩刺人，另一种是怕玫瑰的刺刺手。好不容易摘了一大堆，摘完了可又不知道做什么了。"}, {"t": "p", "v": "玫瑰为落叶灌木，原产于中国。"}, {"t": "p", "v": "黑龙江的呼兰河流经呼兰县（今哈尔滨市呼兰区），《呼兰河传》里的“呼兰河”指的就是这座当时叫“呼兰县”的小城。"}, {"t": "p", "v": "精彩选读"}, {"t": "p", "v": "一到了夏天，蒿草长没大人的腰了，长没法让狗见头了，黄狗进去，连个影儿也看不见了。"}, {"t": "img", "v": "p8_rose", "cap": "玫瑰"}, {"t": "p", "v": "夜里一起刮起来，蒿草就刷刷啪啪地响着，因为满院子都是蒿草，所以那响声就特别大，成群结队的就响起来了。"}, {"t": "p", "v": "下了雨，那蒿草的梢上都冒着烟，雨本来得下得不大，若一看那蒿草，好像那雨下得特别大的似的。"}, {"t": "p", "v": "下了毛毛雨，那蒿草上就迷漫得朦朦胧胧的，像是已经来了大雾，或者像是要变天了，好像是下了霜的早晨，混混沌沌的，在蒸腾着白烟。"}, {"t": "p", "v": "花园（节选） 汪曾祺"}, {"t": "p", "v": "我的脸上若有从童年带来的红色，它的来源是那座花园。"}, {"t": "img", "v": "p8_beetle", "cap": "天牛"}, {"t": "p", "v": "那棵大垂柳上常常有天牛，有时一个，两个的时候更多。它们总像有一桩事情要做，六只脚不停的运动，有时停下来，那动着的便是两根有节的触角了。我们以为天牛触角有一节它就有一岁。捉天牛用手，不是如何困难工作，即使它在树枝上转来转去，你等一个合适地点动手，常把脖子弄直了，但是失望的时候很少。这小生物完全知一点有教养身份的绅士，行动从容不迫，虽有翅膀可从不想到飞；即是飞，也不远。一捉住，它便吱吱扭扭的叫，表示不同意，然而行为依然是温文尔雅的。"}, {"t": "p", "v": "天牛俗称“锯树郎”，幼虫蛀食树木枝干，粪便和啃下木屑从蛀孔排出，是一种害虫。"}, {"t": "p", "v": "1.B 2.C"}, {"t": "p", "v": "静寂的园子（节选） 巴金"}, {"t": "p", "v": "忽然我听见铁瓦缸上有铃子响声，抬起头，看见两只松鼠正从瓦上溜下来，这两只小生物在松枝上互相追逐取乐。它们的绒线球似的大尾巴，它们的可爱的小黑眼睛，它们颈项上的小铃子吸引了我的注意。我索性不转睛地望着窗外。但是它们跑了两三转，又从藤萝架回到屋顶上，一瞬间就消失了，依旧把这个静寂的园子留给我。"}, {"t": "p", "v": "现在我觉得我是这个园子里唯一的生物了。我坐在书桌前俯下头写字，没有一点声音来打扰我。我正可以把整个心放在纸上。但是我渐渐地烦躁起来。这静寂像一只手慢慢地挨近我的咽喉。我感到呼吸不畅快了。"}, {"t": "p", "v": "松鼠喜欢吃松子和胡桃等，有时吃昆虫和鸟卵。"}]}];
+let cur=0;
+const ov=document.getElementById('ov'),panel=document.getElementById('panel');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function openPanel(i){
+ cur=(i+DATA.length)%DATA.length; const a=DATA[cur];
+ document.getElementById('pemoji').textContent=a.emoji;
+ document.getElementById('ptitle').textContent=a.title;
+ document.getElementById('ppage').textContent='📖 原书第 '+a.page+' 版';
+ const au=document.getElementById('paudio'); au.src=a.audio; au.load();
+ document.getElementById('ptext').innerHTML=a.parts.map(x=>x.t==='p'
+   ? '<p>'+esc(x.v)+'</p>'
+   : '<figure><img src="illustrations/'+x.v+'.jpg" alt="'+esc(x.cap)+'" onclick="window.open(this.src)"><figcaption>🖼️ '+esc(x.cap)+'</figcaption></figure>'
+ ).join('');
+ ov.classList.add('show'); panel.scrollTop=0;
+ document.querySelectorAll('.card').forEach((c,k)=>c.style.outline=k===cur?'4px solid #ff8fab':'none');
+}
+function closePanel(){ov.classList.remove('show');document.getElementById('paudio').pause();}
+document.querySelectorAll('.card').forEach((c,i)=>c.addEventListener('click',()=>openPanel(i)));
+document.getElementById('prev').onclick=()=>openPanel(cur-1);
+document.getElementById('next').onclick=()=>openPanel(cur+1);
+document.getElementById('btnImg').onclick=()=>window.open(DATA[cur].image_full,'_blank');
+document.addEventListener('keydown',e=>{if(!ov.classList.contains('show'))return;
+ if(e.key==='Escape')closePanel();if(e.key==='ArrowLeft')openPanel(cur-1);if(e.key==='ArrowRight')openPanel(cur+1);});
+</script></body></html>

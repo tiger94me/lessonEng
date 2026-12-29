@@ -3219,31 +3219,112 @@ function awardRiddle() {
 /* ================= 页面渲染 ================= */
 const TABS = [
   ["lesson", "📖 课文"], ["words", "🔤 词汇"], ["phrases", "🔗 短语"], ["patterns", "✨ 句式"],
-  ["grammar", "📐 语法"], ["listen", "🎧 听力"], ["srs", "🗂 生词本"], ["test", "📝 综合测验"],
-  ["review", "📋 综合复习"], ["game", "🎮 游戏"], ["wrong", "⭐ 错题本"]
+  ["grammar", "📐 语法"], ["listen", "🎧 听力"], ["srs", "📒 生词·错题"], ["test", "📝 综合测验"],
+  ["review", "📋 综合复习"], ["chinese", "🏮 语文阅读"], ["game", "🎮 游戏"]
 ];
 /* 管理页不在标签栏：家长入口 = 连点页脚 5 次，或地址栏加 ?admin=1 */
 const ADMIN_TAB = ["admin", "⚙️ 管理"];
 /* ---------- 📋 综合复习：24 套互动练习（U1–U6）以独立子应用嵌入 ----------
    程序在 review/互动练习.html，配套 24 个音频在 review/assets/audio/。
    用 iframe 隔离，避免它的全局 PAPERS/state 与主程序冲突。 */
+/* 沉浸式全屏：进入 iframe 模块时隐藏顶部导航、解除 main 宽度限制 */
+function imEnter() { document.body.classList.add("immersive"); }
+function imExit() { document.body.classList.remove("immersive"); }
+function imBar(title, backHtml) {
+  return '<div class="im-bar">' +
+    (backHtml || '') +
+    '<span class="im-title">' + esc(title) + '</span>' +
+    '<button type="button" class="im-btn" id="imShowNav">☰ 显示导航</button>' +
+    '</div>';
+}
+function bindImBar(backId, backFn) {
+  const sn = $("#imShowNav");
+  if (sn) sn.onclick = function () { imExit(); };
+  const bk = backId ? $(backId) : null;
+  if (bk && backFn) bk.onclick = backFn;
+  const go = $("#imGoFull");
+  if (go) go.onclick = function () { imEnter(); window.scrollTo(0, 0); };
+}
+
 function renderReviewTab() {
   const view = $("#view");
-  const src = "review/互动练习.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261227e");
+  const src = "review/互动练习.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261229b");
   view.innerHTML =
-    '<div class="tab-head card"><div class="tab-title">📋 综合复习 · U1–U6 互动练习（24 套）</div>' +
+    imBar("📋 综合复习 · U1–U6 互动练习（24 套）",
+      '<button type="button" class="im-btn" id="imBack">← 退出</button>') +
+    '<div class="tab-head card"><div class="tab-title">📋 综合复习 · U1–U6 互动练习（24 套）' +
+    '<button class="btn btn-primary btn-sm im-go" id="imGoFull">⛶ 全屏阅读</button></div>' +
     '<div class="hint">外研版五年级上册六个单元、每单元 4 套练习（单词专项 A/B + 综合 A/B），共 600 题。' +
     '含听力、语音、词汇、语法、阅读，交卷自动批改并显示解析。听力用配套真人音频，建议开声音。</div></div>' +
     '<div class="rv-wrap"><iframe id="reviewFrame" class="rv-frame" src="' + src + '" ' +
     'title="综合复习互动练习" allow="autoplay" loading="lazy"></iframe></div>' +
-    '<div class="hint" style="margin-top:8px">如果练习内容没有出现，请确认 <b>review/</b> 目录完整（1 个 html + 24 个 mp3），并强制刷新浏览器。</div>';
+    '<div class="hint rv-foot" style="margin-top:8px">如果练习内容没有出现，请确认 <b>review/</b> 目录完整（1 个 html + 24 个 mp3），并强制刷新浏览器。</div>';
+  bindImBar("#imBack", function () { const rf = $("#reviewFrame"); if (rf) rf.src = "about:blank"; S.cnIssue = null; setTab("lesson"); });
+  imEnter();
+}
+
+/* ---------- 🏮 语文阅读：童趣电子版期刊（每期 = 独立离线子应用，iframe 嵌入） ----------
+   每期一个目录 chinese/qN/index.html（卡片列表 + 弹窗正文 + 逐篇朗读 + 原刊扫描对照）。
+   CN_ISSUES 追加新期即可扩容。 */
+const CN_ISSUES = [
+  { dir: "chinese/q1", name: "第 01 期 · 童趣", emoji: "📜", n: 15,
+    desc: "历史文化 · 自然科普 · 诗人故事：卜天寿的作业、桑树与古人衣料、奇妙的声学建筑、藏在成语中的乐器……" },
+  { dir: "chinese/q2", name: "第 02 期 · 祖父的园子", emoji: "👩‍🦰", n: 18,
+    desc: "萧红与《呼兰河传》专刊：萧红的朋友、大自然的伪装者、进口美食与麒麟、古人的颜色词、我和春天只隔一个园子……" },
+  { dir: "chinese/q3", name: "第 03 期 · 月是故乡明", emoji: "🌕", n: 18,
+    desc: "季羡林专刊：一个自由自在身、月震与月亮的秘密、苏轼与西湖、赏月胜地、跟着古人去赏月、离乡为什么要背井、乡愁……" },
+  { dir: "chinese/q4", name: "第 04 期 · 梅花魂", emoji: "🌸", n: 18,
+    desc: "梅花魂专刊：饱读诗书读什么书、一部《尚书》一世守护、岁寒三友、世界长城、古人画梅、林逋以梅为妻、故都的秋……" }
+];
+function renderChineseTab() {
+  const view = $("#view");
+  const iss = S.cnIssue && CN_ISSUES[S.cnIssue - 1];
+  if (!iss) {
+    let h = '<div class="tab-head card"><div class="tab-title">🏮 语文阅读 · 童趣电子版</div>' +
+            '<div class="hint">原版期刊电子化：点击卡片阅读全文，<b>原版插图穿插</b>、<b>逐篇朗读音频</b>，正文里可对照课本原页。点开即可离线使用。</div></div>';
+    h += '<div class="cn-grid">';
+    CN_ISSUES.forEach(function (it, i) {
+      h += '<button type="button" class="card cn-card" data-cn="' + (i + 1) + '" style="--c:#fff0d2">' +
+           '<div class="card-emoji">' + it.emoji + '</div>' +
+           '<div class="card-num">第 ' + (i + 1) + ' 期</div>' +
+           '<div class="card-title">' + esc(it.name) + '</div>' +
+           '<div class="cn-desc">' + esc(it.desc) + '</div>' +
+           '<div class="card-foot">' + it.n + ' 篇文章 · 点开阅读 →</div></button>';
+    });
+    h += '</div>';
+    view.innerHTML = h;
+    $all("[data-cn]", view).forEach(function (b) {
+      b.onclick = function () { S.cnIssue = +b.getAttribute("data-cn"); renderChineseTab(); };
+    });
+    imExit();
+    window.scrollTo(0, 0);
+    return;
+  }
+  const src = iss.dir + "/index.html?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261229b");
+  const title = iss.emoji + ' ' + iss.name;
+  view.innerHTML =
+    imBar(title, '<button type="button" class="im-btn" id="imBack">← 期列表</button>') +
+    '<div class="tab-head card"><div class="tab-title">' + esc(title) +
+    '<button class="btn btn-ghost btn-sm" id="cnBack" style="float:right">← 返回期列表</button>' +
+    '<button class="btn btn-primary btn-sm im-go" id="imGoFull">⛶ 全屏阅读</button></div>' +
+    '<div class="hint">' + esc(iss.desc) + '</div></div>' +
+    '<div class="rv-wrap"><iframe id="cnFrame" class="rv-frame" src="' + src + '" ' +
+    'title="语文阅读' + esc(iss.name) + '" allow="autoplay" loading="lazy"></iframe></div>';
+  bindImBar("#imBack", function () { S.cnIssue = null; imExit(); renderChineseTab(); });
+  const bk = $("#cnBack");
+  if (bk) bk.onclick = function () { S.cnIssue = null; imExit(); renderChineseTab(); };
+  imEnter();
+  window.scrollTo(0, 0);
 }
 
 function setTab(t) {
   stopSpeak();
+  imExit();
   const wasAdmin = (S.tab === "admin");
   if (S.tab === "game" && t !== "game") { GAME.running = false; GAME.phReady = false; gameStopTimer(); monStop(); escCleanup(); }
+  if (S.tab === "lesson" && t !== "lesson") { lessonStopMedia(); S.lessonMode = null; }
   if (S.tab === "review" && t !== "review") { const rf = $("#reviewFrame"); if (rf) rf.src = "about:blank"; }
+  if (S.tab === "chinese" && t !== "chinese") { const cf = $("#cnFrame"); if (cf) cf.src = "about:blank"; }
   S.tab = t;
   /* 进出管理页时导航栏要重建：管理标签只在管理页里出现 */
   if (wasAdmin !== (t === "admin")) { renderTabs(); syncAdminChrome(); }
@@ -3257,11 +3338,11 @@ function setTab(t) {
     else if (t === "patterns") renderPatternsTab();
     else if (t === "grammar") renderGrammarTab();
     else if (t === "listen") renderListenTab();
-    else if (t === "srs") renderSrsTab();
+    else if (t === "srs") renderStudyBoxTab();
     else if (t === "test") renderTestTab();
     else if (t === "review") renderReviewTab();
+    else if (t === "chinese") renderChineseTab();
     else if (t === "game") renderGameTab();
-    else if (t === "wrong") renderWrongTab();
     else if (t === "admin") renderAdminTab();
     if (typeof window !== "undefined") window.__appStarted = true;
   } catch (e) {
@@ -3635,7 +3716,81 @@ function playParagraph(key) {
 }
 
 /* ---- 课文 ---- */
+/* 已上传视频+课件的单元：课文页 = 简洁双入口，点选后沉浸式全屏 */
+const UNIT_LESSON = {
+  unit1: { title: "Unit 1 What's on your plate?", emoji: "🍽️",
+    video:  { ico: "🎬", label: "教学视频", file: "unit1_video/video.mp4",  desc: "10 分钟精讲 · 食物与健康饮食" },
+    slides: { ico: "📖", label: "课堂课件", file: "unit1_slides/index.html", desc: "同步讲解 · 课文高亮 · 重点笔记 · 点读" } },
+  unit2: { title: "Unit 2 A green life", emoji: "🌿",
+    video:  { ico: "🎬", label: "教学视频", file: "unit2_video/video.mp4",  desc: "10 分钟精讲 · 环保与绿色生活" },
+    slides: { ico: "📖", label: "课堂课件", file: "unit2_slides/index.html", desc: "同步讲解 · 课文高亮 · 重点笔记 · 点读" } },
+  unit3: { title: "Unit 3 Happy together", emoji: "🤝",
+    video:  { ico: "🎬", label: "教学视频", file: "unit3_video/video.mp4",  desc: "13 分钟精讲 · 友谊与朋友相处" },
+    slides: { ico: "📖", label: "课堂课件", file: "unit3_slides/index.html", desc: "同步讲解 · 课文高亮 · 重点笔记 · 点读" } },
+  unit4: { title: "Unit 4 A better me", emoji: "🌟",
+    video:  { ico: "🎬", label: "教学视频", file: "unit4_video/video.mp4",  desc: "14 分钟精讲 · 目标计划与自我提升" },
+    slides: { ico: "📖", label: "课堂课件", file: "unit4_slides/index.html", desc: "同步讲解 · 课文高亮 · 重点笔记 · 点读" } },
+  unit5: { title: "Unit 5 Look into the future", emoji: "🔭",
+    video:  { ico: "🎬", label: "教学视频", file: "unit5_video/index.html",  desc: "11 分钟精讲 · 四会词 / 语音 / 对话 / 课堂小测" },
+    slides: { ico: "📖", label: "课堂课件", file: "unit5_slides/index.html", desc: "22 段同步讲解 · 课文高亮 · 重点笔记 · 点读" } },
+  unit6: { title: "Unit 6 Enjoy the festivals", emoji: "🏮",
+    video:  { ico: "🎬", label: "教学视频", file: "unit6_video/index.html",  desc: "9 分钟精讲 · 词汇 / 语音 / 对话 / 课堂小测" },
+    slides: { ico: "📖", label: "课堂课件", file: "unit6_slides/index.html", desc: "同步讲解 · 课文高亮 · 重点笔记 · 点读" } }
+};
+function lessonStopMedia() {
+  const f = $("#lessonFrame"); if (f) f.src = "about:blank";
+  const v = $("#lessonMedia");
+  if (v) { try { v.pause(); } catch (e) {} v.removeAttribute("src"); v.load(); }
+}
+
 function renderLessonTab() {
+  if (!S.custom && UNIT_LESSON[S.unit]) {
+    const cfg = UNIT_LESSON[S.unit];
+    const view = $("#view");
+    const mode = S.lessonMode;
+    if (!mode || !cfg[mode]) {
+      S.lessonMode = null;
+      imExit();
+      const card = function (k, bg, bd, sh, tag) {
+        const it = cfg[k];
+        return '<button type="button" class="ls-card" data-mode="' + k + '" style="--ls-bg:' + bg + ';--ls-bd:' + bd +
+               ';--ls-sh:' + sh + ';--ls-tag:' + tag + '">' +
+               '<div class="ls-ico">' + it.ico + '</div>' +
+               '<div class="ls-kind">' + esc(it.label) + '</div>' +
+               '<div class="ls-title">' + esc(cfg.title) + '</div>' +
+               '<div class="ls-desc">' + esc(it.desc) + '</div>' +
+               '<span class="ls-go">全屏' + (k === "video" ? "观看" : "学习") + ' →</span></button>';
+      };
+      view.innerHTML =
+        '<div class="ls-hero"><div class="ls-eyebrow">📖 课文 · 两种学习方式</div>' +
+        '<h2>' + cfg.emoji + ' ' + esc(cfg.title) + '</h2>' +
+        '<p>任选一种，全屏学习；手机横屏观看视频更清晰</p></div>' +
+        '<div class="ls-cards">' +
+        card("video", "#fff8ef", "#ffd9b0", "#ffecd8", "#e8732a") +
+        card("slides", "#f2f5ff", "#c9d6ff", "#e4ebff", "#4a63e8") +
+        '</div>';
+      $all("[data-mode]", view).forEach(function (b) {
+        b.onclick = function () { S.lessonMode = b.getAttribute("data-mode"); renderLessonTab(); };
+      });
+      window.scrollTo(0, 0);
+      return;
+    }
+    const it = cfg[mode];
+    const isMp4 = /\.mp4(?:\?|$)/i.test(it.file);
+    const src = isMp4 ? (it.file + "?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261229b"))
+                      : (it.file + "?v=" + (typeof APP_VER !== "undefined" ? APP_VER : "20261229b"));
+    const media = isMp4
+      ? '<div class="rv-wrap rv-video"><video id="lessonMedia" class="rv-video-el" src="' + src +
+        '" controls playsinline preload="metadata"></video></div>'
+      : '<div class="rv-wrap"><iframe id="lessonFrame" class="rv-frame" src="' + src + '" ' +
+        'title="' + esc(cfg.title + " " + it.label) + '" allow="autoplay; fullscreen" loading="lazy"></iframe></div>';
+    view.innerHTML =
+      imBar("📖 " + cfg.title + " · " + it.label,
+        '<button type="button" class="im-btn" id="imBack">← 返回</button>') + media;
+    bindImBar("#imBack", function () { lessonStopMedia(); S.lessonMode = null; imExit(); renderLessonTab(); });
+    imEnter();
+    return;
+  }
   const m = currentModel();
   const view = $("#view");
   let h = '<div class="lesson-head card">';
@@ -4081,9 +4236,8 @@ function renderListenTab() {
 }
 
 /* ---- 生词本 ---- */
-function renderSrsTab() {
+function srsHtml() {
   const m = currentModel();
-  const view = $("#view");
   const due = srsDueList();
   const items = Object.keys(SRS.items);
   const mastered = items.filter(function (k) { return SRS.items[k].state === "已掌握"; }).length;
@@ -4109,8 +4263,11 @@ function renderSrsTab() {
     h += '<td><button class="btn btn-ghost btn-sm srs-reset" data-k="' + esc(k) + '">↺</button> <button class="btn btn-ghost btn-sm srs-del" data-k="' + esc(k) + '">🗑</button></td></tr>';
   });
   h += '</tbody></table></div></div>';
-  view.innerHTML = h;
-  bindSpeakBtns(view);
+  return h;
+}
+function srsBind(root) {
+  const due = srsDueList();
+  bindSpeakBtns(root || $("#view"));
   $("#srsReview").onclick = function () {
     if (!due.length) return;
     const qs = genSrsReview(due, Math.min(due.length, 12));
@@ -4125,14 +4282,14 @@ function renderSrsTab() {
     const en = $("#srsNewEn").value.trim();
     const zh = $("#srsNewZh").value.trim();
     if (!en) { toast("请输入英文"); return; }
-    if (srsAdd(en, zh, "", "自录")) { toast("已添加 ✔"); renderSrsTab(); }
+    if (srsAdd(en, zh, "", "自录")) { toast("已添加 ✔"); renderStudyBoxTab(); }
     else toast("这个词已在生词本里啦");
   };
   $all(".srs-del").forEach(function (b) {
-    b.onclick = function () { srsRemove(b.getAttribute("data-k")); renderSrsTab(); };
+    b.onclick = function () { srsRemove(b.getAttribute("data-k")); renderStudyBoxTab(); };
   });
   $all(".srs-reset").forEach(function (b) {
-    b.onclick = function () { srsReset(b.getAttribute("data-k")); renderSrsTab(); };
+    b.onclick = function () { srsReset(b.getAttribute("data-k")); renderStudyBoxTab(); };
   });
 }
 
@@ -4232,8 +4389,7 @@ function renderTestTab() {
 }
 
 /* ---- 错题本 ---- */
-function renderWrongTab() {
-  const view = $("#view");
+function wrongHtml() {
   let h = '<div class="tab-head card"><div class="tab-title">⭐ 错题本 <span class="badge">' + WRONG.length + ' 题</span></div>';
   h += '<div class="hint">做错的题会自动收进来。词汇/短语答错时，对应生词也会自动进生词本并回退复习档。</div>';
   h += '<div class="btn-row">';
@@ -4249,7 +4405,9 @@ function renderWrongTab() {
     });
     h += '</div>';
   }
-  view.innerHTML = h;
+  return h;
+}
+function wrongBind() {
   $("#wrPractice").onclick = function () {
     const qs = shuffle(WRONG).map(function (q) {
       const c = {}; for (var k in q) c[k] = q[k]; c.srsKey = null; return shuffleOptions(c);
@@ -4257,8 +4415,27 @@ function renderWrongTab() {
     startQuiz("错题本 · 重练", qs, {});
   };
   $("#wrClear").onclick = function () {
-    if (confirm("确定清空错题本吗？")) { clearWrong(); renderWrongTab(); }
+    if (confirm("确定清空错题本吗？")) { clearWrong(); renderStudyBoxTab(); }
   };
+}
+
+/* ---- 生词本 + 错题本合并模块（两块功能，同一标签页） ---- */
+function renderStudyBoxTab() {
+  const view = $("#view");
+  const due = srsDueList();
+  const items = Object.keys(SRS.items);
+  const mastered = items.filter(function (k) { return SRS.items[k].state === "已掌握"; }).length;
+  let h = '<div class="tab-head card"><div class="tab-title">📒 生词 · 错题本</div>';
+  h += '<div class="hint">上半部分：<b>🗂 生词本</b>（间隔复习 +1/+3/+7/+16/+35 天）；下半部分：<b>⭐ 错题本</b>（做错的题自动收录）。</div>';
+  h += '<div class="srs-stats"><span class="stat">生词 ' + items.length + ' 条</span><span class="stat hot">今日待复习 ' + due.length + ' 条</span>' +
+       '<span class="stat ok">已掌握 ' + mastered + ' 条</span><span class="stat hot">错题 ' + WRONG.length + ' 题</span></div>';
+  h += '</div>';
+  h += srsHtml();
+  h += '<div class="sb-divider">⭐ 错题本</div>';
+  h += wrongHtml();
+  view.innerHTML = h;
+  srsBind(view);
+  wrongBind();
 }
 
 /* ================= 上传课文 ================= */
@@ -4421,7 +4598,7 @@ function switchLesson(which) {
     S.custom = null;
     S.unit = which;
     saveJSON(K_SETTINGS, { rate: S.rate, autoSpeak: S.autoSpeak, voiceMode: S.voiceMode, unit: S.unit });
-    S.sceneId = null; S.sceneLine = 0; S.quiz = null;
+    S.sceneId = null; S.sceneLine = 0; S.quiz = null; S.lessonMode = null;
     refreshLessonSel();
     const t = (S.tab && S.tab !== "admin") ? S.tab : "lesson";
     setTab(t);
@@ -4429,7 +4606,7 @@ function switchLesson(which) {
   } else if (which === "custom") {
     if (S.customCache && !S.custom) {
       S.custom = S.customCache;
-      S.sceneId = null; S.sceneLine = 0; S.quiz = null;
+      S.sceneId = null; S.sceneLine = 0; S.quiz = null; S.lessonMode = null;
       refreshLessonSel();
       setTab("lesson");
     }
